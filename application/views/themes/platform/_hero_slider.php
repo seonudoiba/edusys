@@ -1,6 +1,6 @@
 <?php
 /*
- * The homepage slider. Slides and settings come from Front CMS > Website design (Platform_theme);
+ * The homepage slider. Slides and settings come from School Website > Website Design (Platform_theme);
  * $pt is set by MY_Controller::load_theme. Needs pf_icon (_icons) and $from_price (the lowest rate, or null).
  */
 $CI = &get_instance();

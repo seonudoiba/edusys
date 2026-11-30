@@ -81,7 +81,7 @@ class Welcome extends Front_Controller
     public function page($slug)
     {
         $page = $this->cms_page_model->getBySlug(urldecode($slug));
-        // A page hidden in Front CMS > Pages is not found (the home and 404 pages are always on).
+        // A page hidden in School Website > Pages is not found (the home and 404 pages are always on).
         if ($page && empty($page['is_homepage']) && $page['slug'] !== '404-page' && $page['is_active'] !== 'yes' && !$this->builder_preview()) {
             $page = false;
         }

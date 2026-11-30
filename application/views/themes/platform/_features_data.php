@@ -1800,7 +1800,7 @@ return array (
       array (
         0 => 
         array (
-          'name' => 'Front CMS',
+          'name' => 'School Website',
           'what' => 'The school\'s public website at its own address, edited with a block editor; news, events and gallery stay up to date.',
           'who' => 
           array (
@@ -2139,7 +2139,7 @@ return array (
             ),
             8 => 
             array (
-              'name' => 'Front CMS Setting',
+              'name' => 'Website Settings',
               'what' => 'Turn the website on or off, logo, favicon, footer text and sidebar options.',
               'who' => 
               array (

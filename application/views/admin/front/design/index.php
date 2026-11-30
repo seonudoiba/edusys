@@ -108,7 +108,7 @@ foreach ($fields as $name => $f) {
                                     </div>
                                 <?php } ?>
                             <?php } ?>
-                            <p class="help-block">The logo, favicon, social links and footer text are in Front CMS &gt; Setting. Banner pictures are in Front CMS &gt; Banner Images.</p>
+                            <p class="help-block">The logo, favicon, social links and footer text are in Settings &gt; Website Settings. Banner pictures are in School Website &gt; Banner Images.</p>
                         </div>
                         <div class="sd-actions">
                             <?php if ($can_edit) { ?><button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Save and publish</button><?php } ?>

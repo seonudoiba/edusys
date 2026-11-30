@@ -43,7 +43,7 @@ $css_file = 'backend/dist/css/block_editor.css';
     <div id="beNotice" class="be-notice" role="alert" hidden></div>
     <?php if ($flash) { ?><div class="be-notice be-notice-ok"><?php echo $e($flash); ?></div><?php } ?>
     <?php if (empty($page['is_homepage']) && $page['is_active'] !== 'yes') { ?>
-        <div class="be-notice">This page is switched off in Front CMS &gt; Pages, so visitors can't see it even after publishing.</div>
+        <div class="be-notice">This page is switched off in School Website &gt; Pages, so visitors can't see it even after publishing.</div>
     <?php } ?>
 
     <div class="be-body">
@@ -76,7 +76,7 @@ $css_file = 'backend/dist/css/block_editor.css';
             </div>
             <div class="modal-body modal-media-body pupscroll"></div>
             <div class="modal-footer">
-                <span class="text-muted pull-left" style="margin-top:7px">New images: Front CMS &gt; Media Manager.</span>
+                <span class="text-muted pull-left" style="margin-top:7px">New images: School Website &gt; Media Library.</span>
                 <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
                 <button type="button" class="btn btn-primary" id="beMediaUse">Use image</button>
             </div>

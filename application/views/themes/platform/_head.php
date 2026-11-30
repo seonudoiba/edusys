@@ -1,5 +1,5 @@
 <?php
-/* The <head> of every platform page: fonts, the stylesheet and the design from Front CMS > Website design (Platform_theme). */
+/* The <head> of every platform page: fonts, the stylesheet and the design from School Website > Website Design (Platform_theme). */
 $title = !empty($page['meta_title']) ? $page['meta_title'] : (!empty($page['title']) ? $page['title'] : '');
 $is_home = !empty($page['is_homepage']);
 $description = !empty($page['meta_description']) ? $page['meta_description'] : 'EduSYS is school management software for Nigerian schools: admissions, fees, attendance, examinations, staff, parent communication and your own school website.';

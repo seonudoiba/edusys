@@ -192,7 +192,7 @@
                                         <label><?php echo $this->lang->line('current_theme'); ?></label>
                                         <?php // The theme is chosen on Website design; this keeps it when these settings are saved. ?>
                                         <input type="hidden" name="theme" value="<?php echo html_escape((string) $frontcmslist->theme); ?>">
-                                        <p>Choose the theme, colours, fonts, header and footer in <a href="<?php echo site_url('admin/front/design'); ?>"><b>Front CMS &gt; Website design</b></a>, with a live preview.</p>
+                                        <p>Choose the theme, colours, fonts, header and footer in <a href="<?php echo site_url('admin/front/design'); ?>"><b>School Website &gt; Website Design</b></a>, with a live preview.</p>
                                 </div>
                             </div><!-- /.box-body -->
                             <div class="box-footer">

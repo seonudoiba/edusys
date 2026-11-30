@@ -24,8 +24,8 @@ class Frontcms extends Admin_Controller
         $data['front_themes'] = $this->front_themes;
 
         $frontcmslist       = $this->frontcms_setting_model->get();
-        $data['title']      = 'Add Front CMS Setting';
-        $data['title_list'] = 'Front CMS Settings';
+        $data['title']      = 'Website Settings';
+        $data['title_list'] = 'Website Settings';
         $this->session->set_userdata('top_menu', 'System Settings');
         $this->session->set_userdata('sub_menu', 'admin/frontcms/index');
         $data['front_themes'] = $this->front_themes;

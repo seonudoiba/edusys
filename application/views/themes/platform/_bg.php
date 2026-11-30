@@ -1,5 +1,5 @@
 <?php
-/* The background of a page's opening section: the images from Front CMS > Banner, one after another. */
+/* The background of a page's opening section: the images from School Website > Banner, one after another. */
 $CI = &get_instance();
 if (!isset($CI->platform_bg_images)) {
     $CI->load->model('cms_program_model');

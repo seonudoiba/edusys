@@ -3,7 +3,7 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /**
- * Front CMS > Pages > Edit page: the block editor (backend/js/block_editor.js).
+ * School Website > Pages > Edit page: the block editor (backend/js/block_editor.js).
  * Saving keeps a draft; Publish makes it what visitors see. Each save is kept as a revision.
  * See Page_widgets for the blocks.
  */

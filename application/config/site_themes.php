@@ -3,7 +3,7 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
-| School website themes (Front CMS > Website design). Every theme is a preset of one design: a set of
+| School website themes (School Website > Website Design). Every theme is a preset of one design: a set of
 | options that a school can then change one by one. See libraries/Site_theme.php and
 | views/themes/modern/. The keys of the six original themes are kept, so schools keep their choice.
 */

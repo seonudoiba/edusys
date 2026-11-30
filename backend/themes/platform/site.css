@@ -509,7 +509,7 @@ input:focus, select:focus, textarea:focus, .form-control:focus { outline: none; 
 @media (max-width: 560px) { .feat-portal { grid-template-columns: minmax(0, 1fr); } }
 [hidden] { display: none !important; }
 
-/* ------------------------------------------------------------------ design choices (Front CMS > Website design, Platform_theme) */
+/* ------------------------------------------------------------------ design choices (School Website > Website Design, Platform_theme) */
 .pt-hdr-brand .site-head { background: var(--navy); border-bottom-color: transparent; }
 .pt-hdr-brand .site-head .mark { background: #fff; border-radius: var(--radius-sm); padding: 6px 10px; }
 .pt-hdr-brand .site-head .mark img { height: 44px; }

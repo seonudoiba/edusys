@@ -77,23 +77,33 @@ switch ($type) {
         }
         $out .= '</div>';
         break;
-    case 'banner':
-        if (!$d) { $out = $empty('No banner images yet. Add them in Front CMS > Banner Images.'); break; }
-        $out .= '<div id="' . $uid . '" class="carousel slide pw-carousel" data-ride="carousel" data-interval="5000"><div class="carousel-inner">';
-        foreach ($d as $i => $img) {
-            $out .= '<div class="item' . ($i === 0 ? ' active' : '') . '"><img src="' . html_escape(base_url($img->dir_path . $img->img_name)) . '" alt=""></div>';
+    case 'banner': // the Slider: its own slides, else the Banner Images
+        $slides = array();
+        $link = function ($url) { return preg_match('~^(https?://|mailto:|tel:|#)~i', (string) $url) ? (string) $url : site_url($url); };
+        foreach ($s['slides'] as $sl) {
+            $slides[] = array(
+                'image' => $sl['image'] !== '' ? (preg_match('~^https?://~i', $sl['image']) ? $sl['image'] : base_url($sl['image'])) : '',
+                'title' => strtr($sl['title'], $tokens), 'text' => strtr($sl['text'], $tokens),
+                'btn1_text' => strtr($sl['btn1_text'], $tokens), 'btn1_href' => $sl['btn1_url'] !== '' ? $link($sl['btn1_url']) : '',
+                'btn2_text' => strtr($sl['btn2_text'], $tokens), 'btn2_href' => $sl['btn2_url'] !== '' ? $link($sl['btn2_url']) : '',
+            );
         }
-        $out .= '</div>';
-        if (count($d) > 1) {
-            $out .= '<a class="left carousel-control" href="#' . $uid . '" data-slide="prev" aria-label="Previous"><span class="fa fa-angle-left"></span></a>'
-                . '<a class="right carousel-control" href="#' . $uid . '" data-slide="next" aria-label="Next"><span class="fa fa-angle-right"></span></a>';
+        if (!$slides) {
+            foreach ($d as $img) {
+                $slides[] = array('image' => base_url($img->dir_path . $img->img_name));
+            }
         }
-        $out .= '</div>';
+        if (!$slides) { $out = $empty('Add slides with pictures here, or add pictures in School Website > Banner Images.'); break; }
+        $o = array_intersect_key($s, array_flip(array('effect', 'speed', 'height', 'align', 'overlay', 'frame')));
+        if ($preview && $o['frame'] === 'full') {
+            $o['frame'] = 'plain'; // the editor's canvas is narrower than the screen
+        }
+        $out .= get_instance()->load->view('front_widgets/slider', array('slides' => $slides, 'o' => $o, 'uid' => $uid . '_' . substr(md5(uniqid('', true)), 0, 6), 'h1' => false), true);
         break;
 
     case 'news':
     case 'events':
-        if (!$d) { $out = $empty($type === 'news' ? 'No news yet. Add it in Front CMS > News.' : 'No upcoming events. Add them in Front CMS > Events.'); break; }
+        if (!$d) { $out = $empty($type === 'news' ? 'No news yet. Add it in School Website > News.' : 'No upcoming events. Add them in School Website > Events.'); break; }
         $out .= $heading() . '<ul class="pw-list">';
         foreach ($d as $row) {
             $when = $type === 'events' ? $row['event_start'] : $row['date'];
@@ -107,7 +117,7 @@ switch ($type) {
         break;
 
     case 'gallery':
-        if (!$d) { $out = $empty('No galleries yet. Add them in Front CMS > Gallery.'); break; }
+        if (!$d) { $out = $empty('No galleries yet. Add them in School Website > Gallery.'); break; }
         $out .= $heading() . '<div class="pw-grid" style="--pw-cols:' . (int) $s['columns'] . '">';
         foreach ($d as $row) {
             $out .= '<a class="pw-card" href="' . $href($row['url']) . '"><img src="' . $card_image($row, 'uploads/gallery/gallery_default.png') . '" alt="" loading="lazy">'
