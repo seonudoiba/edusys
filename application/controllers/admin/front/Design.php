@@ -54,6 +54,8 @@ class Design extends Admin_Controller
             'current' => $this->site_theme->options($setting),
             'uses_theme' => $this->site_theme->is_theme($setting->theme),
             'is_platform' => $is_platform,
+            // each theme's ready-made homepage opens in the page builder (Page_widgets::theme_home)
+            'home_page_id' => $is_platform ? 0 : (int) $this->db->select('id')->where('is_homepage', 1)->limit(1)->get('front_cms_pages')->row('id'),
             'can_edit' => $this->rbac->hasPrivilege('front_cms_setting', 'can_edit'),
             'token' => $this->form_token->get(),
             'site_url' => base_url(),

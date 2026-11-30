@@ -22,7 +22,18 @@ defined('BASEPATH') or exit('No direct script access allowed');
 class Page_widgets
 {
     const LAYOUTS = array('1' => array(12), '1-1' => array(6, 6), '1-2' => array(4, 8), '2-1' => array(8, 4), '1-1-1' => array(4, 4, 4), '1-1-1-1' => array(3, 3, 3, 3));
-    const BACKGROUNDS = array('none' => 'None', 'light' => 'Light', 'dark' => 'Dark');
+    const BACKGROUNDS = array('none' => 'None', 'light' => 'Light (a tint of the main colour)', 'soft' => 'Light grey', 'brand' => 'Main colour', 'dark' => 'Dark');
+    // Icons for feature cards (Font Awesome 4): class => name.
+    const ICONS = array(
+        'fa-graduation-cap' => 'Graduation cap', 'fa-book' => 'Book', 'fa-pencil' => 'Pencil', 'fa-flask' => 'Science', 'fa-desktop' => 'Computer',
+        'fa-futbol-o' => 'Sports', 'fa-music' => 'Music', 'fa-paint-brush' => 'Art', 'fa-bus' => 'School bus', 'fa-home' => 'Boarding',
+        'fa-cutlery' => 'Meals', 'fa-heartbeat' => 'Health', 'fa-shield' => 'Safety', 'fa-users' => 'People', 'fa-user' => 'Teacher',
+        'fa-child' => 'Child', 'fa-star' => 'Star', 'fa-trophy' => 'Trophy', 'fa-certificate' => 'Award', 'fa-lightbulb-o' => 'Idea',
+        'fa-globe' => 'World', 'fa-language' => 'Languages', 'fa-calculator' => 'Maths', 'fa-leaf' => 'Nature', 'fa-heart' => 'Care',
+        'fa-handshake-o' => 'Partnership', 'fa-comments' => 'Talk', 'fa-calendar' => 'Calendar', 'fa-clock-o' => 'Time', 'fa-check-circle' => 'Tick',
+        'fa-phone' => 'Phone', 'fa-envelope' => 'Email', 'fa-map-marker' => 'Location', 'fa-university' => 'Building', 'fa-laptop' => 'Laptop',
+        'fa-wifi' => 'Internet', 'fa-camera' => 'Camera', 'fa-money' => 'Fees', 'fa-file-text-o' => 'Form', 'fa-bell' => 'Bell',
+    );
     const PADDINGS = array('s' => 'Small', 'm' => 'Medium', 'l' => 'Large');
     const CONTAINERS = array('section', 'columns', 'column');
     const MAX_SECTIONS = 40;
@@ -86,6 +97,42 @@ class Page_widgets
             )),
             'column' => array('label' => 'Column', 'icon' => 'fa-square-o', 'group' => 'hidden', 'fields' => array()),
             'separator' => array('label' => 'Separator', 'icon' => 'fa-minus', 'group' => 'design', 'keywords' => 'line divider hr', 'fields' => array()),
+            // A section's heading: a small label, the title and a sentence (styled by the theme).
+            'title' => array('label' => 'Section title', 'icon' => 'fa-header', 'group' => 'design', 'keywords' => 'heading intro eyebrow label', 'fields' => array(
+                'eyebrow' => array('type' => 'text', 'label' => 'Small label above (optional)', 'default' => ''),
+                'title' => array('type' => 'text', 'label' => 'Title', 'default' => ''),
+                'text' => array('type' => 'textarea', 'label' => 'Sentence under it (optional)', 'default' => ''),
+                'align' => array('type' => 'select', 'label' => 'Alignment', 'default' => 'center', 'options' => array('center' => 'Centre', 'left' => 'Left')),
+                'size' => array('type' => 'select', 'label' => 'Size', 'default' => 'normal', 'options' => array('normal' => 'Section title', 'xl' => 'Large (the top of a page)')),
+                'btn1_text' => array('type' => 'text', 'label' => 'Button text (optional)', 'default' => ''),
+                'btn1_url' => array('type' => 'url', 'label' => 'Button link', 'default' => ''),
+                'btn2_text' => array('type' => 'text', 'label' => 'Second button text (optional)', 'default' => ''),
+                'btn2_url' => array('type' => 'url', 'label' => 'Second button link', 'default' => ''),
+            )),
+            // Cards with an icon, a title, text and a link: reasons, programmes, facilities, steps.
+            'cards' => array('label' => 'Feature cards', 'icon' => 'fa-th-large', 'group' => 'design', 'keywords' => 'features icons reasons programmes facilities steps boxes', 'fields' => array(
+                'items' => array('type' => 'items', 'label' => 'Cards', 'default' => array(), 'max' => 12, 'add' => 'Add a card', 'fields' => array(
+                    'icon' => array('type' => 'select', 'label' => 'Icon', 'default' => 'fa-star', 'options' => self::ICONS),
+                    'title' => array('type' => 'text', 'label' => 'Title', 'default' => ''),
+                    'text' => array('type' => 'textarea', 'label' => 'Text', 'default' => ''),
+                    'link_text' => array('type' => 'text', 'label' => 'Link text (optional)', 'default' => ''),
+                    'link' => array('type' => 'url', 'label' => 'Link', 'default' => ''),
+                )),
+                'columns' => array('type' => 'select', 'label' => 'Per row', 'default' => '3', 'options' => array('2' => '2', '3' => '3', '4' => '4')),
+                'style' => array('type' => 'select', 'label' => 'Look', 'default' => 'boxed', 'options' => array('boxed' => 'White cards', 'tinted' => 'Coloured cards', 'plain' => 'No cards, icon beside', 'numbered' => 'Numbered steps')),
+                'align' => array('type' => 'select', 'label' => 'Alignment', 'default' => 'left', 'options' => array('left' => 'Left', 'center' => 'Centre')),
+            )),
+            // A band that asks visitors to do something (apply, visit, call).
+            'cta' => array('label' => 'Call to action band', 'icon' => 'fa-bullhorn', 'group' => 'design', 'keywords' => 'cta banner apply visit contact band', 'fields' => array(
+                'eyebrow' => array('type' => 'text', 'label' => 'Small label above (optional)', 'default' => ''),
+                'title' => array('type' => 'text', 'label' => 'Title', 'default' => ''),
+                'text' => array('type' => 'textarea', 'label' => 'Text', 'default' => ''),
+                'btn1_text' => array('type' => 'text', 'label' => 'Button text', 'default' => ''),
+                'btn1_url' => array('type' => 'url', 'label' => 'Button link', 'default' => ''),
+                'btn2_text' => array('type' => 'text', 'label' => 'Second button text', 'default' => ''),
+                'btn2_url' => array('type' => 'url', 'label' => 'Second button link', 'default' => ''),
+                'style' => array('type' => 'select', 'label' => 'Colour', 'default' => 'brand', 'options' => array('brand' => 'Main colour', 'accent' => 'Second colour', 'dark' => 'Dark', 'light' => 'Light')),
+            )),
             // ------- from the school's data
             // The slider (front_widgets/slider.php). Without slides it shows School Website > Banner Images.
             'banner' => array('label' => 'Slider', 'icon' => 'fa-picture-o', 'group' => 'media', 'keywords' => 'banner carousel hero slideshow', 'hint' => 'Add slides with pictures from the media library. With no slides, it shows the pictures in School Website > Banner Images.', 'fields' => array(
@@ -145,12 +192,16 @@ class Page_widgets
                 'decorative' => array('type' => 'check', 'label' => 'Decorative only: it needs no description', 'default' => 0),
                 'link' => array('type' => 'url', 'label' => 'Link (optional)', 'default' => ''),
             )),
-            'image_text' => array('label' => 'Image with text', 'icon' => 'fa-columns', 'group' => 'media', 'fields' => array(
+            'image_text' => array('label' => 'Image with text', 'icon' => 'fa-columns', 'group' => 'media', 'hint' => 'With no image, a panel in the theme colours with the icon is shown.', 'fields' => array(
                 'src' => array('type' => 'image', 'label' => 'Image', 'default' => ''),
                 'alt' => array('type' => 'text', 'label' => 'Image description (for screen readers)', 'default' => ''),
                 'side' => array('type' => 'select', 'label' => 'Image side', 'default' => 'left', 'options' => array('left' => 'Left', 'right' => 'Right')),
+                'eyebrow' => array('type' => 'text', 'label' => 'Small label above the title (optional)', 'default' => ''),
                 'title' => $title(''),
                 'body' => array('type' => 'html', 'label' => 'Text', 'default' => ''),
+                'btn_text' => array('type' => 'text', 'label' => 'Button text (optional)', 'default' => ''),
+                'btn_link' => array('type' => 'url', 'label' => 'Button link', 'default' => ''),
+                'icon' => array('type' => 'select', 'label' => 'Icon when there is no image', 'default' => 'fa-graduation-cap', 'options' => self::ICONS),
             )),
             'video' => array('label' => 'Video', 'icon' => 'fa-youtube-play', 'group' => 'media', 'fields' => array('url' => array('type' => 'url', 'label' => 'YouTube or Vimeo link', 'default' => ''))),
             'button' => array('label' => 'Button', 'icon' => 'fa-hand-pointer-o', 'group' => 'design', 'fields' => array(
@@ -665,7 +716,19 @@ class Page_widgets
             $inner = isset($b['inner']) && is_array($b['inner']) ? $b['inner'] : array();
             if ($type === 'section') {
                 $classes = 'pw-section pw-bg-' . html_escape($attrs['bg']) . ' pw-pad-' . html_escape($attrs['padding']) . (!empty($attrs['full']) ? ' pw-full' : '');
-                $html .= '<section class="' . $classes . '"><div class="pw-inner">' . $this->render_list($inner, $ctx) . '</div></section>';
+                $body = $this->render_list($inner, $ctx);
+                // Visitors: a section left with only its title (no news yet, no galleries...) is not shown.
+                $others = 0;
+                self::walk($inner, function ($x) use (&$others) {
+                    if (!in_array($x['type'], array('title', 'columns', 'column'), true)) {
+                        $others++;
+                    }
+                });
+                $shown = preg_match_all('/class="pw-widget pw-w-(?!title")/', $body);
+                if (!$ctx['preview'] && $others > 0 && $shown === 0 && strpos($body, 'pw-w-title') !== false) {
+                    continue;
+                }
+                $html .= '<section class="' . $classes . '"><div class="pw-inner">' . $body . '</div></section>';
                 continue;
             }
             if ($type === 'columns') {
@@ -711,7 +774,186 @@ class Page_widgets
      * point the school replaces; nothing here claims facts about the school.
      * @return array key => title, description, template (bool), blocks
      */
-    public static function patterns($is_platform)
+    /** The designed sections (Patterns > Sections, and the themes' homepages): key => title, description. */
+    const SECTIONS = array(
+        'slider' => array('Slider', 'Your banner pictures, edge to edge, sliding'),
+        'hero_center' => array('Big welcome', 'A large title, a sentence and two buttons on the main colour'),
+        'hero_split' => array('Welcome with picture', 'Title, text and buttons beside a picture'),
+        'about' => array('About the school', 'Your story beside a picture, with a button'),
+        'welcome' => array('Head teacher\'s welcome', 'A welcome message beside a photo'),
+        'why' => array('Why choose us', 'A title and six reasons with icons'),
+        'programmes' => array('Our programmes', 'Nursery, primary and secondary, each with a few words'),
+        'facilities' => array('Facilities', 'Library, labs, ICT, sports, arts and transport'),
+        'stats' => array('In numbers', 'Live totals of students, staff and classes'),
+        'steps' => array('How to apply', 'Four numbered admission steps'),
+        'testimonials' => array('What parents say', 'Three quotes'),
+        'news_events' => array('News and events', 'The latest news beside upcoming events'),
+        'gallery' => array('Gallery', 'Your latest photo galleries'),
+        'staff' => array('Our teachers', 'Staff marked "show on website"'),
+        'faq' => array('Questions and answers', 'Common questions parents ask'),
+        'contact' => array('Contact strip', 'Phone, email and address with icons'),
+        'cta' => array('Call to action', 'A coloured band inviting parents to apply or visit'),
+    );
+
+    /**
+     * One designed section as blocks (a section holding its content). Options: bg, style, cols, align, side.
+     * Text is a starting point the school replaces; nothing here claims facts about the school.
+     */
+    public static function section_blocks($key, array $o = array())
+    {
+        $sec = function (array $inner, $bg = 'none', $pad = 'l', $full = 1) { return array('type' => 'section', 'attrs' => array('bg' => $bg, 'padding' => $pad, 'full' => $full), 'inner' => $inner); };
+        $title = function ($eyebrow, $text, $sentence = '', $align = 'center') { return array('type' => 'title', 'attrs' => array('eyebrow' => $eyebrow, 'title' => $text, 'text' => $sentence, 'align' => $align)); };
+        $card = function ($icon, $title, $text, $link_text = '', $link = '') { return array('icon' => $icon, 'title' => $title, 'text' => $text, 'link_text' => $link_text, 'link' => $link); };
+        $cards = function (array $items, $style, $cols, $align) { return array('type' => 'cards', 'attrs' => array('items' => $items, 'style' => $style, 'columns' => (string) $cols, 'align' => $align)); };
+        $bg = function ($default) use ($o) { return isset($o['bg']) && isset(self::BACKGROUNDS[$o['bg']]) ? $o['bg'] : $default; };
+        $opt = function ($k, $default) use ($o) { return isset($o[$k]) ? $o[$k] : $default; };
+        switch ($key) {
+            case 'slider':
+                return array($sec(array(array('type' => 'banner', 'attrs' => array('height' => 'l', 'frame' => 'full', 'align' => 'left'))), 'none', 's'));
+            case 'hero_center':
+                return array($sec(array(array('type' => 'title', 'attrs' => array('size' => 'xl', 'align' => 'center',
+                    'eyebrow' => 'Welcome to {school_name}', 'title' => 'A school where every child is known, challenged and cared for',
+                    'text' => 'Say in one or two sentences what makes your school special and who it is for.',
+                    'btn1_text' => 'Apply for admission', 'btn1_url' => 'online_admission', 'btn2_text' => 'Contact us', 'btn2_url' => 'page/contact-us'))), $bg('brand'), 'l'));
+            case 'hero_split':
+                return array($sec(array(array('type' => 'image_text', 'attrs' => array('side' => 'right', 'icon' => 'fa-graduation-cap',
+                    'eyebrow' => 'Welcome to {school_name}', 'title' => 'Learning that prepares children for life',
+                    'body' => '<p>Write two or three sentences about your school: who you teach, how you teach and what parents can expect.</p>',
+                    'btn_text' => 'Apply for admission', 'btn_link' => 'online_admission'))), $bg('light'), 'l'));
+            case 'about':
+                return array($sec(array(array('type' => 'image_text', 'attrs' => array('side' => $opt('side', 'left'), 'icon' => 'fa-university',
+                    'eyebrow' => 'About us', 'title' => 'Our story',
+                    'body' => '<p>Tell visitors how {school_name} started, who it serves and what it believes in.</p><p>Add a picture of your school building, pupils at work or an assembly.</p>',
+                    'btn_text' => 'Read more about us', 'btn_link' => 'page/about-us'))), $bg('none')));
+            case 'welcome':
+                return array($sec(array(array('type' => 'image_text', 'attrs' => array('side' => 'right', 'icon' => 'fa-user',
+                    'eyebrow' => 'From the head teacher', 'title' => 'Welcome to {school_name}',
+                    'body' => '<p>Write a short, warm welcome from your head teacher or principal: what the school stands for and what you hope every child leaves with.</p><p><b>Name of the head teacher</b><br>Principal</p>'))), $bg('soft')));
+            case 'why':
+                $cols = $opt('cols', '3');
+                $items = array(
+                    $card('fa-user', 'Qualified teachers', 'Say how your teachers are trained and how they support every child.'),
+                    $card('fa-users', 'Small classes', 'Say how many pupils are in a class and why it matters.'),
+                    $card('fa-shield', 'Safe and caring', 'Describe how children are looked after during the school day.'),
+                    $card('fa-desktop', 'Modern facilities', 'Mention your classrooms, laboratories, library or ICT.'),
+                    $card('fa-trophy', 'Strong results', 'Share what your pupils achieve in exams and beyond.'),
+                    $card('fa-handshake-o', 'Working with parents', 'Explain how parents follow results, fees and news online.'),
+                );
+                return array($sec(array(
+                    $title('Why choose us', 'Why parents choose {school_name}', 'Six reasons families trust us with their children. Change them to yours.'),
+                    $cards($cols === '4' ? array_slice($items, 0, 4) : $items, $opt('style', 'boxed'), $cols, $opt('align', 'left')),
+                ), $bg('none')));
+            case 'programmes':
+                return array($sec(array(
+                    $title('Our programmes', 'Learning at every stage', 'Remove the stages your school does not offer.'),
+                    $cards(array(
+                        $card('fa-child', 'Nursery', 'Play-based learning that builds confidence, language and early numbers.'),
+                        $card('fa-pencil', 'Primary', 'Strong foundations in literacy, numeracy, science and creativity.'),
+                        $card('fa-book', 'Junior secondary', 'A broad curriculum that helps pupils find their strengths.'),
+                        $card('fa-graduation-cap', 'Senior secondary', 'Focused preparation for exams, university and work.'),
+                    ), $opt('style', 'tinted'), '4', $opt('align', 'left')),
+                ), $bg('none')));
+            case 'facilities':
+                return array($sec(array(
+                    $title('Facilities', 'Spaces that help children learn', 'Keep the ones your school has and describe them.'),
+                    $cards(array(
+                        $card('fa-book', 'Library', 'Books and quiet space for reading and research.'),
+                        $card('fa-flask', 'Science laboratories', 'Hands-on practicals in physics, chemistry and biology.'),
+                        $card('fa-laptop', 'ICT centre', 'Computers and internet for digital skills.'),
+                        $card('fa-futbol-o', 'Sports', 'Fields and coaching for football, athletics and more.'),
+                        $card('fa-music', 'Music and arts', 'Music, drama and art to build creativity.'),
+                        $card('fa-bus', 'School buses', 'Safe transport on routes across the area.'),
+                    ), $opt('style', 'plain'), '3', 'left'),
+                ), $bg('none')));
+            case 'stats':
+                return array($sec(array(
+                    $title('At a glance', '{school_name} in numbers'),
+                    array('type' => 'stats', 'attrs' => array('students' => 1, 'staff' => 1, 'classes' => 1)),
+                ), $bg('brand')));
+            case 'steps':
+                return array($sec(array(
+                    $title('Admissions', 'How to apply', 'Four simple steps to join {school_name}.'),
+                    $cards(array(
+                        $card('fa-file-text-o', 'Apply online', 'Fill in the admission form on this website in a few minutes.', 'Start now', 'online_admission'),
+                        $card('fa-calendar', 'Visit the school', 'Come and see our classrooms and meet the teachers.'),
+                        $card('fa-pencil', 'Assessment', 'Your child takes a short entrance assessment.'),
+                        $card('fa-check-circle', 'Admission', 'Receive your offer, pay the fees and get ready to start.'),
+                    ), 'numbered', '4', $opt('align', 'left')),
+                ), $bg('none')));
+            case 'testimonials':
+                return array($sec(array(
+                    $title('Testimonials', 'What parents say'),
+                    array('type' => 'testimonials', 'attrs' => array('title' => '', 'items' => array(
+                        array('quote' => 'Write what a parent says about the school here.', 'name' => 'Parent of a pupil in Primary 4'),
+                        array('quote' => 'Another parent\'s words about the teachers, the care or the results.', 'name' => 'Parent of a pupil in JSS 2'),
+                        array('quote' => 'A third short quote. Ask parents before you publish their words.', 'name' => 'Parent of a pupil in SS 1'),
+                    ))),
+                ), $bg('light')));
+            case 'news_events':
+                return array($sec(array(
+                    $title('Stay up to date', 'News and events'),
+                    array('type' => 'columns', 'attrs' => array('layout' => '1-1'), 'inner' => array(
+                        array('type' => 'column', 'attrs' => array(), 'inner' => array(array('type' => 'news', 'attrs' => array('title' => 'Latest news', 'count' => 4)))),
+                        array('type' => 'column', 'attrs' => array(), 'inner' => array(array('type' => 'events', 'attrs' => array('title' => 'Upcoming events', 'count' => 4)))),
+                    )),
+                ), $bg('none')));
+            case 'gallery':
+                return array($sec(array(
+                    $title('Gallery', 'Life at {school_name}'),
+                    array('type' => 'gallery', 'attrs' => array('title' => '', 'count' => 6, 'columns' => '3')),
+                ), $bg('none')));
+            case 'staff':
+                return array($sec(array(
+                    $title('Our people', 'Meet our teachers'),
+                    array('type' => 'staff', 'attrs' => array('title' => '', 'count' => 8, 'columns' => '4')),
+                ), $bg('none')));
+            case 'faq':
+                return array($sec(array(
+                    $title('Questions', 'Questions parents ask'),
+                    array('type' => 'faq', 'attrs' => array('title' => '', 'items' => array(
+                        array('q' => 'When does the school day start and end?', 'a' => 'Write the answer here.'),
+                        array('q' => 'How do I pay school fees?', 'a' => 'Parents can pay online from the parent portal, or at the school. Change this to how your school works.'),
+                        array('q' => 'Do you offer school buses?', 'a' => 'Write the answer here.'),
+                        array('q' => 'How do I follow my child\'s results?', 'a' => 'Results, attendance and homework are in the parent portal.'),
+                    ))),
+                ), $bg('none')));
+            case 'contact':
+                return array($sec(array(
+                    $cards(array(
+                        $card('fa-phone', 'Call us', '{phone}'),
+                        $card('fa-envelope', 'Email us', '{email}'),
+                        $card('fa-map-marker', 'Visit us', '{address}'),
+                    ), 'plain', '3', 'left'),
+                ), $bg('light'), 'm'));
+            case 'cta':
+                return array($sec(array(array('type' => 'cta', 'attrs' => array('style' => $opt('style', 'brand'),
+                    'eyebrow' => 'Admissions are open', 'title' => 'Give your child a great start at {school_name}',
+                    'text' => 'Apply online in a few minutes, or come and visit us.',
+                    'btn1_text' => 'Apply now', 'btn1_url' => 'online_admission', 'btn2_text' => 'Contact us', 'btn2_url' => 'page/contact-us'))), $bg('none'), 'm', 0));
+        }
+        return array();
+    }
+
+    /** A theme's ready-made homepage (config/site_themes.php site_theme_homes), as a block tree. */
+    public static function theme_home($theme)
+    {
+        $CI = &get_instance();
+        $CI->config->load('site_themes', false, true);
+        $homes = (array) $CI->config->item('site_theme_homes');
+        $recipe = isset($homes[$theme]) ? $homes[$theme] : (isset($homes['default']) ? $homes['default'] : array());
+        $blocks = array();
+        foreach ($recipe as $part) {
+            $blocks = array_merge($blocks, self::section_blocks($part[0], isset($part[1]) ? $part[1] : array()));
+        }
+        return array('v' => 2, 'blocks' => $blocks);
+    }
+
+    /**
+     * Ready-made patterns: groups of blocks to insert, and whole-page templates (each theme's homepage
+     * among them; $theme: the school's theme, offered first). Text is a starting point the school replaces.
+     * @return array key => title, description, template (bool), blocks[, theme, current]
+     */
+    public static function patterns($is_platform, $theme = null)
     {
         $p = function ($html, $align = 'left') { return array('type' => 'paragraph', 'attrs' => array('html' => $html, 'align' => $align)); };
         $h = function ($html, $level = '2', $align = 'left') { return array('type' => 'heading', 'attrs' => array('html' => $html, 'level' => $level, 'align' => $align)); };
@@ -719,31 +961,15 @@ class Page_widgets
         $columns = function ($layout, array $cols) {
             return array('type' => 'columns', 'attrs' => array('layout' => $layout), 'inner' => array_map(function ($c) { return array('type' => 'column', 'attrs' => array(), 'inner' => $c); }, $cols));
         };
-        $button = function ($text, $link, $align = 'left') { return array('type' => 'button', 'attrs' => array('text' => $text, 'link' => $link, 'align' => $align)); };
         $feature = function ($title) use ($h, $p) { return array($h($title, '3'), $p('Write a sentence or two about this.')); };
 
-        $out = array(
-            'hero' => array('title' => 'Welcome banner', 'description' => 'A large heading, a sentence and a button', 'template' => false, 'blocks' => array(
-                $section(array($h('Welcome to {school_name}', '2', 'center'), $p('Say in one sentence what makes your school special.', 'center'), $button('Apply now', 'online_admission', 'center')), 'light', 1),
-            )),
-            'features' => array('title' => 'Three points', 'description' => 'Three columns, each with a heading and text', 'template' => false, 'blocks' => array(
-                $section(array($columns('1-1-1', array($feature('Our teaching'), $feature('Our facilities'), $feature('Our community'))))),
-            )),
-            'admissions' => array('title' => 'Admissions call to action', 'description' => 'Invites parents to apply online', 'template' => false, 'blocks' => array(
+        $out = array();
+        foreach (self::SECTIONS as $key => $info) {
+            $out['sec_' . $key] = array('title' => $info[0], 'description' => $info[1], 'template' => false, 'blocks' => self::section_blocks($key));
+        }
+        $out += array(
+            'admissions' => array('title' => 'Admissions call to action', 'description' => 'Invites parents to apply online (hidden when online admission is off)', 'template' => false, 'blocks' => array(
                 $section(array(array('type' => 'admission', 'attrs' => array())), 'light', 1),
-            )),
-            'contact_strip' => array('title' => 'Contact strip', 'description' => 'Phone, email and address side by side', 'template' => false, 'blocks' => array(
-                $section(array($columns('1-1-1', array(
-                    array($h('Call us', '3'), $p('{phone}')),
-                    array($h('Email us', '3'), $p('{email}')),
-                    array($h('Visit us', '3'), $p('{address}')),
-                ))), 'light', 1),
-            )),
-            'faq' => array('title' => 'Questions and answers', 'description' => 'A list of common questions', 'template' => false, 'blocks' => array(
-                $section(array(array('type' => 'faq', 'attrs' => array('title' => 'Frequently asked questions', 'items' => array(
-                    array('q' => 'When does the school day start and end?', 'a' => 'Write the answer here.'),
-                    array('q' => 'How do I pay school fees?', 'a' => 'Write the answer here.'),
-                ))))),
             )),
             'image_left' => array('title' => 'Picture and text', 'description' => 'An image beside a heading and text', 'template' => false, 'blocks' => array(
                 $section(array($columns('1-1', array(
@@ -751,20 +977,47 @@ class Page_widgets
                     array($h('A heading'), $p('Tell your story here.')),
                 ))))),
             ),
-            // Whole pages
-            'page_home' => array('title' => 'Homepage', 'description' => 'Banner, welcome, numbers, news, events, gallery and admissions', 'template' => true,
-                'blocks' => self::normalize(self::starter_home($is_platform))['blocks']),
-            'page_about' => array('title' => 'About page', 'description' => 'Your story, values and a picture', 'template' => true, 'blocks' => array(
-                $section(array($h('About {school_name}'), $p('Tell visitors how the school started, who it serves and what it believes in.')), 'none'),
-                $section(array($columns('1-1', array(
-                    array(array('type' => 'image', 'attrs' => array())),
+        );
+        // Whole pages: the school's theme's homepage first, then the other themes', then the other pages.
+        if (!$is_platform) {
+            $CI = &get_instance();
+            $CI->config->load('site_themes', false, true);
+            $themes = (array) $CI->config->item('site_themes');
+            $homes = (array) $CI->config->item('site_theme_homes');
+            if ($theme && isset($homes[$theme])) {
+                $homes = array($theme => $homes[$theme]) + $homes;
+            }
+            foreach ($homes as $key => $recipe) {
+                if (!isset($themes[$key])) {
+                    continue;
+                }
+                $names = array();
+                foreach ($recipe as $part) {
+                    $names[] = self::SECTIONS[$part[0]][0];
+                }
+                $out['theme_' . $key] = array('title' => 'Homepage: ' . $themes[$key]['label'] . ($key === $theme ? ' (your theme)' : ''),
+                    'description' => count($recipe) . ' sections: ' . implode(', ', $names), 'template' => true, 'theme' => $key, 'current' => $key === $theme,
+                    'blocks' => self::theme_home($key)['blocks']);
+            }
+        } else {
+            $out['page_home'] = array('title' => 'Homepage', 'description' => 'Welcome, numbers, pricing and features', 'template' => true,
+                'blocks' => self::normalize(self::starter_home(true))['blocks']);
+        }
+        $out += array(
+            'page_about' => array('title' => 'About page', 'description' => 'Your story, the head teacher\'s welcome and your values', 'template' => true, 'blocks' => array_merge(
+                self::section_blocks('about', array('bg' => 'none')),
+                self::section_blocks('welcome'),
+                array($section(array($columns('1-1', array(
+                    array($h('Our mission', '3'), $p('Write your school\'s mission in a sentence or two.')),
                     array($h('Our values', '3'), array('type' => 'list', 'attrs' => array('html' => '<li>A value</li><li>Another value</li><li>A third value</li>', 'ordered' => 0))),
-                ))), 'light', 1),
+                ))), 'light', 1)),
+                self::section_blocks('staff')
             )),
-            'page_admissions' => array('title' => 'Admissions page', 'description' => 'How to apply, fees questions and the application button', 'template' => true, 'blocks' => array(
-                $section(array($h('Admissions'), $p('Explain who can apply, when, and what parents need to bring.'))),
-                $section(array($columns('1-1-1', array($feature('1. Apply online'), $feature('2. Assessment'), $feature('3. Admission'))))),
-                $section(array(array('type' => 'admission', 'attrs' => array())), 'light', 1),
+            'page_admissions' => array('title' => 'Admissions page', 'description' => 'How to apply, questions and the application button', 'template' => true, 'blocks' => array_merge(
+                array($section(array($h('Admissions'), $p('Explain who can apply, when, and what parents need to bring.')))),
+                self::section_blocks('steps', array('bg' => 'light')),
+                self::section_blocks('faq'),
+                self::section_blocks('cta')
             )),
             'page_contact' => array('title' => 'Contact page', 'description' => 'Contact details, a message form and a map', 'template' => true, 'blocks' => array(
                 $section(array($h('Contact us'), $p('{phone} &middot; {email}'), $p('{address}'))),
@@ -774,6 +1027,7 @@ class Page_widgets
                 )))),
             )),
         );
+        unset($feature);
         return $out;
     }
 }

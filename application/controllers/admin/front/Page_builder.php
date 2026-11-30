@@ -26,12 +26,19 @@ class Page_builder extends Admin_Controller
         $this->session->set_userdata('sub_menu', 'admin/front/page');
         $json = $page['builder_draft'] ?: $page['builder_layout'];
         $is_platform = Tenant::is_platform();
+        $this->load->model('frontcms_setting_model');
+        $front = $this->frontcms_setting_model->get();
+        $theme = $front && !empty($front->theme) ? (string) $front->theme : null;
+        $patterns = Page_widgets::patterns($is_platform, $theme);
+        // ?template=theme_scholar (Website Design > Use this theme's homepage): offered as the page opens
+        $template = (string) $this->input->get('template');
         $this->load->view('layout/header');
         $this->load->view('admin/front/page_builder/edit', array(
+            'start_template' => isset($patterns[$template]) && !empty($patterns[$template]['template']) ? $template : '',
             'page' => $page,
             'layout' => $json ? Page_widgets::normalize($json) : $this->from_classic($page),
             'catalogue' => Page_widgets::available($is_platform),
-            'patterns' => Page_widgets::patterns($is_platform),
+            'patterns' => $patterns,
             'saved_patterns' => $this->saved_patterns(),
             'layouts' => Page_widgets::LAYOUTS,
             'forms_allowed' => empty($page['is_homepage']),

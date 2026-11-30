@@ -359,7 +359,7 @@
         $('<p class="text-muted">').text('Begin with a ready-made page and change the words and pictures, or start from nothing.').appendTo($s);
         var $g = $('<div class="be-templates">').appendTo($s);
         $.each(C.patterns, function (key, p) {
-            if (!p.template) { return; }
+            if (!p.template || (p.theme && !p.current)) { return; } // other themes' homepages: in Patterns
             $('<button type="button" class="be-template">').attr('data-pattern', key).append($('<b>').text(p.title)).append($('<small>').text(p.description)).appendTo($g);
         });
         $('<button type="button" class="btn btn-default" id="beBlank">').text('Start with an empty page').appendTo($s);
@@ -582,6 +582,12 @@
                     })).appendTo($ig);
                     return;
                 }
+                if (sf.type === 'select') {
+                    var $sel = $('<select class="form-control input-sm">').attr('id', id).css('margin-bottom', '6px').appendTo($box);
+                    $.each(sf.options, function (k, label) { $('<option>').val(k).text(label).appendTo($sel); });
+                    $sel.val(String(val || sf['default'])).on('change', function () { put(i, sub, this.value); });
+                    return;
+                }
                 var $in = sf.type === 'textarea' ? $('<textarea class="form-control input-sm" rows="3">') : $('<input type="text" class="form-control input-sm">');
                 if (sf.type === 'url') { $in.attr('placeholder', 'A page address, e.g. online_admission or https://…'); }
                 $in.attr('id', id).val(val).css('margin-bottom', '6px').appendTo($box).on('change', function () { put(i, sub, this.value); });
@@ -689,11 +695,11 @@
             $('<h6>').text(title).appendTo($pl);
             entries.forEach(function (e) { $pl.append(e); });
         };
-        var built = [], pages = [];
+        var built = [], pages = [], homes = [];
         $.each(C.patterns, function (key, p) {
             if (!match(p.title + ' ' + p.description)) { return; }
             var $b = $('<button type="button" class="be-pattern">').attr('data-pattern', key).append($('<b>').text(p.title)).append($('<small>').text(p.description));
-            (p.template ? pages : built).push($b);
+            (p.theme ? homes : (p.template ? pages : built)).push($b);
         });
         var saved = (C.savedPatterns || []).filter(function (p) { return match(p.title); }).map(function (p) {
             return $('<div class="be-pattern-row">').append($('<button type="button" class="be-pattern">').attr('data-saved', p.id).append($('<b>').text(p.title)).append($('<small>').text('Saved by your school')))
@@ -702,6 +708,7 @@
         section('Patterns', built);
         section('Saved by your school', saved);
         section('Whole pages (replace this page)', pages);
+        section('Theme homepages (replace this page)', homes);
         if (!$pl.children().length) { $('<p class="text-muted">').text('No patterns match.').appendTo($pl); }
     }
 
@@ -1200,4 +1207,12 @@
     if (window.innerWidth < 992) { showInserter(false); }
     render();
     status($('#beStatus').text());
+    // Opened from Website Design > "Use this theme's homepage": put it in (asks first when the page has
+    // blocks; Undo takes it back). Nothing is saved until Save draft or Publish.
+    if (C.startTemplate && C.patterns[C.startTemplate]) {
+        setTimeout(function () {
+            usePattern(C.patterns[C.startTemplate].blocks, true);
+            notice('This is the ' + esc(C.patterns[C.startTemplate].title.replace(/^Homepage: /, '').replace(/ \(your theme\)$/, '')) + ' theme\'s homepage. Change the words and pictures, then Publish. Visitors still see the old page until you do.', 'ok');
+        }, 300);
+    }
 }(jQuery));

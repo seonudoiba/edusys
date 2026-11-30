@@ -146,6 +146,7 @@ $css_file = 'backend/dist/css/block_editor.css';
         'layouts' => $layouts,
         'layout' => $layout,
         'patterns' => $patterns,
+        'startTemplate' => $start_template,
         'savedPatterns' => $saved_patterns,
         'formsAllowed' => $forms_allowed,
         'formTypes' => array_keys(Page_widgets::FORMS),
