@@ -355,6 +355,10 @@ $role = $this->customlib->getUserRole();
                                     <span><?php echo $this->lang->line('online_course'); ?></span></a></li>
                         <?php } ?>
 
+                        <?php // My ID Card: see, print or save the student's ID card with its attendance QR code (user/Idcard). ?>
+                        <li class="<?php echo set_topmenu('user/idcard'); ?>"><a href="<?php echo site_url('user/idcard'); ?>"><i class="fa fa-id-card-o ftlayer"></i>
+                                <span><?php echo $this->customlib->getUserRole() === 'parent' ? 'ID Card' : 'My ID Card'; ?></span></a></li>
+
                         <?php // Online Classes: the class's Google Meet and Zoom classes on one page (user/Onlineclasses).
                         if (($this->module_lib->hasActive('gmeet_live_classes') && $this->studentmodule_lib->hasActive('gmeet_live_classes')) || ($this->module_lib->hasActive('zoom_live_classes') && $this->studentmodule_lib->hasActive('live_classes'))) { ?>
                             <li class="<?php echo set_topmenu('onlineclasses'); ?>"><a href="<?php echo site_url('user/onlineclasses'); ?>"><i class="fa fa-video-camera ftlayer"></i>

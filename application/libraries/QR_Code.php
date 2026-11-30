@@ -17,15 +17,20 @@ class QR_Code
         $CI = &get_instance();
     }
 
-    public function generate($upload_path,$text)
+    /**
+     * Writes the QR code of $text to $upload_path . $file (default: $text) . '.png'. 10 px per square on
+     * white, error correction M (larger squares than H), the version chosen for the text's length:
+     * a camera reads it even printed small. It used to be 2 px per square on a see-through background.
+     */
+    public function generate($upload_path, $text, $file = null)
     {
         $data = $text;
         $options = new QROptions([
-            'version' => 5,
-            'eccLevel' => QRCode::ECC_H,
-            'scale' => 2,
+            'version' => -1,
+            'eccLevel' => QRCode::ECC_M,
+            'scale' => 10,
             'imageBase64' => false,
-            'imageTransparent' => true,
+            'imageTransparent' => false,
             'foregroundColor' => '#000000',
             'backgroundColor' => '#ffffff',
             'qrCodeHeight'    => 10,
@@ -37,7 +42,7 @@ class QR_Code
         $qrCode = new QRCode($options);
 
         // generating the QR code image happens here
-        $qrCodeImage = $qrCode->render($data, $upload_path.$text.'.png');
+        $qrCodeImage = $qrCode->render($data, $upload_path . ($file !== null ? $file : $text) . '.png');
       
 
     }
