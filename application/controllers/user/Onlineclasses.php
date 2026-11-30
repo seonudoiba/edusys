@@ -15,7 +15,21 @@ class Onlineclasses extends Student_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model(array('gmeet_model', 'gmeethistory_model', 'conference_model', 'conferencehistory_model'));
+        $this->load->model(array('gmeet_model', 'gmeethistory_model', 'conference_model', 'conferencehistory_model', 'gmeetsetting_model', 'zoomsetting_model'));
+    }
+
+    /**
+     * Who may press Join: students always; parents when the school's setting for that kind of class allows
+     * it (Google Meet > Setting or Zoom Live Classes > Setting: Parent Live Class). A parent's join counts
+     * for the child, as in the original live class pages.
+     */
+    private function can_join($kind)
+    {
+        if ($this->customlib->getUserRole() !== 'parent') {
+            return true;
+        }
+        $setting = $kind === 'gmeet' ? $this->gmeetsetting_model->get() : $this->zoomsetting_model->get();
+        return $setting && !empty($setting->parent_live_class);
     }
 
     public function index()
@@ -40,6 +54,7 @@ class Onlineclasses extends Student_Controller
             'upcoming' => $upcoming,
             'past' => array_slice($past, 0, 30),
             'is_parent' => $this->customlib->getUserRole() === 'parent',
+            'can_join' => array('gmeet' => $this->can_join('gmeet'), 'zoom' => $this->can_join('zoom')),
             'msg' => $this->session->flashdata('oc_msg'),
         );
         $this->load->view('layout/student/header', $data);
@@ -47,10 +62,10 @@ class Onlineclasses extends Student_Controller
         $this->load->view('layout/student/footer', $data);
     }
 
-    /** Opens a live class (students only): records the visit, then goes to the meeting. */
+    /** Opens a live class (students, and parents when the school allows it): records the visit, then goes to the meeting. */
     public function join($kind = '', $id = 0)
     {
-        if ($this->customlib->getUserRole() === 'parent') {
+        if (!in_array($kind, array('gmeet', 'zoom'), true) || !$this->can_join($kind)) {
             redirect('user/onlineclasses');
         }
         foreach ($this->classes() as $c) {
