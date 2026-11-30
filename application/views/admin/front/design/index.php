@@ -114,6 +114,13 @@ foreach ($fields as $name => $f) {
                             <?php if ($can_edit) { ?><button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Save and publish</button><?php } ?>
                             <button type="button" class="btn btn-default" id="sdReset">Reset to the theme's settings</button>
                         </div>
+                        <?php if (!empty($home_page_id)) { ?>
+                            <div class="sd-home" style="margin-top:14px;padding:12px 14px;border:1px solid #e3e6ea;border-radius:6px;background:#f8fafc">
+                                <b><i class="fa fa-home"></i> The theme's homepage</b>
+                                <p class="help-block" style="margin:4px 0 8px">Every theme comes with a ready-made homepage of 7 to 9 sections: welcome, about, why choose us, programmes, numbers, news, testimonials and more. It opens in the page builder to change the words and pictures; visitors see it only when you publish it there.</p>
+                                <a class="btn btn-default btn-sm" id="sdUseHome" href="<?php echo $e(site_url('admin/front/page_builder/edit/' . (int) $home_page_id . '?template=theme_' . $current['theme'])); ?>" data-base="<?php echo $e(site_url('admin/front/page_builder/edit/' . (int) $home_page_id . '?template=theme_')); ?>"><i class="fa fa-magic"></i> Use the <span id="sdUseHomeName"><?php echo $e(isset($themes[$current['theme']]) ? $themes[$current['theme']]['label'] : ''); ?></span> homepage</a>
+                            </div>
+                        <?php } ?>
                     </div>
                 </form>
             </div>
@@ -154,6 +161,12 @@ foreach ($fields as $name => $f) {
         });
         $('#sdTheme').val(state.theme);
         $('.sd-theme').removeClass('active').attr('aria-checked', 'false').filter('[data-theme="' + state.theme + '"]').addClass('active').attr('aria-checked', 'true');
+        // "Use the ... homepage" follows the chosen theme
+        var $use = $('#sdUseHome');
+        if ($use.length) {
+            $use.attr('href', $use.attr('data-base') + encodeURIComponent(state.theme));
+            $('#sdUseHomeName').text($('.sd-theme[data-theme="' + state.theme + '"] .sd-theme-name b').text());
+        }
     }
 
     function refresh() {

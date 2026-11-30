@@ -209,8 +209,53 @@ switch ($type) {
 
     case 'image_text':
         if ($s['src'] === '' && $s['title'] === '' && $s['body'] === '') { $out = $empty('Choose an image and write some text.'); break; }
-        $out .= '<div class="pw-it' . ($s['side'] === 'right' ? ' pw-right' : '') . '"><div>'
-            . ($s['src'] !== '' ? '<img class="pw-img" src="' . $src($s['src']) . '" alt="' . $e($s['alt']) . '" loading="lazy">' : '') . '</div><div>' . $heading() . $rich($s['body']) . '</div></div>';
+        // No image: a panel in the theme's colours with the icon, so the section still looks finished.
+        $media = $s['src'] !== '' ? '<img class="pw-img pw-it-img" src="' . $src($s['src']) . '" alt="' . $e($s['alt']) . '" loading="lazy">'
+            : '<div class="pw-art" aria-hidden="true"><i class="fa ' . html_escape($s['icon']) . '"></i></div>';
+        $out .= '<div class="pw-it' . ($s['side'] === 'right' ? ' pw-right' : '') . '"><div class="pw-it-media">' . $media . '</div><div class="pw-it-copy">'
+            . ($s['eyebrow'] !== '' ? '<span class="pw-eyebrow">' . $e($s['eyebrow']) . '</span>' : '') . $heading() . $rich($s['body'])
+            . ($s['btn_text'] !== '' && $s['btn_link'] !== '' ? '<p class="pw-it-btn"><a class="btn btn-primary" href="' . $href($s['btn_link']) . '">' . $e($s['btn_text']) . '</a></p>' : '')
+            . '</div></div>';
+        break;
+
+    case 'title':
+        if ($s['title'] === '' && $s['eyebrow'] === '') { $out = $empty('Write a title.'); break; }
+        $btns = '';
+        if ($s['btn1_text'] !== '' && $s['btn1_url'] !== '') { $btns .= '<a class="pw-band-btn pw-band-btn-1" href="' . $href($s['btn1_url']) . '">' . $e($s['btn1_text']) . '</a>'; }
+        if ($s['btn2_text'] !== '' && $s['btn2_url'] !== '') { $btns .= '<a class="pw-band-btn pw-band-btn-2" href="' . $href($s['btn2_url']) . '">' . $e($s['btn2_text']) . '</a>'; }
+        $out .= '<div class="pw-title' . ($s['align'] === 'center' ? ' pw-title-center' : '') . ($s['size'] === 'xl' ? ' pw-title-xl' : '') . '">'
+            . ($s['eyebrow'] !== '' ? '<span class="pw-eyebrow">' . $e($s['eyebrow']) . '</span>' : '')
+            . ($s['title'] !== '' ? '<h2>' . $e($s['title']) . '</h2>' : '')
+            . ($s['text'] !== '' ? '<p>' . nl2br($e($s['text'])) . '</p>' : '')
+            . ($btns !== '' ? '<div class="pw-title-actions">' . $btns . '</div>' : '') . '</div>';
+        break;
+
+    case 'cards':
+        $items = array_values(array_filter($s['items'], function ($c) { return $c['title'] !== '' || $c['text'] !== ''; }));
+        if (!$items) { $out = $empty('Add at least one card.'); break; }
+        $out .= '<div class="pw-cards pw-cards-' . html_escape($s['style']) . ($s['align'] === 'center' ? ' pw-cards-center' : '') . '" style="--pw-cols:' . (int) $s['columns'] . '">';
+        foreach ($items as $n => $c) {
+            $mark = $s['style'] === 'numbered' ? '<span class="pw-card-mark pw-card-num">' . ($n + 1) . '</span>'
+                : '<span class="pw-card-mark"><i class="fa ' . html_escape($c['icon']) . '" aria-hidden="true"></i></span>';
+            $out .= '<div class="pw-fcard">' . $mark . '<div class="pw-fcard-body">'
+                . ($c['title'] !== '' ? '<h3>' . $e($c['title']) . '</h3>' : '')
+                . ($c['text'] !== '' ? '<p>' . nl2br($e($c['text'])) . '</p>' : '')
+                . ($c['link_text'] !== '' && $c['link'] !== '' ? '<a class="pw-fcard-link" href="' . $href($c['link']) . '">' . $e($c['link_text']) . ' <i class="fa fa-arrow-right" aria-hidden="true"></i></a>' : '')
+                . '</div></div>';
+        }
+        $out .= '</div>';
+        break;
+
+    case 'cta':
+        if ($s['title'] === '' && $s['text'] === '') { $out = $empty('Write a title for the band.'); break; }
+        $out .= '<div class="pw-band pw-band-' . html_escape($s['style']) . '"><div class="pw-band-copy">'
+            . ($s['eyebrow'] !== '' ? '<span class="pw-eyebrow">' . $e($s['eyebrow']) . '</span>' : '')
+            . ($s['title'] !== '' ? '<h2>' . $e($s['title']) . '</h2>' : '')
+            . ($s['text'] !== '' ? '<p>' . nl2br($e($s['text'])) . '</p>' : '') . '</div>';
+        $btns = '';
+        if ($s['btn1_text'] !== '' && $s['btn1_url'] !== '') { $btns .= '<a class="pw-band-btn pw-band-btn-1" href="' . $href($s['btn1_url']) . '">' . $e($s['btn1_text']) . '</a>'; }
+        if ($s['btn2_text'] !== '' && $s['btn2_url'] !== '') { $btns .= '<a class="pw-band-btn pw-band-btn-2" href="' . $href($s['btn2_url']) . '">' . $e($s['btn2_text']) . '</a>'; }
+        $out .= ($btns !== '' ? '<div class="pw-band-actions">' . $btns . '</div>' : '') . '</div>';
         break;
 
     case 'video':

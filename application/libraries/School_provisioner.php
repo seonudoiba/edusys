@@ -101,7 +101,8 @@ class School_provisioner
                 // The ready-made homepage (School Website > Pages > Page builder).
                 require_once APPPATH . 'libraries/Page_widgets.php';
                 if (empty($school['is_platform'])) { // the platform's homepage is the 'platform' theme's
-                    $starter = json_encode(Page_widgets::starter_home(false));
+                    $front = $db->select('theme')->where('school_id', (int) $school['id'])->get('front_cms_settings')->row_array();
+                    $starter = json_encode(Page_widgets::theme_home($front && $front['theme'] ? $front['theme'] : 'default'));
                     $db->where(array('school_id' => (int) $school['id'], 'is_homepage' => 1))
                         ->update('front_cms_pages', array('builder_layout' => $starter, 'builder_draft' => $starter));
                 }

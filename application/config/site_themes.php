@@ -128,3 +128,28 @@ $config['site_themes'] = array(
     )),
 );
 unset($base, $preset);
+
+/*
+| Each theme's ready-made homepage: its sections in order, from Page_widgets::section_blocks() (the same
+| sections are in the page builder's Patterns), with options: bg (section background), style (cards or
+| band look), cols, align. Offered in the page builder (Patterns > Pages) and in Website Design;
+| a new school starts with its theme's homepage. All text is a starting point the school replaces.
+*/
+$config['site_theme_homes'] = array(
+    'default' => array(array('slider'), array('about'), array('why', array('style' => 'boxed')), array('stats'), array('programmes', array('bg' => 'light')), array('news_events'), array('testimonials', array('bg' => 'light')), array('cta')),
+    'material_pink' => array(array('hero_split'), array('why', array('style' => 'tinted', 'align' => 'center')), array('about', array('side' => 'right')), array('gallery', array('bg' => 'light')), array('testimonials'), array('steps', array('bg' => 'light')), array('cta', array('style' => 'accent'))),
+    'bold_blue' => array(array('hero_center'), array('stats', array('bg' => 'light')), array('why', array('style' => 'boxed')), array('programmes', array('bg' => 'brand')), array('facilities'), array('news_events', array('bg' => 'light')), array('cta', array('style' => 'dark'))),
+    'darkgray' => array(array('slider'), array('welcome'), array('why', array('style' => 'plain')), array('stats', array('bg' => 'dark')), array('programmes'), array('news_events', array('bg' => 'soft')), array('contact'), array('cta', array('style' => 'accent'))),
+    'shadow_white' => array(array('hero_center', array('bg' => 'none')), array('about'), array('programmes', array('style' => 'boxed', 'bg' => 'soft')), array('facilities'), array('gallery', array('bg' => 'soft')), array('faq'), array('cta', array('style' => 'light'))),
+    'yellow' => array(array('hero_split'), array('programmes', array('align' => 'center')), array('why', array('style' => 'boxed', 'align' => 'center', 'bg' => 'light')), array('gallery'), array('testimonials', array('bg' => 'light')), array('steps'), array('cta')),
+    'scholar' => array(array('slider'), array('welcome', array('bg' => 'none')), array('about', array('bg' => 'light', 'side' => 'right')), array('programmes', array('style' => 'boxed')), array('stats'), array('news_events', array('bg' => 'soft')), array('staff'), array('cta', array('style' => 'dark'))),
+    'royal' => array(array('slider'), array('about'), array('why', array('style' => 'tinted', 'bg' => 'none')), array('stats'), array('steps', array('bg' => 'light')), array('testimonials'), array('news_events', array('bg' => 'light')), array('cta', array('style' => 'accent'))),
+    'emerald' => array(array('hero_split'), array('about', array('bg' => 'none', 'side' => 'right')), array('facilities', array('bg' => 'light')), array('stats'), array('programmes'), array('gallery', array('bg' => 'soft')), array('faq'), array('cta')),
+    'fresh' => array(array('hero_center'), array('why', array('style' => 'tinted', 'align' => 'center')), array('programmes', array('style' => 'boxed', 'bg' => 'light')), array('facilities'), array('gallery', array('bg' => 'light')), array('testimonials'), array('steps', array('bg' => 'light')), array('cta', array('style' => 'accent'))),
+    'ocean' => array(array('hero_split'), array('stats'), array('why', array('style' => 'boxed')), array('about', array('bg' => 'light', 'side' => 'right')), array('news_events'), array('faq', array('bg' => 'soft')), array('contact'), array('cta')),
+    'playful' => array(array('slider'), array('programmes', array('align' => 'center')), array('why', array('style' => 'boxed', 'align' => 'center', 'bg' => 'light')), array('gallery'), array('testimonials', array('bg' => 'light')), array('steps'), array('cta', array('style' => 'accent'))),
+    'crimson' => array(array('hero_center', array('bg' => 'dark')), array('stats', array('bg' => 'light')), array('why', array('style' => 'plain')), array('programmes', array('bg' => 'soft')), array('news_events'), array('staff', array('bg' => 'light')), array('cta', array('style' => 'dark'))),
+    'earth' => array(array('hero_split'), array('about', array('bg' => 'none')), array('why', array('style' => 'tinted')), array('facilities', array('bg' => 'light')), array('gallery'), array('testimonials', array('bg' => 'light')), array('contact'), array('cta')),
+    'midnight' => array(array('slider'), array('welcome', array('bg' => 'none')), array('stats', array('bg' => 'dark')), array('programmes', array('style' => 'boxed')), array('facilities', array('bg' => 'soft')), array('news_events'), array('faq', array('bg' => 'soft')), array('cta', array('style' => 'dark'))),
+    'modern' => array(array('hero_center'), array('why', array('style' => 'boxed', 'cols' => '4')), array('about', array('bg' => 'light')), array('stats'), array('steps'), array('news_events', array('bg' => 'soft')), array('faq'), array('cta')),
+);
