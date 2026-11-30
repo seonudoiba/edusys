@@ -2142,25 +2142,34 @@ class Customlib
     public function generatebarcode($admission_no, $default_return_code = 'barcode')
     {
         $data = [];
-        $code = $admission_no;
+        $code = (string) $admission_no;
+        // the file name: an admission number like ABC/2024/001 has characters a file name can't have
+        $file = $this->code_file_name($code);
         //load library
         $this->CI->load->library('zend');
         //load in folder Zend
         $this->CI->zend->load('Zend/Barcode');
         //generate barcode
-        $imageResource = Zend_Barcode::factory('code128', 'image', array('text' => $code, 'barHeight' => 20), array())->draw();
-        imagepng($imageResource, upload_fs_path('uploads/student_id_card/barcodes/' . $code . '.png'));
-        $barcode = 'uploads/student_id_card/barcodes/' . $code . '.png';
+        $imageResource = Zend_Barcode::factory('code128', 'image', array('text' => $code, 'barHeight' => 40, 'factor' => 2), array())->draw();
+        imagepng($imageResource, upload_fs_path('uploads/student_id_card/barcodes/' . $file . '.png'));
+        $barcode = 'uploads/student_id_card/barcodes/' . $file . '.png';
 
         //=============qrcode=================
         $this->CI->load->library('QR_Code');
-        $qrcode = $this->CI->qr_code->generate(upload_fs_path('uploads/student_id_card/qrcode/'), $code);
+        $qrcode = $this->CI->qr_code->generate(upload_fs_path('uploads/student_id_card/qrcode/'), $code, $file);
 
         if ($default_return_code == "barcode") {
             return $barcode;
         } elseif ($default_return_code == "qrcode") {
-            return 'uploads/student_id_card/qrcode/' . $code . '.png';
+            return 'uploads/student_id_card/qrcode/' . $file . '.png';
         }
+    }
+
+    /** A file name for a code's picture: letters, digits, - and _ kept; anything else made safe and kept apart by a short hash. */
+    public function code_file_name($code)
+    {
+        $safe = preg_replace('/[^A-Za-z0-9_-]+/', '_', (string) $code);
+        return $safe === (string) $code ? $safe : $safe . '_' . substr(md5((string) $code), 0, 8);
     }
 
 
@@ -2168,23 +2177,24 @@ class Customlib
     {
         //I'm just using rand() function for data example
         $data = [];
-        $code = $employee_id;
+        $code = (string) $employee_id;
+        $file = $this->code_file_name($code);
         //load library
         $this->CI->load->library('zend');
         //load in folder Zend
         $this->CI->zend->load('Zend/Barcode');
         //generate barcode
-        $imageResource = Zend_Barcode::factory('code128', 'image', array('text' => $code, 'barHeight' => 20), array())->draw();
-        imagepng($imageResource, upload_fs_path('uploads/staff_id_card/barcodes/' . $code . '.png'));
-        $barcode = 'uploads/staff_id_card/barcodes/' . $code . '.png';
+        $imageResource = Zend_Barcode::factory('code128', 'image', array('text' => $code, 'barHeight' => 40, 'factor' => 2), array())->draw();
+        imagepng($imageResource, upload_fs_path('uploads/staff_id_card/barcodes/' . $file . '.png'));
+        $barcode = 'uploads/staff_id_card/barcodes/' . $file . '.png';
         //=============qrcode=================
         $this->CI->load->library('QR_Code');
-        $qrcode = $this->CI->qr_code->generate(upload_fs_path('uploads/staff_id_card/qrcode/'), $code);
+        $qrcode = $this->CI->qr_code->generate(upload_fs_path('uploads/staff_id_card/qrcode/'), $code, $file);
 
         if ($default_return_code == "barcode") {
             return $barcode;
         } elseif ($default_return_code == "qrcode") {
-            return 'uploads/staff_id_card/qrcode/' . $code . '.png';
+            return 'uploads/staff_id_card/qrcode/' . $file . '.png';
         }
     }
 

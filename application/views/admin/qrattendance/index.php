@@ -74,7 +74,8 @@
 
     var x = document.getElementById("successAudio");
     var lastResult, modalOpen = 0;
-    const html5QrCode = new Html5Qrcode("reader");
+    // the browser's own barcode detector when it has one (faster, reads small or angled codes better); QR and Code 128 only
+    const html5QrCode = new Html5Qrcode("reader", { formatsToSupport: [Html5QrcodeSupportedFormats.QR_CODE, Html5QrcodeSupportedFormats.CODE_128], experimentalFeatures: { useBarCodeDetectorIfSupported: true }, verbose: false });
     const qrCodeSuccessCallback = (decodedText, decodedResult) => {
 
         if (decodedText !== lastResult && modalOpen == 0) {
