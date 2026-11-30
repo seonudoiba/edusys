@@ -49,7 +49,7 @@ class Frontcms_setting_model extends MY_Model
         if (isset($data['id']) && $data['id'] != 0) {
             $this->db->where('id', $data['id']);
             $this->db->update('front_cms_settings', $data);
-            $message   = UPDATE_RECORD_CONSTANT . " On Front CMS Setting id " . $data['id'];
+            $message   = UPDATE_RECORD_CONSTANT . " On Website Settings id " . $data['id'];
             $action    = "Update";
             $record_id = $data['id'];
             $this->log($message, $record_id, $action);

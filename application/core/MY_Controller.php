@@ -454,7 +454,7 @@ class Front_Controller extends CI_Controller
             $content_theme = 'material_pink';
         }
         if ($this->theme_path === 'platform') {
-            // The platform's own website: its design and slider from Front CMS > Website design.
+            // The platform's own website: its design and slider from School Website > Website Design.
             $this->load->library('Platform_theme');
             $override = null;
             $preview = $this->session->userdata('site_theme_preview');

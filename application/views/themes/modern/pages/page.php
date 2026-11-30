@@ -1,5 +1,5 @@
 <?php
-/* A Front CMS page: its content (with a form if it has one), then its list of news, events or galleries. */
+/* A School Website page: its content (with a form if it has one), then its list of news, events or galleries. */
 $e = function ($v) { return html_escape((string) $v); };
 $html = isset($page['description']) ? (string) $page['description'] : '';
 if (!empty($page_form) && !empty($form)) {

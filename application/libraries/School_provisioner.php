@@ -98,7 +98,7 @@ class School_provisioner
                     $this->CI->load->library('Platform_admin_setup');
                     $this->CI->platform_admin_setup->install((int) $school['id']);
                 }
-                // The ready-made homepage (Front CMS > Pages > Page builder).
+                // The ready-made homepage (School Website > Pages > Page builder).
                 require_once APPPATH . 'libraries/Page_widgets.php';
                 if (empty($school['is_platform'])) { // the platform's homepage is the 'platform' theme's
                     $starter = json_encode(Page_widgets::starter_home(false));

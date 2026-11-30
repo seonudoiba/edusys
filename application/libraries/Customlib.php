@@ -959,7 +959,7 @@ class Customlib
                 break;
             }
         }
-        // The colour: the website's main colour (Front CMS > Website design), else the app colour
+        // The colour: the website's main colour (School Website > Website Design), else the app colour
         // when it was changed from the default grey, else a deep blue.
         $color = '';
         $front = $this->CI->db->select('theme, theme_options, logo')->get('front_cms_settings')->row();

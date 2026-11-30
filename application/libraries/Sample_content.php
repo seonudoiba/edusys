@@ -43,7 +43,7 @@ class Sample_content
                 continue;
             }
             $db->where('id', (int) $row['id'])->update('front_cms_pages', array(
-                'description' => '<p>This page is ready for your school\'s ' . html_escape(strtolower($p['title'])) . '. Replace this text in Front CMS &gt; Pages.</p>',
+                'description' => '<p>This page is ready for your school\'s ' . html_escape(strtolower($p['title'])) . '. Replace this text in School Website &gt; Pages.</p>',
                 'meta_description' => '',
                 'meta_keyword' => '',
             ));

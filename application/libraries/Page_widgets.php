@@ -87,10 +87,27 @@ class Page_widgets
             'column' => array('label' => 'Column', 'icon' => 'fa-square-o', 'group' => 'hidden', 'fields' => array()),
             'separator' => array('label' => 'Separator', 'icon' => 'fa-minus', 'group' => 'design', 'keywords' => 'line divider hr', 'fields' => array()),
             // ------- from the school's data
-            'banner' => array('label' => 'Banner slider', 'icon' => 'fa-picture-o', 'group' => 'dynamic', 'hint' => 'Images from Front CMS > Banner Images', 'fields' => array()),
-            'news' => array('label' => 'Latest news', 'icon' => 'fa-newspaper-o', 'group' => 'dynamic', 'hint' => 'From Front CMS > News', 'fields' => array('title' => $title('Latest news'), 'count' => $count(4))),
-            'events' => array('label' => 'Upcoming events', 'icon' => 'fa-calendar', 'group' => 'dynamic', 'hint' => 'From Front CMS > Events', 'fields' => array('title' => $title('Upcoming events'), 'count' => $count(4))),
-            'gallery' => array('label' => 'Gallery', 'icon' => 'fa-th', 'group' => 'dynamic', 'hint' => 'From Front CMS > Gallery', 'fields' => array('title' => $title('Gallery'), 'count' => $count(6), 'columns' => $columns)),
+            // The slider (front_widgets/slider.php). Without slides it shows School Website > Banner Images.
+            'banner' => array('label' => 'Slider', 'icon' => 'fa-picture-o', 'group' => 'media', 'keywords' => 'banner carousel hero slideshow', 'hint' => 'Add slides with pictures from the media library. With no slides, it shows the pictures in School Website > Banner Images.', 'fields' => array(
+                'slides' => array('type' => 'items', 'label' => 'Slides', 'default' => array(), 'max' => 10, 'add' => 'Add a slide', 'fields' => array(
+                    'image' => array('type' => 'image', 'label' => 'Picture', 'default' => ''),
+                    'title' => array('type' => 'text', 'label' => 'Title', 'default' => ''),
+                    'text' => array('type' => 'textarea', 'label' => 'Text', 'default' => ''),
+                    'btn1_text' => array('type' => 'text', 'label' => 'Button text', 'default' => ''),
+                    'btn1_url' => array('type' => 'url', 'label' => 'Button link', 'default' => ''),
+                    'btn2_text' => array('type' => 'text', 'label' => 'Second button text', 'default' => ''),
+                    'btn2_url' => array('type' => 'url', 'label' => 'Second button link', 'default' => ''),
+                )),
+                'effect' => array('type' => 'select', 'label' => 'Change slides by', 'default' => 'slide', 'options' => array('slide' => 'Sliding', 'fade' => 'Fading')),
+                'speed' => array('type' => 'number', 'label' => 'Seconds per slide (0: only with the arrows)', 'default' => 6, 'min' => 0, 'max' => 30),
+                'height' => array('type' => 'select', 'label' => 'Height', 'default' => 'm', 'options' => array('s' => 'Short', 'm' => 'Medium', 'l' => 'Tall', 'screen' => 'Full screen')),
+                'align' => array('type' => 'select', 'label' => 'Text position', 'default' => 'left', 'options' => array('left' => 'Left', 'center' => 'Centre')),
+                'overlay' => array('type' => 'select', 'label' => 'Darken pictures under text', 'default' => 'medium', 'options' => array('none' => 'No', 'light' => 'A little', 'medium' => 'Medium', 'strong' => 'A lot')),
+                'frame' => array('type' => 'select', 'label' => 'Width', 'default' => 'full', 'options' => array('full' => 'Edge to edge of the screen', 'box' => 'Within the page, rounded corners', 'plain' => 'Within the page, square corners')),
+            )),
+            'news' => array('label' => 'Latest news', 'icon' => 'fa-newspaper-o', 'group' => 'dynamic', 'hint' => 'From School Website > News', 'fields' => array('title' => $title('Latest news'), 'count' => $count(4))),
+            'events' => array('label' => 'Upcoming events', 'icon' => 'fa-calendar', 'group' => 'dynamic', 'hint' => 'From School Website > Events', 'fields' => array('title' => $title('Upcoming events'), 'count' => $count(4))),
+            'gallery' => array('label' => 'Gallery', 'icon' => 'fa-th', 'group' => 'dynamic', 'hint' => 'From School Website > Gallery', 'fields' => array('title' => $title('Gallery'), 'count' => $count(6), 'columns' => $columns)),
             'stats' => array('label' => 'School stats', 'icon' => 'fa-bar-chart', 'group' => 'dynamic', 'hint' => 'Live totals only, never names', 'fields' => array(
                 'students' => array('type' => 'check', 'label' => 'Students', 'default' => 1),
                 'staff' => array('type' => 'check', 'label' => 'Staff', 'default' => 1),
@@ -552,6 +569,9 @@ class Page_widgets
         $today = date('Y-m-d');
         switch ($type) {
             case 'banner':
+                if (!empty($s['slides'])) {
+                    return array(); // its own slides
+                }
                 $this->CI->load->model('cms_program_model');
                 $banner = $this->CI->cms_program_model->getByCategory($this->CI->config->item('ci_front_banner_content') ?: 'banner');
                 return $banner ? $this->CI->cms_program_model->front_cms_program_photos($banner[0]['id']) : array();

@@ -1,5 +1,5 @@
 <?php
-/* A page from Front CMS: About, Laboratory, Contact, Privacy, Terms, or one the platform adds. */
+/* A page from School Website: About, Laboratory, Contact, Privacy, Terms, or one the platform adds. */
 $this->load->view('themes/platform/_icons');
 $html = isset($page['description']) ? (string) $page['description'] : '';
 if (!empty($page_form) && !empty($form)) {

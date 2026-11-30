@@ -1,6 +1,6 @@
 <?php defined('BASEPATH') or exit('No direct script access allowed');
 /**
- * Shown when the school's public website is switched off (Front CMS off), instead of silently
+ * Shown when the school's public website is switched off (School Website off), instead of silently
  * sending visitors to the login page. Offers online admission when it is open, and the logins.
  *
  * @var string $school_name

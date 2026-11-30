@@ -3,7 +3,7 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 /**
- * Front CMS > Website design: choose a theme, then change its colours, fonts, header, banner and
+ * School Website > Website Design: choose a theme, then change its colours, fonts, header, banner and
  * footer, with a live preview of the school's own website. See libraries/Site_theme.php.
  *
  * On the platform (while its website uses the platform's own design) the page changes that design
@@ -140,7 +140,7 @@ class Design extends Admin_Controller
     {
         $row = $this->db->get('front_cms_settings')->row();
         if (!$row) {
-            show_error('Front CMS is not set up for this school yet.', 404);
+            show_error('The school website is not set up for this school yet.', 404);
         }
         return $row;
     }

@@ -558,19 +558,45 @@
     function itemsEditor(b, name, f) {
         var $w = $('<div>');
         var items = b.attrs[name] || [];
+        var put = function (i, sub, v, redraw) {
+            var copy = clone(b.attrs[name]);
+            copy[i][sub] = v;
+            setAttr(b, name, copy);
+            if (redraw) { renderInspector(); }
+        };
         items.forEach(function (item, i) {
             var $box = $('<div class="be-item-box">').appendTo($w);
+            if (f.add) { // "Add a slide" -> "Slide 1"
+                var noun = f.add.replace(/^Add an? /, '') || 'item';
+                $('<div class="be-item-head">').text(noun.charAt(0).toUpperCase() + noun.slice(1) + ' ' + (i + 1)).css({ fontWeight: 700, marginBottom: '6px' }).appendTo($box);
+            }
             $.each(f.fields, function (sub, sf) {
-                var id = fieldId();
+                var id = fieldId(), val = item[sub] === undefined ? '' : item[sub];
                 $('<label>').attr('for', id).text(sf.label).appendTo($box);
+                if (sf.type === 'image') { // a picture from the media library
+                    var $ig = $('<div class="input-group input-group-sm">').css('margin-bottom', '6px').appendTo($box);
+                    if (val) { $('<img alt="">').attr('src', srcUrl(val)).css({ display: 'block', width: '100%', maxHeight: '110px', objectFit: 'cover', borderRadius: '4px', marginBottom: '4px' }).insertBefore($ig); }
+                    $('<input type="text" class="form-control" placeholder="Choose a picture">').attr('id', id).val(val).appendTo($ig).on('change', function () { put(i, sub, this.value, true); });
+                    $('<span class="input-group-btn">').append($('<button type="button" class="btn btn-default">').text('Choose').on('click', function () {
+                        openMedia(false, function (list) { put(i, sub, list[0], true); });
+                    })).appendTo($ig);
+                    return;
+                }
                 var $in = sf.type === 'textarea' ? $('<textarea class="form-control input-sm" rows="3">') : $('<input type="text" class="form-control input-sm">');
-                $in.attr('id', id).val(item[sub] === undefined ? '' : item[sub]).css('margin-bottom', '6px').appendTo($box).on('change', function () {
-                    var copy = clone(b.attrs[name]);
-                    copy[i][sub] = this.value;
-                    setAttr(b, name, copy);
-                });
+                if (sf.type === 'url') { $in.attr('placeholder', 'A page address, e.g. online_admission or https://…'); }
+                $in.attr('id', id).val(val).css('margin-bottom', '6px').appendTo($box).on('change', function () { put(i, sub, this.value); });
             });
-            $('<button type="button" class="btn btn-link btn-xs text-danger">').text('Remove').appendTo($box).on('click', function () {
+            var $acts = $('<div>').appendTo($box);
+            var shift = function (to) {
+                var copy = clone(b.attrs[name]);
+                var x = copy.splice(i, 1)[0];
+                copy.splice(to, 0, x);
+                setAttr(b, name, copy);
+                renderInspector();
+            };
+            if (i > 0) { $('<button type="button" class="btn btn-link btn-xs">').html('<i class="fa fa-arrow-up"></i> Up').appendTo($acts).on('click', function () { shift(i - 1); }); }
+            if (i < items.length - 1) { $('<button type="button" class="btn btn-link btn-xs">').html('<i class="fa fa-arrow-down"></i> Down').appendTo($acts).on('click', function () { shift(i + 1); }); }
+            $('<button type="button" class="btn btn-link btn-xs text-danger">').text('Remove').appendTo($acts).on('click', function () {
                 var copy = clone(b.attrs[name]);
                 copy.splice(i, 1);
                 setAttr(b, name, copy);
@@ -578,7 +604,7 @@
             });
         });
         if (items.length < f.max) {
-            $('<button type="button" class="btn btn-default btn-xs"><i class="fa fa-plus"></i> Add</button>').appendTo($w).on('click', function () {
+            $('<button type="button" class="btn btn-default btn-xs"><i class="fa fa-plus"></i> ' + esc(f.add || 'Add') + '</button>').appendTo($w).on('click', function () {
                 var copy = clone(b.attrs[name] || []), item = {};
                 $.each(f.fields, function (sub, sf) { item[sub] = sf['default'] || ''; });
                 copy.push(item);

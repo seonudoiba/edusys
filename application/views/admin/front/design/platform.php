@@ -1,5 +1,5 @@
 <?php
-/* Front CMS > Website design on the platform: the platform website's look and its homepage slider (Platform_theme). */
+/* School Website > Website Design on the platform: the platform website's look and its homepage slider (Platform_theme). */
 $e = function ($v) { return html_escape((string) $v); };
 $groups = array();
 foreach ($fields as $name => $f) {

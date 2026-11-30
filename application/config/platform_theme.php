@@ -4,7 +4,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 /*
 | The platform website's design (views/themes/platform, backend/themes/platform/site.css), changed on
-| the platform's Front CMS > Website design. See libraries/Platform_theme.php.
+| the platform's School Website > Website Design. See libraries/Platform_theme.php.
 | Fonts come from site_theme_fonts (config/site_themes.php).
 */
 

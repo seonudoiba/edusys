@@ -5,7 +5,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 /**
  * The platform website's design (views/themes/platform): a preset from config/platform_theme.php
  * with the platform's own changes, and the homepage slider's slides. Changed on the platform's
- * Front CMS > Website design (controllers/admin/front/Design.php).
+ * School Website > Website Design (controllers/admin/front/Design.php).
  *
  * Saved in front_cms_settings.theme_options as
  * {"theme":"platform","preset":"edusys","options":{...},"slides":[...]} (theme stays "platform").
