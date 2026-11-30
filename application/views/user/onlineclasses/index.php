@@ -8,7 +8,7 @@ $when = function ($c) {
     $day = $d === date('Y-m-d') ? 'Today' : ($d === date('Y-m-d', strtotime('+1 day')) ? 'Tomorrow' : ($d === date('Y-m-d', strtotime('-1 day')) ? 'Yesterday' : date('D j M', $c['start'])));
     return $day . ', ' . date('g:i a', $c['start']) . ' – ' . date('g:i a', $c['start'] + $c['minutes'] * 60);
 };
-$card = function ($c, $mode) use ($e, $when, $is_parent) {
+$card = function ($c, $mode) use ($e, $when, $is_parent, $can_join) {
     $icon = $c['kind'] === 'gmeet' ? 'fa-google' : 'fa-video-camera';
     $app = $c['kind'] === 'gmeet' ? 'Google Meet' : 'Zoom';
     ob_start(); ?>
@@ -22,7 +22,7 @@ $card = function ($c, $mode) use ($e, $when, $is_parent) {
         </div>
         <div class="oc-act">
             <?php if ($mode === 'live') { ?>
-                <?php if ($is_parent) { ?><span class="oc-tag live"><i class="fa fa-circle"></i> Live now</span>
+                <?php if (empty($can_join[$c['kind']])) { ?><span class="oc-tag live"><i class="fa fa-circle"></i> Live now</span>
                 <?php } else { ?><a class="btn btn-success oc-join" href="<?php echo site_url('user/onlineclasses/join/' . $c['kind'] . '/' . (int) $c['id']); ?>" target="_blank" rel="noopener"><i class="fa fa-sign-in"></i> Join class</a><?php } ?>
             <?php } elseif ($mode === 'upcoming') { ?>
                 <span class="oc-tag soon" data-start="<?php echo (int) $c['start']; ?>"><i class="fa fa-hourglass-half"></i> <span class="oc-count">Starts <?php echo $e(date('g:i a', $c['start'])); ?></span></span>
@@ -79,7 +79,7 @@ $card = function ($c, $mode) use ($e, $when, $is_parent) {
                 <?php foreach ($past as $c) { echo $card($c, 'past'); } ?>
             </div>
         <?php } ?>
-        <?php if (!$is_parent) { ?><p class="text-muted small">Join opens 10 minutes before a class starts. The page refreshes itself, so you can leave it open.</p><?php } ?>
+        <?php if (!$is_parent || in_array(true, $can_join, true)) { ?><p class="text-muted small">Join opens 10 minutes before a class starts. The page refreshes itself, so you can leave it open.</p><?php } ?>
     </section>
 </div>
 <script>

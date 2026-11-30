@@ -507,7 +507,7 @@ class User extends Student_Controller
             $total_attendance_count=count($student_total_attendances);
             $absents = 0;
             foreach ($student_total_attendances as $attend_key => $attend_value) {
-                ($attend_value->attendence_type_id == 4) ? $absents++ : "";
+                ((int) $attend_value->attendence_type_id === $this->stuattendence_model->type_id(4)) ? $absents++ : ""; // Absent
             }
             $total_presents= $total_attendance_count-$absents;
             $attendence_percentage= two_digit_float(($total_presents*100)/$total_attendance_count);        
@@ -1476,32 +1476,12 @@ class User extends Student_Controller
         echo json_encode(array('status' => 1, 'page' => $page));
     }
 
+    /** The student's attendance over the session's 12 months, per type ([1] Present, [3] Late, [4] Absent, [5] Holiday, [6] Half Day). */
     public function countAttendance($session_year_start, $student_session_id)
     {
-        $attendencetypes = $this->attendencetype_model->getAttType();
-
-        $record = array();
-        foreach ($attendencetypes as $type_key => $type_value) {
-            $record[$type_value['id']] = 0;
-        }
-
-        for ($i = 1; $i <= 12; $i++) {
-            
-            $start_month = date('Y-m-d', strtotime($session_year_start));
-            $end_month = date('Y-m-t', strtotime($session_year_start));
-            $session_year_start = date('Y-m-d', strtotime('+1 month', strtotime($session_year_start)));
-
-            $attendences = $this->stuattendence_model->student_attendence_bw_date($start_month, $end_month, $student_session_id);
-            if (!empty($attendences)) {
-                foreach ($attendences as $attendence_key => $attendence_value) {
-
-                    $record[$attendence_value->attendence_type_id] += 1;
-                    
-                }
-            }
-        }
-
-        return $record;
+        $from = date('Y-m-01', strtotime($session_year_start));
+        $to = date('Y-m-t', strtotime('+11 months', strtotime($from)));
+        return $this->stuattendence_model->count_types($from, $to, $student_session_id);
     }
 
     public function startmonthandend()

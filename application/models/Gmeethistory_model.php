@@ -51,15 +51,15 @@ class Gmeethistory_model extends MY_Model {
     }
 
     public function getmeeting() {
-        $sql = "SELECT gmeet.*,(SELECT COUNT(*) FROM gmeet_history WHERE gmeet_history.gmeet_id=gmeet.id) as `total_viewers`,`create_by`.`name` as `create_by_name`, `create_by`.`surname` as `create_by_surname`,create_by.employee_id as create_by_employee_id, staff_roles.role_id  FROM `gmeet` JOIN `staff` as `create_by` ON `create_by`.`id` = `gmeet`.`created_id` JOIN staff_roles on staff_roles.staff_id=`create_by`.`id` WHERE " . $this->db->school_filter('gmeet') . " AND purpose='meeting' and status=2 ORDER BY DATE(`gmeet`.`date`) DESC, `gmeet`.`date` ASC";
+        $sql = "SELECT gmeet.*,(SELECT COUNT(*) FROM gmeet_history WHERE gmeet_history.gmeet_id=gmeet.id) as `total_viewers`,`create_by`.`name` as `create_by_name`, `create_by`.`surname` as `create_by_surname`,create_by.employee_id as create_by_employee_id, staff_roles.role_id  FROM `gmeet` JOIN `staff` as `create_by` ON `create_by`.`id` = `gmeet`.`created_id` JOIN staff_roles on staff_roles.staff_id=`create_by`.`id` WHERE " . $this->db->school_filter('gmeet') . " AND purpose='meeting' and (`gmeet`.`status` = 2 OR (`gmeet`.`status` <> 1 AND `gmeet`.`date` <= " . $this->db->escape(date('Y-m-d H:i:s')) . ")) ORDER BY DATE(`gmeet`.`date`) DESC, `gmeet`.`date` ASC";
         $query = $this->db->query($sql);
         return $query->result();
     }
 
     public function getclass($class_id, $section_id) {
-        $sql = "SELECT gmeet.*,gmeet_sections.id as gmeet_section_id,create_by.employee_id as create_bystaffid,for_create.employee_id as for_creatstaffid,(SELECT COUNT(*) FROM gmeet_history INNER JOIN students on students.id=gmeet_history.student_id INNER JOIN student_session on student_session.student_id=students.id WHERE " . $this->db->school_filter('gmeet_history') . " AND student_session.class_id=" . $this->db->escape($class_id) . " and student_session.section_id= " . $this->db->escape($section_id) . " and gmeet_history.gmeet_id=gmeet.id) as `total_viewers`,`create_by`.`name` as `create_by_name`, `create_by`.`surname` as `create_by_surname`,`for_create`.`name` as `for_create_name`, `for_create`.`surname` as `for_create_surname`,roles.name as `create_by_role_name`,for_create_role.name as `create_for_role_name`,staff_roles.role_id
+        $sql = "SELECT gmeet.*,gmeet_sections.id as gmeet_section_id,create_by.employee_id as create_bystaffid,for_create.employee_id as for_creatstaffid,(SELECT COUNT(DISTINCT gmeet_history.id) FROM gmeet_history INNER JOIN students on students.id=gmeet_history.student_id INNER JOIN student_session on student_session.student_id=students.id and student_session.session_id=gmeet.session_id WHERE " . $this->db->school_filter('gmeet_history') . " AND student_session.class_id=" . $this->db->escape($class_id) . " and student_session.section_id= " . $this->db->escape($section_id) . " and gmeet_history.gmeet_id=gmeet.id) as `total_viewers`,`create_by`.`name` as `create_by_name`, `create_by`.`surname` as `create_by_surname`,`for_create`.`name` as `for_create_name`, `for_create`.`surname` as `for_create_surname`,roles.name as `create_by_role_name`,for_create_role.name as `create_for_role_name`,staff_roles.role_id
 
-        FROM `gmeet` JOIN `staff` as `create_by` ON `create_by`.`id` = `gmeet`.`created_id` JOIN `staff` as `for_create` ON `for_create`.`id` = `gmeet`.`staff_id` INNER JOIN staff_roles on staff_roles.staff_id=`gmeet`.`created_id` INNER join roles on roles.id =staff_roles.role_id INNER JOIN staff_roles as `for_create_staff_role` on for_create_staff_role.staff_id=`gmeet`.`staff_id` INNER join roles as `for_create_role`on for_create_role.id =for_create_staff_role.role_id INNER JOIN gmeet_sections on gmeet.id=gmeet_sections.gmeet_id INNER JOIN class_sections on class_sections.id =gmeet_sections.cls_section_id WHERE " . $this->db->school_filter('gmeet') . " AND purpose='class' and status=2 and gmeet.session_id=" . $this->current_session . " and class_sections.class_id = " . $this->db->escape($class_id) . " and class_sections.section_id= " . $this->db->escape($section_id) . " ORDER BY DATE(`gmeet`.`date`) DESC, `gmeet`.`date` DESC";
+        FROM `gmeet` JOIN `staff` as `create_by` ON `create_by`.`id` = `gmeet`.`created_id` JOIN `staff` as `for_create` ON `for_create`.`id` = `gmeet`.`staff_id` INNER JOIN staff_roles on staff_roles.staff_id=`gmeet`.`created_id` INNER join roles on roles.id =staff_roles.role_id INNER JOIN staff_roles as `for_create_staff_role` on for_create_staff_role.staff_id=`gmeet`.`staff_id` INNER join roles as `for_create_role`on for_create_role.id =for_create_staff_role.role_id INNER JOIN gmeet_sections on gmeet.id=gmeet_sections.gmeet_id INNER JOIN class_sections on class_sections.id =gmeet_sections.cls_section_id WHERE " . $this->db->school_filter('gmeet') . " AND purpose='class' and (`gmeet`.`status` = 2 OR (`gmeet`.`status` <> 1 AND `gmeet`.`date` <= " . $this->db->escape(date('Y-m-d H:i:s')) . ")) and gmeet.session_id=" . $this->current_session . " and class_sections.class_id = " . $this->db->escape($class_id) . " and class_sections.section_id= " . $this->db->escape($section_id) . " ORDER BY DATE(`gmeet`.`date`) DESC, `gmeet`.`date` DESC";
         $query = $this->db->query($sql);
         return $query->result();
     }
@@ -67,7 +67,7 @@ class Gmeethistory_model extends MY_Model {
     public function getMeetingStaff($gmeet_id) {
         $this->db->select('gmeet_history.*,for_create.name as `create_for_name`,for_create.surname as `create_for_surname,roles.name as `role_name`,for_create.employee_id')->from('gmeet_history');
         $this->db->join('staff as for_create', 'for_create.id = gmeet_history.staff_id');
-        $this->db->join('staff_roles', 'staff_roles.id = for_create.id');
+        $this->db->join('staff_roles', 'staff_roles.staff_id = for_create.id'); // the staff member's role
         $this->db->join('roles', 'roles.id = staff_roles.role_id');
         $this->db->where('gmeet_id', $gmeet_id);
         $this->db->order_by('gmeet_history.id');
@@ -78,8 +78,9 @@ class Gmeethistory_model extends MY_Model {
     public function getLiveStudent($gmeet_id,$class_id,$section_id) {
         $this->db->select('gmeet_history.*,student_session.class_id,student_session.section_id,students.admission_no, students.roll_no,students.admission_date,students.firstname,  students.lastname,students.middlename,students.image,students.mobileno, students.email,students.father_name')->from('gmeet_history');
         $this->db->join('students', 'students.id = gmeet_history.student_id');
-        $this->db->join('student_session', 'student_session.student_id = students.id');
-        $this->db->where('gmeet_id', $gmeet_id);
+        $this->db->join('gmeet', 'gmeet.id = gmeet_history.gmeet_id');
+        $this->db->join('student_session', 'student_session.student_id = students.id and student_session.session_id = gmeet.session_id'); // the class they were in then
+        $this->db->where('gmeet_history.gmeet_id', $gmeet_id);
         $this->db->where('student_session.class_id', $class_id);
         $this->db->where('student_session.section_id', $section_id);
         $this->db->order_by('gmeet_history.id');
