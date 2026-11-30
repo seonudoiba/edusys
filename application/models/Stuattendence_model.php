@@ -6,6 +6,50 @@ if (!defined('BASEPATH')) {
 
 class Stuattendence_model extends MY_Model
 {
+    /*
+     * Attendance types are each school's own rows (single database), so their ids differ from school to
+     * school: Present is 1 for one school and 7 for the next. Code that once used the shared ids
+     * (1 Present, 2 Late With Excuse, 3 Late, 4 Absent, 5 Holiday, 6 Half Day) asks type_id() for this
+     * school's id of the same type, found by its name.
+     */
+    const LEGACY_TYPES = array(1 => 'present', 2 => 'late with excuse', 3 => 'late', 4 => 'absent', 5 => 'holiday', 6 => 'half day');
+    private $type_ids = null;
+
+    /** This school's attendance type id for an old shared id (1-6); the old id when no type has that name. */
+    public function type_id($legacy)
+    {
+        if ($this->type_ids === null) {
+            $this->type_ids = array();
+            foreach ($this->db->select('id, type')->order_by('id')->get('attendence_type')->result_array() as $r) {
+                $name = strtolower(trim($r['type']));
+                if (!isset($this->type_ids[$name])) {
+                    $this->type_ids[$name] = (int) $r['id'];
+                }
+            }
+        }
+        $name = isset(self::LEGACY_TYPES[(int) $legacy]) ? self::LEGACY_TYPES[(int) $legacy] : '';
+        return isset($this->type_ids[$name]) ? $this->type_ids[$name] : (int) $legacy;
+    }
+
+    /**
+     * A student's attendance between two dates, counted per type: under this school's type ids and
+     * under the old ids 1-6 too (the profile pages read [1] Present, [3] Late, [4] Absent, [5] Holiday, [6] Half Day).
+     */
+    public function count_types($from, $to, $student_session_id)
+    {
+        $by_id = array();
+        foreach ($this->db->select('attendence_type_id, COUNT(*) AS n')->where('student_session_id', (int) $student_session_id)
+            ->where('date >=', $from)->where('date <=', $to)->group_by('attendence_type_id')->get('student_attendences')->result_array() as $r) {
+            $by_id[(int) $r['attendence_type_id']] = (int) $r['n'];
+        }
+        $out = $by_id;
+        foreach (array_keys(self::LEGACY_TYPES) as $legacy) {
+            $id = $this->type_id($legacy);
+            $out[$legacy] = isset($by_id[$id]) ? $by_id[$id] : 0;
+        }
+        return $out;
+    }
+
 
     public function __construct()
     {
@@ -126,8 +170,8 @@ class Stuattendence_model extends MY_Model
     public function getTodayDayAttendance($total_student)
     {
         $query = $this->db->query("SELECT 
-            concat(round((sum( case when `attendence_type_id`=1 then 1 else 0 end)*100/" . $total_student . "),2),'%') as present, concat(round((sum( case when `attendence_type_id`=3 then 1 else 0 end)*100/" . $total_student . "),2),'%') as late,
-            concat(round((sum( case when `attendence_type_id`=4 then 1 else 0 end)*100/" . $total_student . "),2),'%') as absent,concat(round((sum( case when `attendence_type_id`=6 then 1 else 0 end)*100/" . $total_student . "),2),'%') as half_day,sum( case when `attendence_type_id`=1 then 1 else 0 end) as total_present,sum( case when `attendence_type_id`=3 then 1 else 0 end) as total_late,sum( case when `attendence_type_id`=4 then 1 else 0 end) as total_absent,sum( case when `attendence_type_id`=6 then 1 else 0 end) as total_half_day FROM `student_attendences` inner join student_session on student_attendences.student_session_id=student_session.id where " . $this->db->school_filter('student_attendences') . " AND date_format(date,'%Y-%m-%d')='" . date('Y-m-d') . "' and student_session.session_id='" . $this->current_session . "'");
+            concat(round((sum( case when `attendence_type_id`=" . $this->type_id(1) . " then 1 else 0 end)*100/" . $total_student . "),2),'%') as present, concat(round((sum( case when `attendence_type_id`=" . $this->type_id(3) . " then 1 else 0 end)*100/" . $total_student . "),2),'%') as late,
+            concat(round((sum( case when `attendence_type_id`=" . $this->type_id(4) . " then 1 else 0 end)*100/" . $total_student . "),2),'%') as absent,concat(round((sum( case when `attendence_type_id`=" . $this->type_id(6) . " then 1 else 0 end)*100/" . $total_student . "),2),'%') as half_day,sum( case when `attendence_type_id`=" . $this->type_id(1) . " then 1 else 0 end) as total_present,sum( case when `attendence_type_id`=" . $this->type_id(3) . " then 1 else 0 end) as total_late,sum( case when `attendence_type_id`=" . $this->type_id(4) . " then 1 else 0 end) as total_absent,sum( case when `attendence_type_id`=" . $this->type_id(6) . " then 1 else 0 end) as total_half_day FROM `student_attendences` inner join student_session on student_attendences.student_session_id=student_session.id where " . $this->db->school_filter('student_attendences') . " AND date_format(date,'%Y-%m-%d')='" . date('Y-m-d') . "' and student_session.session_id='" . $this->current_session . "'");
         return $query->row_array();
     }
 
@@ -139,7 +183,7 @@ class Stuattendence_model extends MY_Model
 
     public function checkholidatbydate($date)
     {
-        $where['attendence_type_id'] = '5';
+        $where['attendence_type_id'] = $this->type_id(5); // Holiday
         $where['date'] = date('Y-m-d', strtotime($date));
         $query = $this->db->select('count(*) as day ')->where($where)->get('student_attendences')->row_array();
         return $query['day'];
@@ -158,7 +202,7 @@ class Stuattendence_model extends MY_Model
 
     public function get_attendancebydate($date)
     {
-        $sql = 'SELECT classes.class as class_name,sections.section as section_name, SUM(CASE WHEN `attendence_type_id` = 1 THEN 1 ELSE 0 END) AS "present",SUM(CASE WHEN `attendence_type_id` = 2 THEN 1 ELSE 0 END) AS "excuse",SUM(CASE WHEN `attendence_type_id` = 4 THEN 1 ELSE 0 END) AS "absent",SUM(CASE WHEN `attendence_type_id` = 3 THEN 1 ELSE 0 END) AS "late",SUM(CASE WHEN `attendence_type_id` = 6 THEN 1 ELSE 0 END) AS "half_day" FROM `student_attendences` join student_session on student_attendences.student_session_id=student_session.id inner join class_sections on (student_session.class_id=class_sections.class_id and student_session.section_id=class_sections.section_id) inner join classes on classes.id=class_sections.class_id inner join sections on sections.id=class_sections.section_id WHERE ' . $this->db->school_filter('student_attendences') . ' and `student_session`.`session_id`=' . $this->current_session . ' ' . $date . ' group by class_sections.id';
+        $sql = 'SELECT classes.class as class_name,sections.section as section_name, SUM(CASE WHEN `attendence_type_id` = ' . $this->type_id(1) . ' THEN 1 ELSE 0 END) AS "present",SUM(CASE WHEN `attendence_type_id` = ' . $this->type_id(2) . ' THEN 1 ELSE 0 END) AS "excuse",SUM(CASE WHEN `attendence_type_id` = ' . $this->type_id(4) . ' THEN 1 ELSE 0 END) AS "absent",SUM(CASE WHEN `attendence_type_id` = ' . $this->type_id(3) . ' THEN 1 ELSE 0 END) AS "late",SUM(CASE WHEN `attendence_type_id` = ' . $this->type_id(6) . ' THEN 1 ELSE 0 END) AS "half_day" FROM `student_attendences` join student_session on student_attendences.student_session_id=student_session.id inner join class_sections on (student_session.class_id=class_sections.class_id and student_session.section_id=class_sections.section_id) inner join classes on classes.id=class_sections.class_id inner join sections on sections.id=class_sections.section_id WHERE ' . $this->db->school_filter('student_attendences') . ' and `student_session`.`session_id`=' . $this->current_session . ' ' . $date . ' group by class_sections.id';
 
         $query = $this->db->query($sql);
         $count_studentattendance = $query->result();
