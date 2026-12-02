@@ -11,7 +11,7 @@ foreach ($data['areas'] as $a) {
 }
 $role_text = array(
     'Admin' => 'Runs the school day to day: students, fees, staff, exams, the website and settings.',
-    'Teacher' => 'Their classes: attendance, lessons, homework, CBT, report-card scores and remarks.',
+    'Teacher / Lecturer' => 'Their classes and subjects: attendance, lessons, homework and assignments, CBT, scores and remarks.',
     'Accountant' => 'Money: fees and payments, income, expenses, payroll, store and transport.',
     'Librarian' => 'The library: books, members, issuing and returns.',
     'Receptionist' => 'The front office: enquiries, visitors, calls, post and complaints, and admissions.',
@@ -19,9 +19,9 @@ $role_text = array(
 $portal = array(
     array('Dashboard', 'Notices, today\'s attendance, homework and exams due, calendar and to-do list.', 'Both'),
     array('Fees', 'What is owed and paid, receipts, a printable fee bill, and payment online or by bank transfer.', 'Both'),
-    array('Report cards and results', 'Term report cards with scores, grades, position and remarks; exam results and timetables.', 'Both'),
+    array('Results and report cards', 'Results with scores, grades and remarks, report cards, exam results and timetables.', 'Both'),
     array('Online exams (CBT)', 'Take tests when they open; answers save as you go and you can resume.', 'Both'),
-    array('Homework', 'Download homework, submit work and see the teacher\'s marks.', 'Both'),
+    array('Homework', 'Download homework and assignments, submit work and see the marks.', 'Both'),
     array('Attendance', 'The attendance calendar, and leave requests to the school.', 'Both'),
     array('Timetable and lessons', 'The class timetable, lesson plans and how far each subject has got.', 'Both'),
     array('Downloads and videos', 'Notes, assignments and videos the school shares with the class.', 'Both'),
@@ -36,7 +36,7 @@ $portal = array(
     <div class="wrap">
         <p class="crumb">Product</p>
         <h1>What EduSYS does, and who uses it.</h1>
-        <p class="lede">One system for the office, the classroom and the home, at your school's own web address. Here is every menu a school gets, what it does, and which staff use it. Pick a role to see one person's EduSYS.</p>
+        <p class="lede">One system for the office, the classroom or lecture hall, and the home, at your school's own web address. Here is every menu a school gets, what it does, and which staff use it. Pick a role to see one person's EduSYS.</p>
         <ul class="feat-stats">
             <li><b><?php echo $modules; ?></b> modules</li>
             <li><b><?php echo $tools; ?></b> tools</li>
