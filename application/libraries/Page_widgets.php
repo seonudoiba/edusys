@@ -35,7 +35,31 @@ class Page_widgets
         'fa-wifi' => 'Internet', 'fa-camera' => 'Camera', 'fa-money' => 'Fees', 'fa-file-text-o' => 'Form', 'fa-bell' => 'Bell',
     );
     const PADDINGS = array('s' => 'Small', 'm' => 'Medium', 'l' => 'Large');
-    const CONTAINERS = array('section', 'columns', 'column');
+    const CONTAINERS = array('section', 'columns', 'column', 'slides', 'slide');
+    const MAX_SLIDES = 10;
+    // One designed slide: its background, where its content sits and the space around it ('unit' => slider in the editor).
+    const SLIDE_FIELDS = array(
+        'image' => array('type' => 'image', 'label' => 'Background picture', 'default' => ''),
+        'focus' => array('type' => 'select', 'label' => 'Part of the picture to keep in view', 'default' => 'center', 'options' => array('center' => 'Middle', 'top' => 'Top', 'bottom' => 'Bottom', 'left' => 'Left', 'right' => 'Right')),
+        'bg' => array('type' => 'select', 'label' => 'Background colour (seen without a picture)', 'default' => 'brand', 'options' => array('brand' => 'Main colour', 'dark' => 'Dark', 'light' => 'Light grey')),
+        'motion' => array('type' => 'select', 'label' => 'Picture movement', 'default' => 'none', 'options' => array('none' => 'Still', 'zoom' => 'Slow zoom')),
+        'overlay' => array('type' => 'select', 'label' => 'Darken the picture', 'default' => 'medium', 'options' => array('none' => 'No', 'light' => 'A little', 'medium' => 'Medium', 'strong' => 'A lot')),
+        'overlay_from' => array('type' => 'select', 'label' => 'Darken', 'default' => 'side', 'options' => array('side' => 'More behind the content', 'even' => 'Evenly', 'bottom' => 'More at the bottom')),
+        'overlay_colour' => array('type' => 'select', 'label' => 'Darken with', 'default' => 'dark', 'options' => array('dark' => 'Black', 'brand' => 'The main colour')),
+        'ink' => array('type' => 'select', 'label' => 'Text colour', 'default' => 'light', 'options' => array('light' => 'White', 'dark' => 'Dark')),
+        'scale' => array('type' => 'select', 'label' => 'Text size', 'default' => 'l', 'options' => array('s' => 'Small', 'm' => 'Medium', 'l' => 'Large', 'xl' => 'Very large')),
+        'text_align' => array('type' => 'select', 'label' => 'Text alignment', 'default' => 'left', 'options' => array('left' => 'Left', 'center' => 'Centre', 'right' => 'Right')),
+        'x' => array('type' => 'select', 'label' => 'Content across', 'default' => 'left', 'options' => array('left' => 'Left', 'center' => 'Centre', 'right' => 'Right')),
+        'y' => array('type' => 'select', 'label' => 'Content up and down', 'default' => 'middle', 'options' => array('top' => 'Top', 'middle' => 'Middle', 'bottom' => 'Bottom')),
+        'width' => array('type' => 'number', 'label' => 'Content width', 'default' => 640, 'min' => 280, 'max' => 1140, 'unit' => 'px', 'step' => 10),
+        'pad_top' => array('type' => 'number', 'label' => 'Space above', 'default' => 64, 'min' => 0, 'max' => 240, 'unit' => 'px', 'step' => 4),
+        'pad_bottom' => array('type' => 'number', 'label' => 'Space below', 'default' => 96, 'min' => 0, 'max' => 240, 'unit' => 'px', 'step' => 4),
+        'pad_side' => array('type' => 'number', 'label' => 'Space at the sides', 'default' => 24, 'min' => 0, 'max' => 200, 'unit' => 'px', 'step' => 4),
+        'gap' => array('type' => 'number', 'label' => 'Space between blocks', 'default' => 16, 'min' => 0, 'max' => 80, 'unit' => 'px', 'step' => 2),
+        'panel' => array('type' => 'select', 'label' => 'Box behind the content', 'default' => 'none', 'options' => array('none' => 'None', 'glass' => 'See-through box', 'solid' => 'Solid box')),
+        'panel_pad' => array('type' => 'number', 'label' => 'Space inside the box', 'default' => 32, 'min' => 0, 'max' => 80, 'unit' => 'px', 'step' => 2),
+        'animate' => array('type' => 'select', 'label' => 'Content appears', 'default' => 'rise', 'options' => array('none' => 'At once', 'rise' => 'Rising in', 'fade' => 'Fading in')),
+    );
     const MAX_SECTIONS = 40;
     const MAX_WIDGETS = 12; // per column, in old layouts
     const MAX_BLOCKS = 400;  // in a whole page
@@ -96,6 +120,15 @@ class Page_widgets
                 'layout' => array('type' => 'select', 'label' => 'Columns', 'default' => '1-1', 'options' => array('1' => '1 column', '1-1' => '2 equal', '1-2' => 'Narrow + wide', '2-1' => 'Wide + narrow', '1-1-1' => '3 equal', '1-1-1-1' => '4 equal')),
             )),
             'column' => array('label' => 'Column', 'icon' => 'fa-square-o', 'group' => 'hidden', 'fields' => array()),
+            // A slider of designed slides (front_widgets/slider.php): each slide is a background picture
+            // with blocks on it (headings, text, buttons, columns...) and its own spacing.
+            'slides' => array('label' => 'Slider', 'icon' => 'fa-film', 'group' => 'design', 'keywords' => 'slider slides banner carousel hero slideshow background picture', 'hint' => 'Slides you design: a background picture on each, with headings, text and buttons on it.', 'fields' => array(
+                'effect' => array('type' => 'select', 'label' => 'Change slides by', 'default' => 'fade', 'options' => array('slide' => 'Sliding', 'fade' => 'Fading')),
+                'speed' => array('type' => 'number', 'label' => 'Seconds per slide (0: only with the arrows)', 'default' => 6, 'min' => 0, 'max' => 30),
+                'height' => array('type' => 'select', 'label' => 'Height', 'default' => 'l', 'options' => array('s' => 'Short', 'm' => 'Medium', 'l' => 'Tall', 'screen' => 'Full screen')),
+                'frame' => array('type' => 'select', 'label' => 'Width', 'default' => 'full', 'options' => array('full' => 'Edge to edge of the screen', 'box' => 'Within the page, rounded corners', 'plain' => 'Within the page, square corners')),
+            )),
+            'slide' => array('label' => 'Slide', 'icon' => 'fa-picture-o', 'group' => 'hidden', 'hint' => 'Put blocks on the slide. Change its picture, colours, position and spacing here.', 'fields' => self::SLIDE_FIELDS),
             'separator' => array('label' => 'Separator', 'icon' => 'fa-minus', 'group' => 'design', 'keywords' => 'line divider hr', 'fields' => array()),
             // A section's heading: a small label, the title and a sentence (styled by the theme).
             'title' => array('label' => 'Section title', 'icon' => 'fa-header', 'group' => 'design', 'keywords' => 'heading intro eyebrow label', 'fields' => array(
@@ -135,7 +168,7 @@ class Page_widgets
             )),
             // ------- from the school's data
             // The slider (front_widgets/slider.php). Without slides it shows School Website > Banner Images.
-            'banner' => array('label' => 'Slider', 'icon' => 'fa-picture-o', 'group' => 'media', 'keywords' => 'banner carousel hero slideshow', 'hint' => 'Add slides with pictures from the media library. With no slides, it shows the pictures in School Website > Banner Images.', 'fields' => array(
+            'banner' => array('label' => 'Picture slider (simple)', 'icon' => 'fa-picture-o', 'group' => 'media', 'keywords' => 'banner carousel hero slideshow', 'hint' => 'Pictures with a title and buttons in a fixed layout. With no slides, it shows School Website > Banner Images. For slides you design yourself, use Change to a designed slider below.', 'fields' => array(
                 'slides' => array('type' => 'items', 'label' => 'Slides', 'default' => array(), 'max' => 10, 'add' => 'Add a slide', 'fields' => array(
                     'image' => array('type' => 'image', 'label' => 'Picture', 'default' => ''),
                     'title' => array('type' => 'text', 'label' => 'Title', 'default' => ''),
@@ -358,6 +391,15 @@ class Page_widgets
             if (($type === 'section' && $context !== 'root') || ($type === 'columns' && $context === 'column')) {
                 continue; // no sections inside sections or columns, no columns inside columns
             }
+            if (($context === 'slides') !== ($type === 'slide')) {
+                continue; // a slider holds slides only, and slides are only in a slider
+            }
+            if ($type === 'slides' && $context !== 'root' && $context !== 'section') {
+                continue;
+            }
+            if (!empty($state['in_slide']) && ($type === 'banner' || isset(self::FORMS[$type]))) {
+                continue; // no slider or form on a slide
+            }
             if (isset(self::FORMS[$type])) {
                 if ($state['form_used']) {
                     continue;
@@ -369,6 +411,12 @@ class Page_widgets
             $clean = array('type' => $type, 'attrs' => self::clean_fields($state['catalogue'][$type]['fields'], $attrs));
             if ($type === 'section') {
                 $clean['inner'] = self::clean_blocks(isset($b['inner']) ? $b['inner'] : array(), 'section', $state);
+            } elseif ($type === 'slides') {
+                $clean['inner'] = self::clean_blocks(array_slice(isset($b['inner']) && is_array($b['inner']) ? $b['inner'] : array(), 0, self::MAX_SLIDES), 'slides', $state);
+            } elseif ($type === 'slide') {
+                $state['in_slide'] = true;
+                $clean['inner'] = self::clean_blocks(isset($b['inner']) ? $b['inner'] : array(), 'slide', $state);
+                $state['in_slide'] = false;
             } elseif ($type === 'columns') {
                 $widths = self::LAYOUTS[$clean['attrs']['layout']];
                 $given = isset($b['inner']) && is_array($b['inner']) ? array_values($b['inner']) : array();
@@ -731,6 +779,26 @@ class Page_widgets
                 $html .= '<section class="' . $classes . '"><div class="pw-inner">' . $body . '</div></section>';
                 continue;
             }
+            if ($type === 'slides') {
+                $slides = array();
+                foreach ($inner as $sl) {
+                    if (!is_array($sl) || !isset($sl['type']) || $sl['type'] !== 'slide') {
+                        continue;
+                    }
+                    $design = self::clean_fields(self::SLIDE_FIELDS, isset($sl['attrs']) && is_array($sl['attrs']) ? $sl['attrs'] : array());
+                    $image = $design['image'] === '' ? '' : (preg_match('~^https?://~i', $design['image']) ? $design['image'] : base_url($design['image']));
+                    $slides[] = array('image' => $image, 'design' => $design,
+                        'body' => $this->render_list(isset($sl['inner']) && is_array($sl['inner']) ? $sl['inner'] : array(), $ctx));
+                }
+                if (!$slides) {
+                    $html .= $ctx['preview'] ? '<div class="pw-widget"><div class="pw-empty"><b>Slider:</b> add a slide. Visitors don\'t see this box.</div></div>' : '';
+                    continue;
+                }
+                $o = array_intersect_key($attrs, array_flip(array('effect', 'speed', 'height', 'frame')));
+                $html .= '<div class="pw-widget pw-w-banner pw-w-slides">' . $this->CI->load->view('front_widgets/slider',
+                    array('slides' => $slides, 'o' => $o, 'uid' => 'pws' . (++$uid) . '_' . substr(md5(uniqid('', true)), 0, 6), 'h1' => false), true) . '</div>';
+                continue;
+            }
             if ($type === 'columns') {
                 $body = '';
                 foreach (self::LAYOUTS[$attrs['layout']] as $i => $width) {
@@ -776,7 +844,7 @@ class Page_widgets
      */
     /** The designed sections (Patterns > Sections, and the themes' homepages): key => title, description. */
     const SECTIONS = array(
-        'slider' => array('Slider', 'Your banner pictures, edge to edge, sliding'),
+        'slider' => array('Slider', 'Slides you design: a background picture with a title, text and buttons on each'),
         'hero_center' => array('Big welcome', 'A large title, a sentence and two buttons on the main colour'),
         'hero_split' => array('Welcome with picture', 'Title, text and buttons beside a picture'),
         'about' => array('About the school', 'Your story beside a picture, with a button'),
@@ -809,7 +877,19 @@ class Page_widgets
         $opt = function ($k, $default) use ($o) { return isset($o[$k]) ? $o[$k] : $default; };
         switch ($key) {
             case 'slider':
-                return array($sec(array(array('type' => 'banner', 'attrs' => array('height' => 'l', 'frame' => 'full', 'align' => 'left'))), 'none', 's'));
+                $slide = function (array $design, array $title) {
+                    return array('type' => 'slide', 'attrs' => $design, 'inner' => array(array('type' => 'title', 'attrs' => $title + array('size' => 'xl'))));
+                };
+                return array($sec(array(array('type' => 'slides', 'attrs' => array('height' => 'l', 'frame' => 'full', 'effect' => 'fade', 'speed' => 6), 'inner' => array(
+                    $slide(array('bg' => 'brand', 'x' => 'left', 'text_align' => 'left'), array('align' => 'left',
+                        'eyebrow' => 'Welcome to {school_name}', 'title' => 'Where every child is known, challenged and cared for',
+                        'text' => 'Choose a background picture for this slide and say in one sentence what makes your school special.',
+                        'btn1_text' => 'Apply for admission', 'btn1_url' => 'online_admission', 'btn2_text' => 'Contact us', 'btn2_url' => 'page/contact-us')),
+                    $slide(array('bg' => 'dark', 'x' => 'center', 'text_align' => 'center', 'overlay_from' => 'even'), array('align' => 'center',
+                        'eyebrow' => 'Admissions', 'title' => 'Admissions are open for the new session',
+                        'text' => 'Tell parents how to apply and when the term begins.',
+                        'btn1_text' => 'Start your application', 'btn1_url' => 'online_admission')),
+                ))), 'none', 's'));
             case 'hero_center':
                 return array($sec(array(array('type' => 'title', 'attrs' => array('size' => 'xl', 'align' => 'center',
                     'eyebrow' => 'Welcome to {school_name}', 'title' => 'A school where every child is known, challenged and cared for',

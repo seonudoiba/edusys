@@ -12,7 +12,11 @@
     var C = window.BE, CAT = C.catalogue;
     var GROUPS = [['text', 'Text'], ['media', 'Media'], ['design', 'Design'], ['dynamic', 'From your school\'s data'], ['platform', 'Platform website'], ['content', 'More']];
     var TEXT = { paragraph: 1, heading: 1, list: 1, quote: 1 };
-    var LOCAL = { paragraph: 1, heading: 1, list: 1, quote: 1, table: 1, image: 1, button: 1, separator: 1, spacer: 1, section: 1, columns: 1, column: 1 };
+    var LOCAL = { paragraph: 1, heading: 1, list: 1, quote: 1, table: 1, image: 1, button: 1, separator: 1, spacer: 1, section: 1, columns: 1, column: 1, slides: 1, slide: 1 };
+    var HOLDS_BLOCKS = { section: 1, column: 1, slides: 1, slide: 1 }; // containers whose children are a plain list
+    var MAX_SLIDES = 10;
+    // The slide's settings panel in groups: the heading goes before the field named.
+    var SLIDE_GROUPS = { image: 'Background', overlay: 'Darkening', ink: 'Text', x: 'Position', pad_top: 'Spacing', panel: 'Box behind the content', animate: 'Movement' };
     var CANVAS_FIELDS = { inline: 1, listhtml: 1, table: 1 };
 
     var $canvas = $('#beCanvas'), $insp = $('#beInspectorBody');
@@ -40,18 +44,27 @@
     /** A new block with default settings; columns get their empty columns. */
     function make(type, attrs) {
         var b = { id: uid(), type: type, attrs: $.extend(defaults(type), attrs || {}) };
-        if (type === 'section') { b.inner = []; }
+        if (type === 'section' || type === 'slide') { b.inner = []; }
+        if (type === 'slides') { b.inner = [starterSlide()]; }
         if (type === 'columns') {
             b.inner = widths(b.attrs.layout).map(function () { return { id: uid(), type: 'column', attrs: {}, inner: [] }; });
         }
         return b;
     }
 
+    /** A new slide with a title, a sentence and a button to change. */
+    function starterSlide(attrs) {
+        var s = make('slide', attrs);
+        s.inner.push(make('title', { size: 'xl', align: (attrs && attrs.text_align === 'center') ? 'center' : 'left', eyebrow: 'Welcome to {school_name}', title: 'Your headline here',
+            text: 'A sentence or two for this slide.', btn1_text: 'Apply for admission', btn1_url: 'online_admission' }));
+        return s;
+    }
+
     /** Gives blocks from the server or a pattern their ids, settings and columns. */
     function adopt(blocks) {
         return (blocks || []).filter(function (b) { return b && CAT[b.type]; }).map(function (b) {
             var n = { id: uid(), type: b.type, attrs: $.extend(defaults(b.type), b.attrs || b.settings || {}) };
-            if (b.type === 'section' || b.type === 'column') { n.inner = adopt(b.inner); }
+            if (HOLDS_BLOCKS[b.type]) { n.inner = adopt(b.inner); }
             if (b.type === 'columns') {
                 var cols = (b.inner || []).filter(function (c) { return c && c.type === 'column'; });
                 n.inner = widths(n.attrs.layout).map(function (w, i) { return { id: uid(), type: 'column', attrs: {}, inner: adopt(cols[i] ? cols[i].inner : []) }; });
@@ -88,8 +101,15 @@
 
     function contextOf(parent) { return parent ? parent.type : 'root'; }
 
-    /** Sections hold columns or content; columns hold content only; nothing holds a section but the page. */
+    /**
+     * Sections hold columns or content; columns hold content only; nothing holds a section but the page.
+     * A slider holds slides only; slides hold content or columns, but no slider or form.
+     */
     function canHold(ctx, type) {
+        if ((ctx === 'slides') !== (type === 'slide')) { return false; }
+        if (type === 'slide') { return true; }
+        if (type === 'slides') { return ctx === 'root' || ctx === 'section'; }
+        if (ctx === 'slide' && (type === 'banner' || C.formTypes.indexOf(type) >= 0)) { return false; }
         if (type === 'column') { return ctx === 'columns'; }
         if (ctx === 'columns') { return false; }
         if (type === 'section') { return ctx === 'root'; }
@@ -151,6 +171,10 @@
     function placeAfter(id, block) {
         var loc = find(id);
         if (!loc) { state.blocks.push(block); return; }
+        if (loc.block.type === 'slide' && canHold('slide', block.type)) { // a selected slide: on it
+            loc.block.inner.push(block);
+            return;
+        }
         if (canHold(contextOf(loc.parent), block.type)) {
             loc.list.splice(loc.index + 1, 0, block);
             return;
@@ -222,6 +246,7 @@
         var loc = find(id);
         if (!loc) { return; }
         if (containsForm(loc.block)) { notice('A page can have only one form, so this block can\'t be copied.', 'error'); return; }
+        if (loc.block.type === 'slide' && loc.list.length >= MAX_SLIDES) { notice('A slider can have up to ' + MAX_SLIDES + ' slides.', 'error'); return; }
         var copy = adopt(strip([loc.block]))[0];
         snapshot();
         loc.list.splice(loc.index + 1, 0, copy);
@@ -266,7 +291,12 @@
     function listEl(ownerId, blocks) {
         var $list = $('<div class="be-list">').attr('data-owner', ownerId);
         blocks.forEach(function (b) { $list.append(blockEl(b)); });
-        if (ownerId !== 'root') {
+        var owner = ownerId === 'root' ? null : find(ownerId);
+        if (owner && owner.block.type === 'slides') {
+            if (blocks.length < MAX_SLIDES) {
+                $('<button type="button" class="be-appender be-add-slide"><i class="fa fa-plus"></i> Add slide</button>').attr('data-owner', ownerId).appendTo($list);
+            }
+        } else if (ownerId !== 'root') {
             $('<button type="button" class="be-appender"><i class="fa fa-plus"></i> Add block</button>').attr('data-owner', ownerId).appendTo($list);
         }
         return $list;
@@ -326,6 +356,26 @@
                 $el.append($('<span class="be-label">').text('Section'));
                 $el.append(listEl(b.id, b.inner));
                 break;
+            case 'slides':
+                $el.addClass('be-slides be-height-' + a.height);
+                $el.append($('<span class="be-label">').text('Slider · ' + b.inner.length + (b.inner.length === 1 ? ' slide' : ' slides')));
+                if (!b.inner.length) { $el.append($('<p class="be-help">').text('No slides yet. Visitors see nothing here until you add one.')); }
+                $el.append(listEl(b.id, b.inner));
+                break;
+            case 'slide':
+                var where = find(b.id);
+                $el.addClass('be-slide');
+                applySlideLook($el, b);
+                $el.append($('<span class="be-label">').text('Slide ' + (where ? where.index + 1 : '')));
+                var $bg = $('<div class="be-slide-bg">').appendTo($el);
+                if (a.image) { $('<img alt="">').attr('src', srcUrl(a.image)).appendTo($bg); }
+                $('<div class="be-slide-shade">').appendTo($bg);
+                if (!a.image) {
+                    $('<button type="button" class="be-slide-pick btn btn-default btn-xs"><i class="fa fa-image"></i> Background picture</button>').appendTo($el);
+                }
+                var $wrap = $('<div class="be-slide-wrap">').appendTo($el);
+                $('<div class="be-slide-box">').append(listEl(b.id, b.inner)).appendTo($wrap);
+                break;
             case 'columns':
                 $el.addClass('be-columns').append($('<span class="be-label">').text('Columns'));
                 var $cols = $('<div class="be-cols">').appendTo($el);
@@ -346,6 +396,25 @@
                 $el.append($p);
         }
         return $el;
+    }
+
+    // A slide's look on the canvas, as on the website (front_widgets/slider.php).
+    var OVERLAY = { none: [0, 0, 0], light: [0.45, 0.25, 0.05], medium: [0.7, 0.42, 0.12], strong: [0.85, 0.66, 0.4] };
+    var FOCUS = { center: '50% 50%', top: '50% 0%', bottom: '50% 100%', left: '0% 50%', right: '100% 50%' };
+    function applySlideLook($el, b) {
+        var a = b.attrs, o = OVERLAY[a.overlay] || OVERLAY.medium;
+        var from = a.overlay_from === 'side' && a.x === 'center' ? 'even' : a.overlay_from;
+        if (from === 'even') { o = [o[1], o[1], o[1]]; }
+        $el.removeClass(function (i, c) { return (c.match(/(^|\s)be-s-\S+/g) || []).join(' '); }).removeClass('pw-bg-dark pw-bg-none')
+            .addClass(['be-s-bg-' + a.bg, 'be-s-x-' + a.x, 'be-s-y-' + a.y, 'be-s-ink-' + a.ink, 'be-s-scale-' + a.scale, 'be-s-panel-' + a.panel,
+                'be-s-oc-' + a.overlay_colour, a.ink === 'light' ? 'pw-bg-dark' : 'pw-bg-none'].join(' '));
+        var vars = {
+            '--es-w': a.width + 'px', '--es-pt': a.pad_top + 'px', '--es-pb': a.pad_bottom + 'px', '--es-px': a.pad_side + 'px',
+            '--es-gap': a.gap + 'px', '--es-pp': a.panel_pad + 'px', '--es-o1': o[0], '--es-o2': o[1], '--es-o3': o[2],
+            '--es-dir': from === 'bottom' ? '0deg' : (from === 'side' && a.x === 'right' ? '260deg' : '100deg'),
+            '--es-focus': FOCUS[a.focus] || FOCUS.center, '--es-align': a.text_align
+        };
+        $.each(vars, function (k, v) { $el[0].style.setProperty(k, String(v)); });
     }
 
     function placeholder(icon, text, button, cls) {
@@ -433,7 +502,7 @@
         }
         $t.append('<span class="be-sep"></span>');
         $t.append(tb('fa-clone', 'Duplicate (Ctrl+Shift+D)', 'duplicate'));
-        $t.append(tb('fa-bookmark-o', 'Save as a pattern to reuse', 'pattern'));
+        if (b.type !== 'slide') { $t.append(tb('fa-bookmark-o', 'Save as a pattern to reuse', 'pattern')); }
         $t.append(tb('fa-trash-o', 'Remove', 'remove'));
         return $t;
     }
@@ -474,12 +543,87 @@
         var b = loc.block, def = CAT[b.type];
         var $head = $('<div class="be-insp-head">').appendTo($insp);
         $head.append($('<i>').addClass('fa ' + def.icon)).append($('<div>').append($('<b>').text(def.label)).append($('<small>').text(def.hint || inspectorHint(b.type))));
+        if (b.type === 'slide') { $insp.append(slideNav(loc)); }
         $.each(def.fields || {}, function (name, f) {
             if (CANVAS_FIELDS[f.type] && f.type !== 'table') { return; }
+            if (b.type === 'slide' && SLIDE_GROUPS[name]) { $('<h5 class="be-insp-group">').text(SLIDE_GROUPS[name]).appendTo($insp); }
             $insp.append(fieldEl(b, name, f));
         });
         if (b.type === 'table') { $insp.append(tableControls(b)); }
+        if (b.type === 'slides') { $insp.append(slidesControls(b)); }
+        if (b.type === 'banner') { $insp.append(bannerConvert(b)); }
         warnings(b);
+    }
+
+    /** Slider: its slides, to select one or add another. */
+    function slidesControls(b) {
+        var $w = $('<div class="form-group">');
+        $('<label>').text('Slides').appendTo($w);
+        b.inner.forEach(function (s, i) {
+            $('<button type="button" class="btn btn-default btn-xs" style="margin:0 4px 4px 0">').text('Slide ' + (i + 1)).appendTo($w)
+                .on('click', function () { select(s.id); scrollTo(s.id); });
+        });
+        if (b.inner.length < MAX_SLIDES) {
+            $('<button type="button" class="btn btn-primary btn-xs" style="margin:0 0 4px">').html('<i class="fa fa-plus"></i> Add slide').appendTo($w)
+                .on('click', function () { addSlide(b.id); });
+        }
+        $('<p class="be-help">').text('Select a slide on the page to change its picture, colours, position and spacing. The slides move on the preview and on the website.').appendTo($w);
+        return $w;
+    }
+
+    /** A slide: back to its slider, and its neighbours. */
+    function slideNav(loc) {
+        var $w = $('<div class="be-slide-nav">');
+        $('<button type="button" class="btn btn-link btn-xs">').html('<i class="fa fa-arrow-left"></i> Slider settings').appendTo($w).on('click', function () { select(loc.parent.id); });
+        $('<span class="text-muted">').text('Slide ' + (loc.index + 1) + ' of ' + loc.list.length).appendTo($w);
+        if (loc.index > 0) { $('<button type="button" class="btn btn-default btn-xs">').attr('aria-label', 'Previous slide').html('<i class="fa fa-chevron-left"></i>').appendTo($w).on('click', function () { select(loc.list[loc.index - 1].id); scrollTo(selected); }); }
+        if (loc.index < loc.list.length - 1) { $('<button type="button" class="btn btn-default btn-xs">').attr('aria-label', 'Next slide').html('<i class="fa fa-chevron-right"></i>').appendTo($w).on('click', function () { select(loc.list[loc.index + 1].id); scrollTo(selected); }); }
+        return $w;
+    }
+
+    /** A new slide after the last, looking like the last one (picture aside). */
+    function addSlide(slidesId) {
+        var loc = find(slidesId);
+        if (!loc || loc.block.inner.length >= MAX_SLIDES) { return; }
+        var last = loc.block.inner[loc.block.inner.length - 1];
+        var look = last ? $.extend(clone(last.attrs), { image: '' }) : {};
+        snapshot();
+        var s = starterSlide(look);
+        loc.block.inner.push(s);
+        selected = s.id;
+        render();
+        scrollTo(s.id);
+    }
+
+    /** The old Picture slider: its slides (or the Banner Images) become designed slides with the same words and buttons. */
+    function bannerConvert(b) {
+        var $w = $('<div class="form-group be-convert">');
+        $('<p class="be-help">').text('Change it to a designed slider: each picture becomes a slide\'s background, with its title, text and buttons as blocks you can move, resize and space.').appendTo($w);
+        $('<button type="button" class="btn btn-primary btn-sm">').text('Change to a designed slider').appendTo($w).on('click', function () {
+            var a = b.attrs, items = (a.slides || []).slice();
+            if (!items.length) { items = (C.bannerImages || []).map(function (src) { return { image: src }; }); }
+            if (!items.length) { items = [{}]; }
+            var center = a.align === 'center';
+            var slides = items.slice(0, MAX_SLIDES).map(function (it) {
+                var s = make('slide', { image: it.image || '', overlay: a.overlay, x: center ? 'center' : 'left', text_align: center ? 'center' : 'left', overlay_from: center ? 'even' : 'side' });
+                if (it.title || it.text || it.btn1_text || it.btn2_text) {
+                    s.inner.push(make('title', { size: 'xl', align: center ? 'center' : 'left', title: it.title || '', text: it.text || '',
+                        btn1_text: it.btn1_text || '', btn1_url: it.btn1_url || '', btn2_text: it.btn2_text || '', btn2_url: it.btn2_url || '' }));
+                }
+                return s;
+            });
+            var slider = make('slides', { effect: a.effect, speed: a.speed, height: a.height, frame: a.frame });
+            slider.inner = slides;
+            var loc = find(b.id);
+            if (!canHold(contextOf(loc.parent), 'slides')) { notice('A designed slider can\'t go inside columns. Move this slider out of the columns first.', 'error'); return; }
+            snapshot();
+            loc.list.splice(loc.index, 1, slider);
+            selected = slider.id;
+            render();
+            scrollTo(slider.id);
+            notice('Changed. Select a slide to design it.', 'ok');
+        });
+        return $w;
     }
 
     function inspectorHint(type) {
@@ -524,6 +668,24 @@
                 $s.val(String(value)).on('change', function () { commit($(this).val()); renderInspector(); });
                 break;
             case 'number':
+                if (f.unit) { // a slider and a box: the canvas follows while dragging, one undo step per drag
+                    var $row = $('<div class="be-range">').appendTo($g);
+                    var $range = $('<input type="range">').attr({ id: id, min: f.min, max: f.max, step: f.step || 1 }).val(value).appendTo($row);
+                    var $num = $('<input type="number" class="form-control input-sm">').attr({ min: f.min, max: f.max, 'aria-label': f.label + ' (' + f.unit + ')' }).val(value).appendTo($row);
+                    $('<span class="be-unit">').text(f.unit).appendTo($row);
+                    var live = function (v) {
+                        v = Math.max(f.min, Math.min(f.max, parseInt(v, 10)));
+                        if (isNaN(v) || v === b.attrs[name]) { return; }
+                        typingSnapshot();
+                        b.attrs[name] = v;
+                        $range.val(v);
+                        $num.val(v);
+                        if (b.type === 'slide') { applySlideLook(blockElById(b.id), b); } else { renderCanvas(); }
+                    };
+                    $range.on('input', function () { live(this.value); });
+                    $num.on('change', function () { live(this.value); });
+                    break;
+                }
                 $('<input type="number" class="form-control input-sm">').attr({ id: id, min: f.min, max: f.max }).val(value).appendTo($g)
                     .on('change', function () { commit(Math.max(f.min, Math.min(f.max, parseInt(this.value, 10) || f['default']))); });
                 break;
@@ -942,6 +1104,14 @@
         syncActive();
     }
 
+    $canvas.on('click', '.be-add-slide', function (e) {
+        e.stopImmediatePropagation();
+        addSlide($(this).attr('data-owner'));
+    });
+    $canvas.on('click', '.be-slide-pick', function () {
+        var loc = blockOf(this);
+        openMedia(false, function (list) { setAttr(loc.block, 'image', list[0]); renderInspector(); });
+    });
     $canvas.on('click', '.be-appender', function () {
         selected = null;
         markSelected();
@@ -982,7 +1152,10 @@
                 receive: function (e, ui) {
                     var owner = $list.attr('data-owner'), type = ui.item.attr('data-type');
                     var ctx = owner === 'root' ? 'root' : find(owner).block.type;
-                    if (!canHold(ctx, type)) { $(ui.sender).sortable('cancel'); notice('That block can\'t go inside a ' + (ctx === 'column' ? 'column' : 'section') + '.', 'error'); }
+                    if (!canHold(ctx, type)) {
+                        $(ui.sender).sortable('cancel');
+                        notice(ctx === 'slides' ? 'Only slides go in a slider. Put blocks on a slide.' : (type === 'slide' ? 'A slide stays in its slider.' : 'That block can\'t go inside a ' + (CAT[ctx] ? CAT[ctx].label.toLowerCase() : 'section') + '.'), 'error');
+                    }
                 },
                 // After jQuery UI has finished with the dragged element.
                 stop: function () { setTimeout(syncFromDom, 0); }
@@ -996,7 +1169,8 @@
         var read = function ($list) {
             return $list.children('.be-block').map(function () {
                 var b = index[$(this).attr('data-id')];
-                if (b.type === 'section') { b.inner = read($(this).children('.be-list')); }
+                if (b.type === 'section' || b.type === 'slides') { b.inner = read($(this).children('.be-list')); }
+                if (b.type === 'slide') { b.inner = read($(this).find('> .be-slide-wrap > .be-slide-box > .be-list')); }
                 if (b.type === 'columns') {
                     var $cols = $(this).find('> .be-cols > .be-col');
                     b.inner.forEach(function (col, i) { col.inner = read($cols.eq(i).children('.be-list')); });

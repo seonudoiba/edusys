@@ -45,8 +45,21 @@ class Page_builder extends Admin_Controller
             'unpublished' => $page['builder_draft'] && $page['builder_draft'] !== $page['builder_layout'],
             'token' => $this->form_token->get(),
             'preview_url' => !empty($page['is_homepage']) ? site_url('?preview=1') : site_url('page/' . $page['slug'] . '?preview=1'),
+            'banner_images' => $this->banner_images(),
         ));
         $this->load->view('layout/footer');
+    }
+
+    /** School Website > Banner Images as paths (an old Picture slider without slides shows them; converting keeps them). */
+    private function banner_images()
+    {
+        $this->load->model('cms_program_model');
+        $banner = $this->cms_program_model->getByCategory($this->config->item('ci_front_banner_content') ?: 'banner');
+        $out = array();
+        foreach ($banner ? $this->cms_program_model->front_cms_program_photos($banner[0]['id']) : array() as $img) {
+            $out[] = $img->dir_path . $img->img_name;
+        }
+        return $out;
     }
 
     /**
