@@ -249,6 +249,7 @@ $config['tenancy_tenant_tables'] = array(
     'transport_feemaster',
     'transport_route',
     'tx_advisers',
+    'tx_applications',
     'tx_class_bands',
     'tx_course_allocations',
     'tx_course_prereqs',

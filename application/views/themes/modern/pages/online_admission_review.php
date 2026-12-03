@@ -96,6 +96,27 @@ if ($this->session->flashdata('msg')) { $this->session->unset_userdata('msg'); }
         </div>
     </div>
 
+    <?php // a higher institution: the admission decision, what to do next, and the admission letter
+    if (class_exists('Institution', false) && Institution::is_tertiary()) {
+        get_instance()->load->library('Tx_admissions');
+        $txa = get_instance()->db->select('a.*, p.name AS programme, l.name AS level')->from('tx_applications a')->join('online_admissions oa', 'oa.id = a.online_admission_id')
+            ->join('tx_programmes p', 'p.id = a.offered_programme_id', 'left')->join('tx_levels l', 'l.id = a.offered_level_id', 'left')
+            ->where('oa.reference_no', $reference_no)->get()->row_array();
+        if ($txa) {
+            $steps = array('offered' => 'You have been offered admission. Pay the acceptance fee as the admission letter says, then bring your documents for clearance.',
+                'accepted' => 'Your acceptance fee is recorded. Bring your documents for clearance.', 'cleared' => 'You are cleared. You will be enrolled and given your matric number.',
+                'enrolled' => 'You are enrolled. Sign in to the student portal with the details the school gives you.', 'rejected' => 'You were not offered admission this time.',
+                'declined' => 'You declined the offer.', 'applied' => 'Your application is being screened. Check back for the decision.'); ?>
+            <div class="alert alert-<?php echo in_array($txa['status'], array('rejected', 'declined'), true) ? 'warning' : ($txa['status'] === 'applied' ? 'info' : 'success'); ?>" role="status">
+                <b><?php echo $e(Tx_admissions::STATUSES[$txa['status']] ?? $txa['status']); ?><?php echo $txa['programme'] ? ': ' . $e($txa['programme'] . ', ' . $txa['level']) : ''; ?></b>
+                <div><?php echo $e($steps[$txa['status']] ?? ''); ?></div>
+                <?php if ($txa['aggregate'] !== null) { ?><div>Aggregate score: <b><?php echo $e($txa['aggregate']); ?></b></div><?php } ?>
+                <?php if (in_array($txa['status'], array('offered', 'accepted', 'cleared', 'enrolled'), true)) { ?>
+                    <div style="margin-top:8px"><a class="st-btn" href="<?php echo site_url('welcome/admission_letter/' . $reference_no); ?>" target="_blank" rel="noopener"><i class="fa fa-file-text-o"></i> Admission letter</a></div>
+                <?php } ?>
+            </div>
+        <?php }
+    } ?>
     <?php if (!empty($review_status)) { ?>
         <div class="alert alert-<?php echo $review_status === 'approved' ? 'success' : 'danger'; ?>" role="status" id="decision_note">
             <b><?php echo $review_status === 'approved' ? 'The school has accepted this application.' : 'The school did not accept this application.'; ?></b>

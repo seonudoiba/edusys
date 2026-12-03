@@ -23,6 +23,13 @@ class Course_registration
         'lecturer_max_units' => '0',        // workload warning above this many units a semester (0: none)
         'cgpa_mode' => 'all',               // all: every attempt counts in the CGPA; latest: a retaken course counts once
         'results_need_fees' => '0',         // 1: students see results only when the fees that are due are paid
+        // admissions (Tx_admissions)
+        'adm_utme_weight' => '0.125',       // aggregate = UTME x this + post-UTME x the next (UTME/8 + post-UTME/2)
+        'adm_post_weight' => '0.5',
+        'adm_min_credits' => '5',           // O'Level credits needed (C6 or better), at most two sittings
+        'adm_required_subjects' => 'English Language|Mathematics',
+        'adm_clearance_items' => "JAMB result slip|O'Level result(s)|Birth certificate or age declaration|Local government letter|Passport photograph",
+        'adm_acceptance_fee' => '0',
     );
     /** The settings on the Course Registrations page (the others are on the Results page). */
     const REGISTRATION_SETTINGS = array('pay_before_registration', 'two_step_approval', 'lecturer_max_units');

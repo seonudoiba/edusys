@@ -55,6 +55,7 @@ $is_captcha = !$editing && !empty($is_captcha);
     $checked = function ($a, $b) { return (string) $a === (string) $b ? ' checked' : ''; };
     $wide = array('textarea', 'guardian_is', 'rte');
 
+    $edit_values = isset($edit_values) ? $edit_values : array(); // only set when an application is being changed
     // One field: label, control, help and error.
     $field = function ($key) use ($adm, $e, $selected, $checked, $wide, $classlist, $genderList, $categorylist, $houses, $bloodgroup, $editing, $edit_values) {
         $f = Admission_form::fields()[$key];
@@ -173,6 +174,10 @@ $is_captcha = !$editing && !empty($is_captcha);
                     <?php foreach ($keys as $key) { echo $field($key); } ?>
                 </div>
             </section>
+            <?php if ($section === 'student' && !$editing && class_exists('Institution', false) && Institution::is_tertiary()) { $n++;
+                get_instance()->load->library('Tx_admissions');
+                $this->load->view('tertiary/_application_fields', array('n' => $n, 'errors' => isset($tx_errors) ? $tx_errors : array()));
+            } ?>
             <?php if ($section === 'student' && trim($questions) !== '') { $n++; ?>
                 <section class="st-adm-card" data-section="questions">
                     <h3><span class="st-adm-step"><?php echo $n; ?></span><?php echo $e($adm->questions_title()); ?></h3>
