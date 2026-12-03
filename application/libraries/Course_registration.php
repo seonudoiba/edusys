@@ -30,6 +30,8 @@ class Course_registration
         'adm_required_subjects' => 'English Language|Mathematics',
         'adm_clearance_items' => "JAMB result slip|O'Level result(s)|Birth certificate or age declaration|Local government letter|Passport photograph",
         'adm_acceptance_fee' => '0',
+        // lecture attendance (Tx_timetable)
+        'att_min_percent' => '75',          // below this a student may not sit the course's exam (0 = no bar); HOD or exams office can allow
     );
     /** The settings on the Course Registrations page (the others are on the Results page). */
     const REGISTRATION_SETTINGS = array('pay_before_registration', 'two_step_approval', 'lecturer_max_units');
