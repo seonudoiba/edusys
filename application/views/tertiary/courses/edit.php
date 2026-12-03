@@ -45,6 +45,11 @@ $picker = function ($name, array $chosen) use ($all_courses, $e) { ?>
                     <div class="col-md-6 form-group"><label>Co-requisites <span class="tx-muted">(taken in the same semester)</span></label><?php $picker('coreq_ids', $reqs['corequisite']); ?></div>
                 </div>
                 <p class="tx-muted" style="margin-top:-6px">Hold Ctrl (Cmd on a Mac) to choose more than one.</p>
+                <div class="row">
+                    <div class="col-md-4 form-group"><label for="cCa">Continuous assessment (CA) out of</label>
+                        <input id="cCa" name="ca_max" type="number" min="0" max="100" class="form-control" value="<?php echo (int) ($c['ca_max'] ?? 30); ?>">
+                        <span class="help-block">The exam is out of the rest of 100 (30 → exam out of 70).</span></div>
+                </div>
                 <div class="form-group"><label for="cDesc">Description</label><textarea id="cDesc" name="description" class="form-control" rows="3" maxlength="2000"><?php echo $e($c['description']); ?></textarea></div>
             </div>
             <div class="tx-card-head" style="border-top:1px solid #eef1f5;border-bottom:0;justify-content:flex-end">

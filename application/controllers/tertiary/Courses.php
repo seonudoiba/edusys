@@ -68,6 +68,10 @@ class Courses extends Tx_Controller
                 'kind' => (string) $this->input->post('kind'), 'has_practical' => $this->input->post('has_practical') ? 1 : 0,
                 'description' => mb_substr(trim(strip_tags((string) $this->input->post('description'))), 0, 2000), 'active' => $this->input->post('active') ? 1 : 0,
             ), $id, $departments);
+            if ($this->db->field_exists('ca_max', 'tx_courses')) {
+                $row['ca_max'] = max(0, min(100, (int) $this->input->post('ca_max')));
+                $row['exam_max'] = 100 - $row['ca_max'];
+            }
             if ($error === null) {
                 if ($id) {
                     $this->db->where('id', $id)->update('tx_courses', $row);

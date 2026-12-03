@@ -430,8 +430,12 @@ $role = $this->customlib->getUserRole();
                                     <span><?php echo $this->lang->line('attendance'); ?></span></a></li>
                         <?php } ?>
 
+                        <?php // a higher institution: My Results (user/Results) instead of report cards ?>
+                        <?php if (class_exists('Institution', false) && Institution::is_tertiary()) { ?>
+                            <li class="<?php echo set_Topmenu('user/results'); ?>"><a href="<?php echo site_url('user/results'); ?>"><i class="fa fa-bar-chart"></i> <span>My Results</span></a></li>
+                        <?php } ?>
                         <?php
-                        if ($this->module_lib->hasModule('cbseexam') && $this->module_lib->hasActive('cbseexam') && $this->studentmodule_lib->hasActive('cbseexam')) { ?>
+                        if (!(class_exists('Institution', false) && Institution::is_tertiary()) && $this->module_lib->hasModule('cbseexam') && $this->module_lib->hasActive('cbseexam') && $this->studentmodule_lib->hasActive('cbseexam')) { ?>
 
 
                             <li class="<?php echo set_Topmenu('cbse_exam'); ?>">

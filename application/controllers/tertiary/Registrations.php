@@ -235,7 +235,7 @@ class Registrations extends Tx_Controller
     public function settings()
     {
         $this->need('tx_structure', 'can_edit'); // the school's admins
-        foreach (array_keys(Course_registration::SETTINGS) as $name) {
+        foreach (Course_registration::REGISTRATION_SETTINGS as $name) {
             $v = $this->input->post($name);
             $this->course_registration->save_setting($name, $name === 'lecturer_max_units' ? max(0, (int) $v) : ($v ? '1' : '0'));
         }

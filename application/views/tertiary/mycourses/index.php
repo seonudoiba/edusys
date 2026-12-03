@@ -17,7 +17,8 @@ $e = function ($v) { return html_escape((string) $v); };
                             <div class="tx-muted"><?php echo $e($r['department']); ?> · <?php echo (int) $r['credit_units']; ?> units · <?php echo $r['role'] === 'lead' ? 'lead lecturer' : 'assistant'; ?></div></div></div>
                         <div class="tx-card-body" style="display:flex;justify-content:space-between;align-items:center">
                             <span><b style="font-size:20px"><?php echo (int) $r['students']; ?></b> student<?php echo (int) $r['students'] === 1 ? '' : 's'; ?> registered</span>
-                            <a class="btn btn-primary btn-sm" href="<?php echo site_url('tertiary/mycourses/classlist/' . (int) $r['id']); ?>"><i class="fa fa-list"></i> Class list</a>
+                            <span><a class="btn btn-default btn-sm" href="<?php echo site_url('tertiary/mycourses/classlist/' . (int) $r['id']); ?>"><i class="fa fa-list"></i> Class list</a>
+                            <?php if ($this->db->table_exists('tx_scores')) { ?><a class="btn btn-primary btn-sm" href="<?php echo site_url('tertiary/results/scores/' . (int) $r['id'] . '?semester=' . (int) $sem['id']); ?>"><i class="fa fa-pencil"></i> Enter scores</a><?php } ?></span>
                         </div>
                     </div>
                 <?php } ?>

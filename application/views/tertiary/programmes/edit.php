@@ -46,6 +46,11 @@ $entry = array_filter(array_map('intval', explode(',', (string) $p['entry_level_
                         <?php foreach ($levels as $l) { ?><label style="font-weight:500;margin:0"><input type="checkbox" name="entry_level_ids[]" value="<?php echo (int) $l['id']; ?>"<?php echo in_array((int) $l['id'], $entry, true) ? ' checked' : ''; ?>> <?php echo $e($l['name']); ?></label><?php } ?>
                     </div>
                     <span class="help-block">The first level for normal entry; tick 200 Level too if the programme takes direct entry students.</span></div>
+                <?php if ($scales) { ?>
+                <div class="form-group"><label for="pScale">Grading scale</label>
+                    <select id="pScale" name="grading_scale_id" class="form-control" style="max-width:420px"><option value="">The school's default</option>
+                        <?php foreach ($scales as $s) { ?><option value="<?php echo (int) $s['id']; ?>"<?php echo (int) ($p['grading_scale_id'] ?? 0) === (int) $s['id'] ? ' selected' : ''; ?>><?php echo $e($s['name'] . ($s['is_default'] ? ' (default)' : '')); ?></option><?php } ?></select></div>
+                <?php } ?>
                 <div class="row">
                     <div class="col-md-6 form-group"><label for="pVer">Curriculum version</label>
                         <input id="pVer" name="curriculum_version" class="form-control" maxlength="20" value="<?php echo $e($p['curriculum_version']); ?>" placeholder="e.g. 2024 (CCMAS)">
