@@ -375,6 +375,10 @@ $role = $this->customlib->getUserRole();
                         if (class_exists('Institution', false) && Institution::is_tertiary()) { ?>
                             <li class="<?php echo set_topmenu('user/mytimetable'); ?>"><a href="<?php echo site_url('user/mytimetable'); ?>"><i class="fa fa-calendar-plus-o ftlayer"></i>
                                     <span>My Timetable</span></a></li>
+                            <li class="<?php echo set_topmenu('user/training'); ?>"><a href="<?php echo site_url('user/training'); ?>"><i class="fa fa-industry ftlayer"></i>
+                                    <span>Industrial Training</span></a></li>
+                            <li class="<?php echo set_topmenu('user/project'); ?>"><a href="<?php echo site_url('user/project'); ?>"><i class="fa fa-book ftlayer"></i>
+                                    <span><?php echo $this->customlib->getUserRole() === 'parent' ? 'Project' : 'My Project'; ?></span></a></li>
                         <?php } elseif ($this->studentmodule_lib->hasActive('class_timetable')) { ?>
                             <li class="<?php echo set_Topmenu('Time_table'); ?>"><a
                                     href="<?php echo base_url(); ?>user/timetable"><i class="fa fa-calendar-plus-o ftlayer"></i>

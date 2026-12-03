@@ -32,6 +32,12 @@ class Course_registration
         'adm_acceptance_fee' => '0',
         // lecture attendance (Tx_timetable)
         'att_min_percent' => '75',          // below this a student may not sit the course's exam (0 = no bar); HOD or exams office can allow
+        // graduation (Tx_graduation) and the notification of result
+        'grad_clearance_units' => 'Department|Library|Bursary|Hostel|Student Affairs',
+        'nr_signatory_name' => '',
+        'nr_signatory_title' => 'Deputy Registrar',
+        'nr_signatory_unit' => 'Examinations and Records Unit',
+        'nr_valid_years' => '2',
     );
     /** The settings on the Course Registrations page (the others are on the Results page). */
     const REGISTRATION_SETTINGS = array('pay_before_registration', 'two_step_approval', 'lecturer_max_units');

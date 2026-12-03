@@ -80,6 +80,10 @@ class Institution
         'tertiary/timetable' => array('Lecture Timetable', "('tx_timetable', 'can_view')", 'timetable', 'index,printable'),
         'tertiary/exams' => array('Exam Timetable', "('tx_exams', 'can_view')", 'exams', 'index,sheet,eligibility'),
         'tertiary/lectures' => array('Lecture Attendance', "('tx_attendance', 'can_view')", 'lectures', 'index,course,mark'),
+        'tertiary/placements' => array('Industrial Training', "('tx_placements', 'can_view')", 'placements', 'index,view'),
+        'tertiary/projects' => array('Projects', "('tx_projects', 'can_view')", 'projects', 'index,view'),
+        'tertiary/graduation' => array('Graduation', "('tx_graduation', 'can_view')", 'graduation', 'index'),
+        'tertiary/returns' => array('Accreditation & Returns', "('tx_returns', 'can_view')", 'returns', 'index'),
         'tertiary/feerules' => array('Fees by Programme', "('tx_fees', 'can_view')", 'feerules', 'index'),
     );
     /** permission_category short_code => [name, view, add, edit, delete] */
@@ -100,10 +104,15 @@ class Institution
         'tx_timetable' => array('Lecture timetable and venues', 1, 1, 1, 1),
         'tx_exams' => array('Exam timetable, seating, attendance sheets; edit = allow a student below the attendance minimum', 1, 1, 1, 1),
         'tx_attendance' => array('Lecture attendance: own courses (add = take attendance); edit = any course', 1, 1, 1, 0),
+        'tx_placements' => array('Industrial training (SIWES): supervisors see their students; edit = every placement, approval', 1, 1, 1, 0),
+        'tx_projects' => array('Projects: supervisors see theirs; edit = every project, naming supervisors', 1, 1, 1, 0),
+        'tx_graduation' => array('Graduation: final-year check, clearance, approval, notifications of result', 1, 1, 1, 0),
+        'tx_returns' => array('Accreditation and returns (NUC, NBTE, NCCE)', 1, 0, 0, 0),
     );
     /** What the Teacher role (lecturers) gets: [view, add, edit, delete]. */
     const TEACHER_GRANTS = array('tx_my_courses' => array(1, 0, 0, 0), 'tx_registration' => array(1, 0, 1, 0), 'tx_results' => array(1, 0, 0, 0),
-        'tx_timetable' => array(1, 0, 0, 0), 'tx_exams' => array(1, 0, 0, 0), 'tx_attendance' => array(1, 1, 0, 0));
+        'tx_timetable' => array(1, 0, 0, 0), 'tx_exams' => array(1, 0, 0, 0), 'tx_attendance' => array(1, 1, 0, 0),
+        'tx_placements' => array(1, 0, 0, 0), 'tx_projects' => array(1, 0, 0, 0));
     const TEACHER_ROLE = 2;
     const GROUP = 'tertiary_academics';
     const ADMIN_ROLE = 1;
@@ -235,7 +244,8 @@ class Institution
         $access = "('tx_structure', 'can_view') || ('tx_semesters', 'can_view') || ('tx_courses', 'can_view') || ('tx_students', 'can_view') || ('tx_fees', 'can_view')"
             . " || ('tx_registration', 'can_view') || ('tx_allocation', 'can_view') || ('tx_my_courses', 'can_view')"
             . " || ('tx_results', 'can_view') || ('tx_grading', 'can_view') || ('tx_transcripts', 'can_view') || ('tx_admissions', 'can_view')"
-            . " || ('tx_timetable', 'can_view') || ('tx_exams', 'can_view') || ('tx_attendance', 'can_view')";
+            . " || ('tx_timetable', 'can_view') || ('tx_exams', 'can_view') || ('tx_attendance', 'can_view')"
+            . " || ('tx_placements', 'can_view') || ('tx_projects', 'can_view') || ('tx_graduation', 'can_view') || ('tx_returns', 'can_view')";
         if (!$menu) {
             $db->insert('sidebar_menus', array('school_id' => $sid, 'permission_group_id' => $group_id, 'icon' => 'fa fa-university', 'menu' => 'Faculties & Courses',
                 'activate_menu' => self::GROUP, 'lang_key' => self::GROUP, 'system_level' => 0, 'level' => $academics ? (int) $academics['level'] : 16,
@@ -332,6 +342,7 @@ class Institution
             'tertiary/registrations' => null, 'tertiary/allocation' => null, 'tertiary/mycourses' => null,
             'tertiary/results' => null, 'tertiary/grading' => null, 'tertiary/transcripts' => null, 'tertiary/admissions' => null,
             'tertiary/venues' => null, 'tertiary/timetable' => null, 'tertiary/exams' => null, 'tertiary/lectures' => null,
+            'tertiary/placements' => null, 'tertiary/projects' => null, 'tertiary/graduation' => null, 'tertiary/returns' => null,
             'admin/teacher/subject_teachers' => 'Assign Course Lecturers', 'admin/timetable/mytimetable' => 'Lecturer Timetables'),
     );
 
