@@ -134,7 +134,9 @@ class Onlinestudent_model extends MY_Model
 
                 // Always generated (Student_numbers).
                 $this->load->library('Student_numbers');
-                $data['admission_no'] = $this->student_numbers->next();
+                // a higher institution's matric number may use the programme's codes ({DEPT}, {PROG})
+                $enrol_cs = $this->db->select('section_id')->where('id', (int) $data['class_section_id'])->get('class_sections')->row();
+                $data['admission_no'] = $this->student_numbers->next(Institution::number_context($enrol_cs ? (int) $enrol_cs->section_id : 0));
                 $admission_no_exists = $this->student_model->check_adm_exists($data['admission_no']);
                 if ($admission_no_exists) {
                     $insert               = false;
@@ -165,6 +167,9 @@ class Onlinestudent_model extends MY_Model
                     );
                     $this->db->insert('student_session', $data_new);
                     $student_session_id = $this->db->insert_id();
+                    // a higher institution: the admitted student's programme and level (libraries/Institution.php)
+                    require_once APPPATH . 'libraries/Institution.php';
+                    Institution::student_saved((int) $student_id);
 
 
                 if ($fee_session_group_id) {

@@ -1121,6 +1121,9 @@ class Student_model extends MY_Model
             $this->db->trans_rollback();
             return false;
         } else {
+            // a higher institution: the student's programme and level (libraries/Institution.php)
+            require_once APPPATH . 'libraries/Institution.php';
+            Institution::student_saved((int) $data['student_id'], isset($data['session_id']) ? (int) $data['session_id'] : null);
             return $record_id;
         }
     }

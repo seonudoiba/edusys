@@ -646,7 +646,7 @@ class Student extends Admin_Controller
             // The number typed (or the suggested one, checked free above), else the next free one.
             $admission_no                = trim((string) $this->input->post('admission_no'));
             if ($admission_no === '') {
-                $admission_no = $this->student_numbers->next();
+                $admission_no = $this->student_numbers->next(Institution::number_context($section_id));
             }
             $data_insert['admission_no'] = $admission_no;
 
@@ -1148,7 +1148,7 @@ class Student extends Admin_Controller
                             //-------------------------
 
                             // Always generated, whatever the file says (Student_numbers).
-                            $student_data[$i]['admission_no'] = $this->student_numbers->next();
+                            $student_data[$i]['admission_no'] = $this->student_numbers->next(Institution::number_context($section_id));
                             $insert_id = $this->student_model->add($student_data[$i], $data_setting);
 
                             //-------------------------

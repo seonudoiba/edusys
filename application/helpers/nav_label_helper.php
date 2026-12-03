@@ -45,6 +45,9 @@ if (!function_exists('nav_menu_label')) {
             'system_setting' => 'Settings',
             'help_support' => 'Help & Support',
         );
+        if (class_exists('Institution', false) && ($tx = Institution::nav_label('menu', $lang_key)) !== null) {
+            return $tx;
+        }
         return isset($menus[$lang_key]) ? $menus[$lang_key] : null;
     }
 }
@@ -290,6 +293,10 @@ if (!function_exists('nav_entry_label')) {
             'admin/support' => 'Support Requests',
         );
         $url = trim((string) $url, '/');
+        // a higher institution's own names (libraries/Institution.php)
+        if (class_exists('Institution', false) && ($tx = Institution::nav_label('entry', $url)) !== null) {
+            return $tx;
+        }
         return isset($entries[$url]) ? $entries[$url] : null;
     }
 }

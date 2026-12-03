@@ -597,7 +597,8 @@ class Schsettings extends Admin_Controller
         $data['result']       = $setting;
         $this->load->view('layout/header');
         $this->load->library('Student_numbers');
-        $data['next_admission_no'] = $this->student_numbers->next();
+        // a prefix with {DEPT}/{PROG} (higher institutions) is shown with the words in place of a programme's codes
+        $data['next_admission_no'] = $this->student_numbers->next(Student_numbers::needs_context($this->student_numbers->format()['prefix']) ? array('dept' => 'DEPT', 'prog' => 'PROG') : null);
         $this->load->library('Staff_ids');
         $data['next_staff_id']     = $this->staff_ids->next($setting);
         $data['staff_id_format']   = $this->staff_ids->format($setting);

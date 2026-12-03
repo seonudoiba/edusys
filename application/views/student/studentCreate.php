@@ -83,6 +83,16 @@ if (set_value('class_id') == $class['id']) {
                                                 <span class="text-danger"><?php echo form_error('section_id'); ?></span>
                                             </div>
                                         </div>
+                                        <?php if (Institution::is_tertiary()) { // a higher institution: how the student came in ?>
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label for="entry_mode">Entry mode</label>
+                                                <select id="entry_mode" name="entry_mode" class="form-control">
+                                                    <?php foreach (Institution::ENTRY_MODES as $em_key => $em_label) { ?><option value="<?php echo $em_key; ?>" <?php echo set_value('entry_mode', 'utme') === $em_key ? 'selected' : ''; ?>><?php echo html_escape($em_label); ?></option><?php } ?>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <?php } ?>
                                     </div>
                                     <div class="row">
                                         <div class="col-md-3">

@@ -184,7 +184,8 @@ class Schools extends Admin_Controller
             }
             $this->db->where('id', $id)->update('school', $data);
             $this->platform_audit->record('school.edit', 'Edited the details of ' . $data['school_name'], $id);
-            $this->session->set_flashdata('schools_msg', 'School details saved.');
+            $type_error = $this->save_institution_type($id);
+            $this->session->set_flashdata('schools_msg', 'School details saved.' . ($type_error ? ' ' . $type_error : ''));
         } else {
             $data['status'] = 0;
             $data['payment_status'] = 1;
@@ -193,6 +194,7 @@ class Schools extends Admin_Controller
             $this->db->insert('school', $data);
             $id = (int) $this->db->insert_id();
             $this->platform_audit->record('school.create', 'Added ' . $data['school_name'], $id);
+            $this->save_institution_type($id);
             $msg = 'School added. Set its subdomain and approve it to set it up.';
             if ($bill) {
                 $school = $this->Platform_school_model->get($id);
@@ -203,6 +205,29 @@ class Schools extends Admin_Controller
             $this->session->set_flashdata('schools_msg', $msg);
         }
         redirect('admin/schools/view/' . $id);
+    }
+
+    /**
+     * Institution type (primary/secondary or a higher institution): set with the school's details. A school
+     * already set up gets the higher-institution menus (or loses them) at once; a new one when it is set up.
+     * @return string|null why it could not change
+     */
+    private function save_institution_type($id)
+    {
+        $this->load->library('Institution');
+        $type = (string) $this->input->post('institution_type');
+        if ($type === '' || !isset(Institution::TYPES[$type]) || !$this->db->field_exists('institution_type', 'school')) {
+            return null;
+        }
+        $old = Institution::type($id);
+        $error = null;
+        $this->db->without_tenant(function () use ($id, $type, &$error) {
+            $error = $this->institution->set_type($id, $type);
+        });
+        if ($error === null && $old !== $type) {
+            $this->platform_audit->record('school.edit', 'Institution type: ' . Institution::TYPES[$old] . ' → ' . Institution::TYPES[$type], $id);
+        }
+        return $error;
     }
 
     // ------------------------------------------------------------------ actions (POST)
