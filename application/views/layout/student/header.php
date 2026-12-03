@@ -371,7 +371,11 @@ $role = $this->customlib->getUserRole();
                                     <span>Online Classes</span></a></li>
                         <?php } ?>
 
-                        <?php if ($this->studentmodule_lib->hasActive('class_timetable')) { ?>
+                        <?php // a higher institution: My Timetable (lectures, exams with seats, attendance) instead of the class timetable
+                        if (class_exists('Institution', false) && Institution::is_tertiary()) { ?>
+                            <li class="<?php echo set_topmenu('user/mytimetable'); ?>"><a href="<?php echo site_url('user/mytimetable'); ?>"><i class="fa fa-calendar-plus-o ftlayer"></i>
+                                    <span>My Timetable</span></a></li>
+                        <?php } elseif ($this->studentmodule_lib->hasActive('class_timetable')) { ?>
                             <li class="<?php echo set_Topmenu('Time_table'); ?>"><a
                                     href="<?php echo base_url(); ?>user/timetable"><i class="fa fa-calendar-plus-o ftlayer"></i>
                                     <span><?php echo $this->lang->line('class_timetable'); ?></span></a></li>
