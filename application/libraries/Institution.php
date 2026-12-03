@@ -69,6 +69,9 @@ class Institution
         'tertiary/courses' => array('Courses', "('tx_courses', 'can_view')", 'courses', 'index,edit'),
         'tertiary/curriculum' => array('Curriculum', "('tx_courses', 'can_view')", 'curriculum', 'index'),
         'tertiary/students' => array('Students in Programmes', "('tx_students', 'can_view')", 'students', 'index'),
+        'tertiary/registrations' => array('Course Registrations', "('tx_registration', 'can_view')", 'registrations', 'index,view,unregistered,settings'),
+        'tertiary/allocation' => array('Course Allocation', "('tx_allocation', 'can_view')", 'allocation', 'index,advisers'),
+        'tertiary/mycourses' => array('My Courses', "('tx_my_courses', 'can_view')", 'mycourses', 'index,classlist'),
         'tertiary/feerules' => array('Fees by Programme', "('tx_fees', 'can_view')", 'feerules', 'index'),
     );
     /** permission_category short_code => [name, view, add, edit, delete] */
@@ -78,7 +81,13 @@ class Institution
         'tx_courses' => array('Courses and curriculum', 1, 1, 1, 1),
         'tx_students' => array('Students in programmes: status (suspend, withdraw, graduate...)', 1, 0, 1, 0),
         'tx_fees' => array('Fees by programme, level and study mode', 1, 1, 1, 1),
+        'tx_registration' => array('Course registrations: see, approve or return (advisers and HODs see their own students)', 1, 0, 1, 0),
+        'tx_allocation' => array('Course allocation to lecturers, level advisers', 1, 1, 1, 1),
+        'tx_my_courses' => array('My courses (lecturers): class lists', 1, 0, 0, 0),
     );
+    /** What the Teacher role (lecturers) gets: [view, add, edit, delete]. */
+    const TEACHER_GRANTS = array('tx_my_courses' => array(1, 0, 0, 0), 'tx_registration' => array(1, 0, 1, 0));
+    const TEACHER_ROLE = 2;
     const GROUP = 'tertiary_academics';
     const ADMIN_ROLE = 1;
 
@@ -195,12 +204,19 @@ class Institution
                     $db->insert('roles_permissions', array('school_id' => $sid, 'role_id' => self::ADMIN_ROLE, 'perm_cat_id' => $cat_id,
                         'can_view' => $c[1], 'can_add' => $c[2], 'can_edit' => $c[3], 'can_delete' => $c[4]));
                 }
+                // lecturers: their courses, and the registrations of the students they advise or head
+                if (isset(self::TEACHER_GRANTS[$code]) && !$db->where(array('school_id' => $sid, 'role_id' => self::TEACHER_ROLE, 'perm_cat_id' => $cat_id))->count_all_results('roles_permissions')) {
+                    $g = self::TEACHER_GRANTS[$code];
+                    $db->insert('roles_permissions', array('school_id' => $sid, 'role_id' => self::TEACHER_ROLE, 'perm_cat_id' => $cat_id,
+                        'can_view' => $g[0], 'can_add' => $g[1], 'can_edit' => $g[2], 'can_delete' => $g[3]));
+                }
             }
         }
         // the menu, next to Academics
         $academics = $db->where(array('school_id' => $sid, 'lang_key' => 'academics'))->get('sidebar_menus')->row_array();
         $menu = $db->where(array('school_id' => $sid, 'lang_key' => self::GROUP))->get('sidebar_menus')->row_array();
-        $access = "('tx_structure', 'can_view') || ('tx_semesters', 'can_view') || ('tx_courses', 'can_view') || ('tx_students', 'can_view') || ('tx_fees', 'can_view')";
+        $access = "('tx_structure', 'can_view') || ('tx_semesters', 'can_view') || ('tx_courses', 'can_view') || ('tx_students', 'can_view') || ('tx_fees', 'can_view')"
+            . " || ('tx_registration', 'can_view') || ('tx_allocation', 'can_view') || ('tx_my_courses', 'can_view')";
         if (!$menu) {
             $db->insert('sidebar_menus', array('school_id' => $sid, 'permission_group_id' => $group_id, 'icon' => 'fa fa-university', 'menu' => 'Faculties & Courses',
                 'activate_menu' => self::GROUP, 'lang_key' => self::GROUP, 'system_level' => 0, 'level' => $academics ? (int) $academics['level'] : 16,
@@ -269,7 +285,7 @@ class Institution
             'class' => $level, 'classes' => $level . 's', 'section' => self::term('programme'), 'sections' => self::term('programmes'),
             'admission_no' => self::term('matric_no'), 'subject' => self::term('course'), 'subjects' => self::term('courses'),
             'teacher' => self::term('lecturer'), 'class_teacher' => 'Level Adviser', 'class_timetable' => 'Lecture Timetable',
-            'promote_students' => 'Move Students to the Next Level',
+            'promote_students' => 'Move Students to the Next Level', 'select_class' => 'Select ' . $level, 'class_section' => $level . ' & ' . self::term('programme'),
         );
         foreach ($words as $key => $word) {
             if (isset($lang->language[$key])) {
@@ -289,6 +305,7 @@ class Institution
         'entry' => array('admin/stdtransfer' => 'Move Students to the Next Level', 'admin/timetable/classreport' => 'Lecture Timetable',
             'tertiary/structure' => null, 'tertiary/programmes' => null, 'tertiary/levels' => null, 'tertiary/semesters' => null,
             'tertiary/courses' => null, 'tertiary/curriculum' => null, 'tertiary/students' => null, 'tertiary/feerules' => null,
+            'tertiary/registrations' => null, 'tertiary/allocation' => null, 'tertiary/mycourses' => null,
             'admin/teacher/subject_teachers' => 'Assign Course Lecturers', 'admin/timetable/mytimetable' => 'Lecturer Timetables'),
     );
 

@@ -355,6 +355,12 @@ $role = $this->customlib->getUserRole();
                                     <span><?php echo $this->lang->line('online_course'); ?></span></a></li>
                         <?php } ?>
 
+                        <?php // a higher institution: Course Registration (user/Courseregistration) ?>
+                        <?php if (class_exists('Institution', false) && Institution::is_tertiary()) { ?>
+                        <li class="<?php echo set_topmenu('user/courseregistration'); ?>"><a href="<?php echo site_url('user/courseregistration'); ?>"><i class="fa fa-list-ol ftlayer"></i>
+                                <span>Course Registration</span></a></li>
+                        <?php } ?>
+
                         <?php // My ID Card: see, print or save the student's ID card with its attendance QR code (user/Idcard). ?>
                         <li class="<?php echo set_topmenu('user/idcard'); ?>"><a href="<?php echo site_url('user/idcard'); ?>"><i class="fa fa-id-card-o ftlayer"></i>
                                 <span><?php echo $this->customlib->getUserRole() === 'parent' ? 'ID Card' : 'My ID Card'; ?></span></a></li>
