@@ -84,6 +84,8 @@ class Institution
         'tertiary/projects' => array('Projects', "('tx_projects', 'can_view')", 'projects', 'index,view'),
         'tertiary/graduation' => array('Graduation', "('tx_graduation', 'can_view')", 'graduation', 'index'),
         'tertiary/returns' => array('Accreditation & Returns', "('tx_returns', 'can_view')", 'returns', 'index'),
+        // a fifth element: only these institution types get the screen (TYPE_SUBMENUS)
+        'tertiary/cohorts' => array('Cohorts & Competence', "('tx_cohorts', 'can_view')", 'cohorts', 'index,view,units,assess', array('vocational')),
         'tertiary/feerules' => array('Fees by Programme', "('tx_fees', 'can_view')", 'feerules', 'index'),
     );
     /** permission_category short_code => [name, view, add, edit, delete] */
@@ -108,11 +110,12 @@ class Institution
         'tx_projects' => array('Projects: supervisors see theirs; edit = every project, naming supervisors', 1, 1, 1, 0),
         'tx_graduation' => array('Graduation: final-year check, clearance, approval, notifications of result', 1, 1, 1, 0),
         'tx_returns' => array('Accreditation and returns (NUC, NBTE, NCCE)', 1, 0, 0, 0),
+        'tx_cohorts' => array('Cohorts and competence (vocational): instructors assess their cohorts (edit); add = every cohort, members, certificates', 1, 1, 1, 0),
     );
     /** What the Teacher role (lecturers) gets: [view, add, edit, delete]. */
     const TEACHER_GRANTS = array('tx_my_courses' => array(1, 0, 0, 0), 'tx_registration' => array(1, 0, 1, 0), 'tx_results' => array(1, 0, 0, 0),
         'tx_timetable' => array(1, 0, 0, 0), 'tx_exams' => array(1, 0, 0, 0), 'tx_attendance' => array(1, 1, 0, 0),
-        'tx_placements' => array(1, 0, 0, 0), 'tx_projects' => array(1, 0, 0, 0));
+        'tx_placements' => array(1, 0, 0, 0), 'tx_projects' => array(1, 0, 0, 0), 'tx_cohorts' => array(1, 0, 1, 0));
     const TEACHER_ROLE = 2;
     const GROUP = 'tertiary_academics';
     const ADMIN_ROLE = 1;
@@ -127,6 +130,13 @@ class Institution
     }
 
     /** The type of a school (default: the school being served). */
+    /** The Faculties & Departments menu label: "Schools & Departments" (polytechnic), just "Departments" (vocational). */
+    public static function structure_label()
+    {
+        $top = self::term('faculties');
+        return $top === 'Departments' ? $top : $top . ' & Departments';
+    }
+
     public static function type($school_id = null)
     {
         if ($school_id === null) {
@@ -245,7 +255,8 @@ class Institution
             . " || ('tx_registration', 'can_view') || ('tx_allocation', 'can_view') || ('tx_my_courses', 'can_view')"
             . " || ('tx_results', 'can_view') || ('tx_grading', 'can_view') || ('tx_transcripts', 'can_view') || ('tx_admissions', 'can_view')"
             . " || ('tx_timetable', 'can_view') || ('tx_exams', 'can_view') || ('tx_attendance', 'can_view')"
-            . " || ('tx_placements', 'can_view') || ('tx_projects', 'can_view') || ('tx_graduation', 'can_view') || ('tx_returns', 'can_view')";
+            . " || ('tx_placements', 'can_view') || ('tx_projects', 'can_view') || ('tx_graduation', 'can_view') || ('tx_returns', 'can_view')"
+            . " || ('tx_cohorts', 'can_view')";
         if (!$menu) {
             $db->insert('sidebar_menus', array('school_id' => $sid, 'permission_group_id' => $group_id, 'icon' => 'fa fa-university', 'menu' => 'Faculties & Courses',
                 'activate_menu' => self::GROUP, 'lang_key' => self::GROUP, 'system_level' => 0, 'level' => $academics ? (int) $academics['level'] : 16,
@@ -257,6 +268,11 @@ class Institution
         }
         $level = 1;
         foreach (self::SUBMENUS as $url => $s) {
+            if (isset($s[4]) && !in_array($type, $s[4], true)) { // a screen for other kinds of institution
+                $db->where(array('school_id' => $sid, 'url' => $url))->update('sidebar_sub_menus', array('is_active' => 0));
+                $level++;
+                continue;
+            }
             if (!$db->where(array('school_id' => $sid, 'url' => $url))->count_all_results('sidebar_sub_menus')) {
                 $key = 'tx_' . str_replace('tertiary/', '', $url);
                 $db->insert('sidebar_sub_menus', array('school_id' => $sid, 'sidebar_menu_id' => $menu_id, 'menu' => $s[0], 'key' => $key, 'lang_key' => $key,
@@ -329,7 +345,7 @@ class Institution
         // this institution's own menus have language lines too (the quick menu and Sidebar Menu read them)
         $lang->language[self::GROUP] = 'Faculties & Courses';
         foreach (self::SUBMENUS as $url => $s) {
-            $lang->language['tx_' . str_replace('tertiary/', '', $url)] = $url === 'tertiary/structure' ? self::term('faculties') . ' & Departments' : $s[0];
+            $lang->language['tx_' . str_replace('tertiary/', '', $url)] = $url === 'tertiary/structure' ? self::structure_label() : $s[0];
         }
     }
 
@@ -342,7 +358,7 @@ class Institution
             'tertiary/registrations' => null, 'tertiary/allocation' => null, 'tertiary/mycourses' => null,
             'tertiary/results' => null, 'tertiary/grading' => null, 'tertiary/transcripts' => null, 'tertiary/admissions' => null,
             'tertiary/venues' => null, 'tertiary/timetable' => null, 'tertiary/exams' => null, 'tertiary/lectures' => null,
-            'tertiary/placements' => null, 'tertiary/projects' => null, 'tertiary/graduation' => null, 'tertiary/returns' => null,
+            'tertiary/placements' => null, 'tertiary/projects' => null, 'tertiary/graduation' => null, 'tertiary/returns' => null, 'tertiary/cohorts' => null,
             'admin/teacher/subject_teachers' => 'Assign Course Lecturers', 'admin/timetable/mytimetable' => 'Lecturer Timetables'),
     );
 
@@ -355,7 +371,7 @@ class Institution
         // this institution's own menu entries are named in SUBMENUS (no language line to look up)
         if (self::NAV[$kind][$key] === null) {
             $word = isset(self::SUBMENUS[$key]) ? self::SUBMENUS[$key][0] : null;
-            return $key === 'tertiary/structure' && $word ? self::term('faculties') . ' & Departments' : $word;
+            return $key === 'tertiary/structure' && $word ? self::structure_label() : $word;
         }
         return self::NAV[$kind][$key];
     }
