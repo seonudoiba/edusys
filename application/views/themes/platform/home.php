@@ -12,36 +12,30 @@ $rates = array_filter(array_column($bands, 'rate_per_term'));
 $money = function ($v) { return '&#8358;' . number_format((float) $v); };
 $areas = array(
     array('users', '', 'Students', 'Online admission, records, attendance with QR codes, behaviour, certificates, ID cards and alumni.'),
-    array('wallet', 'green', 'Fees and finance', 'Fees by class with discounts and fines, online payment, reminders, income, expenses and payroll.'),
-    array('book', 'yellow', 'Teaching', 'Classes, timetables, lesson plans, homework, examinations, report cards and online tests.'),
+    array('wallet', 'green', 'Fees and finance', 'Fees by class or level with discounts and fines, online payment, reminders, income, expenses and payroll.'),
+    array('book', 'yellow', 'Teaching', 'Classes, timetables, lesson plans, homework, examinations, results and online tests (CBT).'),
     array('badge', 'red', 'Staff', 'Staff records, leave and attendance, with roles that decide what each person can see and do.'),
     array('message', '', 'Communication', 'Notices, email, SMS and chat to a class, a group or the whole school, plus a shared calendar.'),
     array('globe', 'green', 'Your school website', 'A website at your school\'s own address, with news, events and gallery kept up to date from the system.'),
 );
 $faqs = array(
-    'How is the price worked out?' => '<p>You pay per student, per term, at a rate set by the size of your school, plus a one-time fee for implementation and training. You can pay each term or for the year; the price per student is the same. <a href="' . site_url('plans') . '">See pricing</a>.</p>',
-    'Can parents pay school fees online?' => '<p>Yes. Parents pay by card or transfer through Paystack, Flutterwave, Monnify, Interswitch or Remita, and each payment is recorded against the right student. Schools can also accept bank transfers and confirm them from the receipt.</p>',
+    'How is the price worked out?' => '<p>You pay per student, per term, at a rate set by the size of your school, plus a one-time fee for implementation and training. You can pay each term or for the year; the price per student is the same. Schools without terms, such as colleges, polytechnics and universities, count a session as three terms. <a href="' . site_url('plans') . '">See pricing</a>.</p>',
+    'Can parents and students pay fees online?' => '<p>Yes. They pay online by card or bank transfer, and each payment is recorded against the right student with a receipt. Schools can also accept direct bank transfers and confirm them from the uploaded receipt.</p>',
     'Does each school get its own website?' => '<p>Yes. Each school runs on its own web address, with its own data, staff, branding and public website. Staff, parents and students sign in there.</p>',
+    'Is EduSYS only for primary and secondary schools?' => '<p>No. Colleges, polytechnics, universities and vocational or technical schools use the same platform for admissions, fees, staff, attendance, CBT, hostel, library, communication and their website. <a href="' . site_url('page/contact-us') . '">Talk to us</a> about how your institution runs its sessions and results.</p>',
     'Is our data kept separate from other schools?' => '<p>Yes. Every school\'s records are kept apart, and each person only sees what their role allows. Read our <a href="' . site_url('page/privacy-policy') . '">Privacy Policy</a> for how we protect data.</p>',
     'What is not included in the subscription?' => '<p>SMS and other third-party messaging charges, payment gateway fees, Zoom and Google Meet add-ons, custom development, large data migrations and hardware.</p>',
-    'What happens if our school grows during the year?' => '<p>You pay for the extra students at your current rate, for the terms left in the period. Your end date does not change.</p>',
+    'What happens if our school grows during the year?' => '<p>You pay for the extra students at your current rate, for the part of the period that is left. Your end date does not change.</p>',
 );
 ?>
 <?php $this->load->view('themes/platform/_hero_slider', array('from_price' => $rates ? $money(min($rates)) : null)); ?>
-
-<section class="strip" aria-label="Online payment partners">
-    <div class="wrap">
-        <p>Parents pay online through</p>
-        <ul><li>Paystack</li><li>Flutterwave</li><li>Monnify</li><li>Interswitch</li><li>Remita</li></ul>
-    </div>
-</section>
 
 <section class="band">
     <div class="wrap">
         <div class="section-head">
             <p class="eyebrow">One platform</p>
             <h2>Everything a school runs on, in one place.</h2>
-            <p>Administration is the same work every term. EduSYS keeps it in one system and automates what repeats, so your school can give its attention to teaching.</p>
+            <p>Administration is the same work every session. EduSYS keeps it in one system and automates what repeats, so your school can give its attention to teaching.</p>
         </div>
         <div class="cards">
             <?php foreach ($areas as $a) { ?>
@@ -59,13 +53,13 @@ $faqs = array(
 <section class="band band-tint">
     <div class="wrap">
         <div class="section-head">
-            <p class="eyebrow">How it fits your term</p>
-            <h2>A school year, in one place.</h2>
+            <p class="eyebrow">How it fits your session</p>
+            <h2>An academic session, in one place.</h2>
         </div>
         <ol class="steps">
-            <li><h3>Before resumption</h3><p>Take admissions online, place students in classes, set fees and timetables, and print ID cards.</p></li>
-            <li><h3>During term</h3><p>Mark attendance, set homework, plan lessons and collect fees. Parents pay online, and each payment is recorded against the right student.</p></li>
-            <li><h3>End of term</h3><p>Enter marks, publish results and report cards, follow up what is outstanding, and see the term's income and expenses.</p></li>
+            <li><h3>Before resumption</h3><p>Take admissions online, place students in their classes or levels, set fees and timetables, and print ID cards.</p></li>
+            <li><h3>Through the session</h3><p>Mark attendance, set homework and assignments, plan lessons and collect fees. Payments made online are recorded against the right student.</p></li>
+            <li><h3>Examinations and results</h3><p>Run exams and CBT, enter marks, publish results, follow up what is outstanding, and see the session's income and expenses.</p></li>
         </ol>
     </div>
 </section>
@@ -76,20 +70,20 @@ $faqs = array(
             <div>
                 <p class="eyebrow">Fees</p>
                 <h2>Know who has paid, without the paperwork.</h2>
-                <p>Set fees by class with discounts and late fines. Parents pay online or by bank transfer, and every payment lands against the right student, with a receipt.</p>
+                <p>Set fees by class or level with discounts and late fines. Parents and students pay online or by bank transfer, and every payment lands against the right student, with a receipt.</p>
                 <ul class="checks">
-                    <li><?php echo pf_icon('check'); ?>Online payment through five Nigerian gateways</li>
+                    <li><?php echo pf_icon('check'); ?>Online payment by card and bank transfer</li>
                     <li><?php echo pf_icon('check'); ?>Bank transfers confirmed from the uploaded receipt</li>
                     <li><?php echo pf_icon('check'); ?>Reminders for what is outstanding</li>
                 </ul>
             </div>
             <div class="panel-ui" aria-hidden="true">
-                <div class="ui-head"><span>JSS 2 &middot; Second term fees</span><span class="ui-dots"><i></i><i></i><i></i></span></div>
+                <div class="ui-head"><span>Fees this session</span><span class="ui-dots"><i></i><i></i><i></i></span></div>
                 <table>
                     <tr><th>Student</th><th>Paid by</th><th>Status</th></tr>
-                    <tr><td>Adaeze O.</td><td>Paystack</td><td><span class="tag tag-paid">Paid</span></td></tr>
+                    <tr><td>Adaeze O.</td><td>Card</td><td><span class="tag tag-paid">Paid</span></td></tr>
                     <tr><td>Tunde B.</td><td>Bank transfer</td><td><span class="tag tag-new">To confirm</span></td></tr>
-                    <tr><td>Ifeoma N.</td><td>Monnify</td><td><span class="tag tag-paid">Paid</span></td></tr>
+                    <tr><td>Ifeoma N.</td><td>Card</td><td><span class="tag tag-paid">Paid</span></td></tr>
                     <tr><td>Musa A.</td><td>&mdash;</td><td><span class="tag tag-due">Due</span></td></tr>
                 </table>
                 <div class="ui-foot">Sample screen</div>
@@ -99,7 +93,7 @@ $faqs = array(
             <div>
                 <p class="eyebrow">Admissions</p>
                 <h2>Admissions that start on your website.</h2>
-                <p>Parents apply online with the questions you choose, pay the form fee, and follow their application. You review, admit and place students without typing their details twice.</p>
+                <p>Applicants apply online with the questions you choose, pay the form fee, and follow their application. You review, admit and place students without typing their details twice.</p>
                 <ul class="checks">
                     <li><?php echo pf_icon('check'); ?>Your own form: fields, questions, classes and dates</li>
                     <li><?php echo pf_icon('check'); ?>Form fee paid online or by transfer</li>
@@ -112,7 +106,7 @@ $faqs = array(
                     <tr><th>Applicant</th><th>Class</th><th>Form</th></tr>
                     <tr><td>Chinedu E.</td><td>Primary 1</td><td><span class="tag tag-paid">Fee paid</span></td></tr>
                     <tr><td>Aisha Y.</td><td>JSS 1</td><td><span class="tag tag-new">Submitted</span></td></tr>
-                    <tr><td>Kemi A.</td><td>JSS 1</td><td><span class="tag tag-paid">Fee paid</span></td></tr>
+                    <tr><td>Kemi A.</td><td>ND 1</td><td><span class="tag tag-paid">Fee paid</span></td></tr>
                 </table>
                 <div class="ui-foot">Sample screen</div>
             </div>
@@ -125,7 +119,7 @@ $faqs = array(
         <div class="section-head">
             <p class="eyebrow">Pricing</p>
             <h2>Priced by the size of your school.</h2>
-            <p>Pay each term or for the year; the price per student is the same. The implementation and training fee is paid once.</p>
+            <p>Pay each term or for the year; the price per student is the same. The implementation and training fee is paid once. Schools without terms, such as colleges, polytechnics and universities, count a session as three terms.</p>
         </div>
         <div class="price-card scroll">
             <table class="prices">

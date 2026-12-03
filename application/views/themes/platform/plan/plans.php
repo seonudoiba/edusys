@@ -10,7 +10,7 @@ $default_period = $CI->plan_pricing->default_period(); // set on admin/plan
     <div class="wrap">
         <p class="crumb">Pricing</p>
         <h1>Simple pricing, by the size of your school.</h1>
-        <p class="lede">You pay per student, per term, at a rate set by the size of your school. A one-time fee covers implementation and training.</p>
+        <p class="lede">You pay per student, per term, at a rate set by the size of your school. A one-time fee covers implementation and training. Schools without terms, such as colleges, polytechnics and universities, count a session as three terms.</p>
     </div>
 </section>
 
@@ -38,7 +38,7 @@ $default_period = $CI->plan_pricing->default_period(); // set on admin/plan
         <div>
             <p class="eyebrow">Calculator</p>
             <h2>What your school would pay</h2>
-            <p style="margin-top:14px">Enter your number of students and how you want to pay. The price per student is the same either way.</p>
+            <p style="margin-top:14px">Enter your number of students and how you want to pay. The price per student is the same either way. For a college, polytechnic or university, "For the year" is the whole session.</p>
         </div>
         <form class="calc calc-card" method="get" action="<?php echo site_url('subscription/add'); ?>" style="max-width:560px">
             <div class="field">
@@ -71,8 +71,8 @@ $default_period = $CI->plan_pricing->default_period(); // set on admin/plan
         </div>
         <div class="cards cards-4">
             <div class="card"><span class="card-icon"><?php echo pf_icon('users'); ?></span><h3>Active students</h3><p>The price is based on the number of active students on EduSYS. Your band is set at the start of each subscription period.</p></div>
-            <div class="card"><span class="card-icon green"><?php echo pf_icon('calendar'); ?></span><h3>Term or year</h3><p>Pay each term or for the year; the price per student is the same. A year is three terms.</p></div>
-            <div class="card"><span class="card-icon yellow"><?php echo pf_icon('chart'); ?></span><h3>Growing schools</h3><p>Pay for extra students at your current rate, for the terms left in the period. Your end date doesn't change.</p></div>
+            <div class="card"><span class="card-icon green"><?php echo pf_icon('calendar'); ?></span><h3>Term or year</h3><p>Pay each term or for the year; the price per student is the same. A year is three terms. Schools without terms, such as colleges, polytechnics and universities, count a session as three terms.</p></div>
+            <div class="card"><span class="card-icon yellow"><?php echo pf_icon('chart'); ?></span><h3>Growing schools</h3><p>Pay for extra students at your current rate, for the part of the period that is left. Your end date doesn't change.</p></div>
             <div class="card"><span class="card-icon red"><?php echo pf_icon('support'); ?></span><h3>Paid once</h3><p>The implementation and training fee is paid once, when you join.</p></div>
         </div>
     </div>
@@ -86,7 +86,7 @@ $default_period = $CI->plan_pricing->default_period(); // set on admin/plan
                 <li><?php echo pf_icon('check'); ?>Access to the EduSYS school management platform and its standard modules</li>
                 <li><?php echo pf_icon('check'); ?>Your school's branding and configuration</li>
                 <li><?php echo pf_icon('check'); ?>Standard system updates and configuration support</li>
-                <li><?php echo pf_icon('check'); ?>Logins for administrators, teachers, students and parents</li>
+                <li><?php echo pf_icon('check'); ?>Logins for administrators, teachers and lecturers, students and parents</li>
                 <li><?php echo pf_icon('check'); ?>Standard reports</li>
             </ul>
         </div>

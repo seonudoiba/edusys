@@ -62,6 +62,7 @@ $locked = !empty($quote);
                         <label><input type="radio" name="billing_period" value="year" <?php echo $s_period !== 'term' ? 'checked' : ''; ?>><span>For the year</span></label>
                         <label><input type="radio" name="billing_period" value="term" <?php echo $s_period === 'term' ? 'checked' : ''; ?>><span>Each term</span></label>
                     </div>
+                    <span class="hint">Schools without terms, such as colleges, polytechnics and universities, count a session as three terms.</span>
                 </div>
                 <div class="field">
                     <span style="display:block;font-size:.9rem;font-weight:500;margin-bottom:6px">What to pay now</span>

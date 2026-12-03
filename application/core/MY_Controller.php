@@ -62,6 +62,9 @@ class MY_Controller extends CI_Controller
         }
 
         $this->load->language($lang_array, $language);
+        // a higher institution's own words (Level, Programme, Matric No...): libraries/Institution.php
+        require_once APPPATH . 'libraries/Institution.php';
+        Institution::apply_wording($this->lang);
     }
 
 }
@@ -407,6 +410,9 @@ class Front_Controller extends CI_Controller
         }
 
         $this->load->language($lang_array, $language);
+        // a higher institution's own words (Level, Programme, Matric No...): libraries/Institution.php
+        require_once APPPATH . 'libraries/Institution.php';
+        Institution::apply_wording($this->lang);
         //===============
 
         $this->load->config('ci-blog');

@@ -1,0 +1,63 @@
+<?php
+/* Add or edit a programme (tertiary/Programmes::edit). */
+$e = function ($v) { return html_escape((string) $v); };
+$entry = array_filter(array_map('intval', explode(',', (string) $p['entry_level_ids'])));
+?>
+<?php $this->load->view('tertiary/_style'); ?>
+<div class="content-wrapper">
+    <section class="content">
+        <?php $this->load->view('tertiary/_msg', array('tx_msg' => $tx_msg)); ?>
+        <div class="tx-head"><div><h1><i class="fa fa-graduation-cap"></i> <?php echo $e($title); ?></h1>
+            <p><a href="<?php echo site_url('tertiary/programmes'); ?>"><i class="fa fa-arrow-left"></i> <?php echo $e(Institution::term('programmes')); ?></a></p></div></div>
+        <div class="tx-card" style="max-width:860px">
+            <?php echo form_open('tertiary/programmes/edit/' . (int) $id); ?>
+            <div class="tx-card-body">
+                <div class="row">
+                    <div class="col-md-6 form-group"><label for="pDept">Department</label>
+                        <select id="pDept" name="department_id" class="form-control" required>
+                            <option value="">Choose…</option>
+                            <?php foreach ($departments as $did => $label) { ?><option value="<?php echo (int) $did; ?>"<?php echo (int) $p['department_id'] === $did ? ' selected' : ''; ?>><?php echo $e($label); ?></option><?php } ?>
+                        </select></div>
+                    <div class="col-md-6 form-group"><label for="pName">Name</label>
+                        <input id="pName" name="name" class="form-control" required maxlength="150" value="<?php echo $e($p['name']); ?>" placeholder="B.Sc Computer Science"></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 form-group"><label for="pCode">Code</label>
+                        <input id="pCode" name="code" class="form-control" required maxlength="20" value="<?php echo $e($p['code']); ?>" placeholder="BSC-CSC"></div>
+                    <div class="col-md-3 form-group"><label for="pAward">Award</label>
+                        <select id="pAward" name="award" class="form-control"><option value="">—</option>
+                            <?php foreach ($awards as $a) { ?><option<?php echo $p['award'] === $a ? ' selected' : ''; ?>><?php echo $e($a); ?></option><?php } ?></select></div>
+                    <div class="col-md-6 form-group"><label for="pTitle">Full title of the award</label>
+                        <input id="pTitle" name="award_title" class="form-control" maxlength="200" value="<?php echo $e($p['award_title']); ?>" placeholder="Bachelor of Science (Computer Science)">
+                        <span class="help-block">As printed on results, the notification of result and the transcript.</span></div>
+                </div>
+                <div class="row">
+                    <div class="col-md-3 form-group"><label for="pMode">Study mode</label>
+                        <select id="pMode" name="study_mode" class="form-control"><?php foreach ($modes as $k => $label) { ?><option value="<?php echo $e($k); ?>"<?php echo $p['study_mode'] === $k ? ' selected' : ''; ?>><?php echo $e($label); ?></option><?php } ?></select></div>
+                    <div class="col-md-3 form-group"><label for="pYears">Duration (years)</label>
+                        <input id="pYears" name="duration_years" type="number" min="1" max="8" class="form-control" value="<?php echo (int) $p['duration_years']; ?>"></div>
+                    <div class="col-md-3 form-group"><label for="pFirst">First level</label>
+                        <select id="pFirst" name="first_level_id" class="form-control"><?php foreach ($levels as $l) { ?><option value="<?php echo (int) $l['id']; ?>"<?php echo (int) $p['first_level_id'] === (int) $l['id'] ? ' selected' : ''; ?>><?php echo $e($l['name']); ?></option><?php } ?></select></div>
+                    <div class="col-md-3 form-group"><label for="pCredits">Units to graduate</label>
+                        <input id="pCredits" name="min_credits" type="number" min="0" class="form-control" value="<?php echo (int) $p['min_credits']; ?>"><span class="help-block">0 = not checked.</span></div>
+                </div>
+                <div class="form-group"><label>Students can be admitted into</label>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px 14px">
+                        <?php foreach ($levels as $l) { ?><label style="font-weight:500;margin:0"><input type="checkbox" name="entry_level_ids[]" value="<?php echo (int) $l['id']; ?>"<?php echo in_array((int) $l['id'], $entry, true) ? ' checked' : ''; ?>> <?php echo $e($l['name']); ?></label><?php } ?>
+                    </div>
+                    <span class="help-block">The first level for normal entry; tick 200 Level too if the programme takes direct entry students.</span></div>
+                <div class="row">
+                    <div class="col-md-6 form-group"><label for="pVer">Curriculum version</label>
+                        <input id="pVer" name="curriculum_version" class="form-control" maxlength="20" value="<?php echo $e($p['curriculum_version']); ?>" placeholder="e.g. 2024 (CCMAS)">
+                        <span class="help-block">New students follow this version; students already admitted stay on theirs.</span></div>
+                    <div class="col-md-6 form-group"><label>&nbsp;</label><div class="checkbox" style="margin:6px 0 0"><label><input type="checkbox" name="active" value="1"<?php echo $p['active'] ? ' checked' : ''; ?>> Active (open for new students)</label></div></div>
+                </div>
+            </div>
+            <div class="tx-card-head" style="border-top:1px solid #eef1f5;border-bottom:0;justify-content:flex-end">
+                <a class="btn btn-default" href="<?php echo site_url('tertiary/programmes'); ?>">Cancel</a>
+                <button class="btn btn-primary"><i class="fa fa-check"></i> Save programme</button>
+            </div>
+            <?php echo form_close(); ?>
+        </div>
+    </section>
+</div>

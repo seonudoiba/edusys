@@ -102,7 +102,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
             2 => 'Receptionist',
           ),
           'entries' => 
@@ -114,7 +114,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Receptionist',
               ),
             ),
@@ -125,7 +125,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             2 => 
@@ -135,7 +135,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             3 => 
@@ -145,7 +145,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             4 => 
@@ -155,7 +155,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             5 => 
@@ -174,7 +174,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             7 => 
@@ -184,7 +184,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             8 => 
@@ -194,7 +194,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
           ),
@@ -206,7 +206,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
           ),
           'entries' => 
           array (
@@ -217,7 +217,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             1 => 
@@ -227,7 +227,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             2 => 
@@ -237,7 +237,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
           ),
@@ -276,7 +276,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
             2 => 'Accountant',
             3 => 'Librarian',
           ),
@@ -289,7 +289,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
               ),
@@ -301,7 +301,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
               ),
@@ -313,7 +313,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
               ),
@@ -336,7 +336,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
             2 => 'Accountant',
             3 => 'Receptionist',
           ),
@@ -385,7 +385,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Receptionist',
               ),
@@ -397,7 +397,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Receptionist',
               ),
@@ -440,7 +440,7 @@ return array (
     array (
       'key' => 'money',
       'title' => 'Fees and finance',
-      'intro' => 'Fees by class and term, online and bank-transfer payments, and the school\'s income and expenses.',
+      'intro' => 'Fees by class or level, by term or for the session, online and bank-transfer payments, and the school\'s income and expenses.',
       'icon' => 'wallet',
       'modules' => 
       array (
@@ -647,7 +647,7 @@ return array (
     array (
       'key' => 'teaching',
       'title' => 'Teaching and results',
-      'intro' => 'Classes and timetables, lessons and homework, computer-based tests and Nigerian term report cards.',
+      'intro' => 'Classes and timetables, lessons and homework, computer-based tests (CBT), results and Nigerian report cards.',
       'icon' => 'book',
       'modules' => 
       array (
@@ -658,7 +658,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
             2 => 'Receptionist',
           ),
           'entries' => 
@@ -670,18 +670,18 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Receptionist',
               ),
             ),
             1 => 
             array (
               'name' => 'Teachers Timetable',
-              'what' => 'Each teacher\'s weekly timetable.',
+              'what' => 'Each teacher\'s or lecturer\'s weekly timetable.',
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             2 => 
@@ -691,7 +691,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Receptionist',
               ),
             ),
@@ -711,7 +711,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Receptionist',
               ),
             ),
@@ -722,7 +722,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Receptionist',
               ),
             ),
@@ -733,7 +733,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Receptionist',
               ),
             ),
@@ -744,7 +744,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Receptionist',
               ),
             ),
@@ -757,7 +757,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
           ),
           'entries' => 
           array (
@@ -776,7 +776,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             2 => 
@@ -786,7 +786,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             3 => 
@@ -796,7 +796,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             4 => 
@@ -806,7 +806,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
           ),
@@ -814,11 +814,11 @@ return array (
         2 => 
         array (
           'name' => 'Homework',
-          'what' => 'Homework set by teachers, submitted and marked online.',
+          'what' => 'Homework and assignments set by teachers and lecturers, submitted and marked online.',
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
           ),
           'entries' => 
           array (
@@ -829,13 +829,13 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             1 => 
             array (
               'name' => 'Daily Assignment',
-              'what' => 'Daily assignments students submit and teachers evaluate.',
+              'what' => 'Assignments students submit and teachers or lecturers mark.',
               'who' => 
               array (
               ),
@@ -845,11 +845,11 @@ return array (
         3 => 
         array (
           'name' => 'Report Cards',
-          'what' => 'Nigerian term report cards: First, Second and Third Term, CA and exam scores, WAEC grades (A1-F9), position in class, affective and psychomotor ratings, and teacher and principal remarks.',
+          'what' => 'Nigerian report cards for primary and secondary schools: First, Second and Third Term, CA and exam scores, WAEC grades (A1-F9), position in class, affective and psychomotor ratings, and teacher and principal remarks.',
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
           ),
           'entries' => 
           array (
@@ -860,7 +860,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             1 => 
@@ -870,7 +870,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             2 => 
@@ -880,7 +880,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             3 => 
@@ -899,7 +899,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             5 => 
@@ -954,7 +954,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             11 => 
@@ -975,7 +975,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
           ),
           'entries' => 
           array (
@@ -986,7 +986,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             1 => 
@@ -996,7 +996,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
           ),
@@ -1008,7 +1008,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
             2 => 'Accountant',
             3 => 'Librarian',
             4 => 'Receptionist',
@@ -1030,7 +1030,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
                 4 => 'Receptionist',
@@ -1043,7 +1043,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             3 => 
@@ -1063,7 +1063,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
             2 => 'Accountant',
             3 => 'Librarian',
             4 => 'Receptionist',
@@ -1077,7 +1077,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             1 => 
@@ -1097,7 +1097,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
                 4 => 'Receptionist',
@@ -1110,7 +1110,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
                 4 => 'Receptionist',
@@ -1134,7 +1134,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
             2 => 'Accountant',
             3 => 'Librarian',
             4 => 'Receptionist',
@@ -1148,7 +1148,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
                 4 => 'Receptionist',
@@ -1161,7 +1161,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Librarian',
                 3 => 'Receptionist',
               ),
@@ -1173,7 +1173,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
                 4 => 'Receptionist',
@@ -1186,7 +1186,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
                 4 => 'Receptionist',
@@ -1210,7 +1210,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
             2 => 'Accountant',
             3 => 'Librarian',
             4 => 'Receptionist',
@@ -1224,7 +1224,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Librarian',
                 3 => 'Receptionist',
               ),
@@ -1236,7 +1236,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
                 4 => 'Receptionist',
@@ -1249,7 +1249,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             3 => 
@@ -1259,7 +1259,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
               ),
             ),
@@ -1291,7 +1291,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
             2 => 'Accountant',
             3 => 'Librarian',
             4 => 'Receptionist',
@@ -1305,7 +1305,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
                 4 => 'Receptionist',
@@ -1348,7 +1348,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
               ),
             ),
@@ -1365,7 +1365,7 @@ return array (
             6 => 
             array (
               'name' => 'Teachers Rating',
-              'what' => 'Ratings students gave teachers; approve them to show.',
+              'what' => 'Ratings students gave teachers and lecturers; approve them to show.',
               'who' => 
               array (
                 0 => 'Admin',
@@ -1411,7 +1411,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
             2 => 'Accountant',
             3 => 'Librarian',
             4 => 'Receptionist',
@@ -1425,7 +1425,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
                 4 => 'Receptionist',
@@ -1438,7 +1438,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
                 4 => 'Receptionist',
@@ -1451,7 +1451,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
                 4 => 'Receptionist',
@@ -1464,7 +1464,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Librarian',
                 4 => 'Receptionist',
@@ -1889,7 +1889,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
             2 => 'Accountant',
             3 => 'Librarian',
             4 => 'Receptionist',
@@ -1903,7 +1903,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             1 => 
@@ -1913,7 +1913,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
               ),
             ),
@@ -1924,7 +1924,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
               ),
             ),
@@ -1935,7 +1935,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             4 => 
@@ -1945,7 +1945,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             5 => 
@@ -1955,7 +1955,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             6 => 
@@ -1975,7 +1975,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             8 => 
@@ -2005,7 +2005,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
               ),
             ),
@@ -2016,7 +2016,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
               ),
             ),
@@ -2027,7 +2027,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
                 2 => 'Accountant',
                 3 => 'Receptionist',
               ),
@@ -2059,7 +2059,7 @@ return array (
           'who' => 
           array (
             0 => 'Admin',
-            1 => 'Teacher',
+            1 => 'Teacher / Lecturer',
             2 => 'Accountant',
           ),
           'entries' => 
@@ -2121,7 +2121,7 @@ return array (
             6 => 
             array (
               'name' => 'Payment Methods',
-              'what' => 'Choose the online payment gateway (Paystack, Flutterwave, Monnify, Interswitch or Remita) and the school\'s bank details for transfers.',
+              'what' => 'Choose how the school takes online payments, and the school\'s bank details for transfers.',
               'who' => 
               array (
                 0 => 'Admin',
@@ -2229,7 +2229,7 @@ return array (
               'who' => 
               array (
                 0 => 'Admin',
-                1 => 'Teacher',
+                1 => 'Teacher / Lecturer',
               ),
             ),
             19 => 
@@ -2277,7 +2277,7 @@ return array (
   'roles' => 
   array (
     0 => 'Admin',
-    1 => 'Teacher',
+    1 => 'Teacher / Lecturer',
     2 => 'Accountant',
     3 => 'Librarian',
     4 => 'Receptionist',

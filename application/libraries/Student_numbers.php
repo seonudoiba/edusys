@@ -30,11 +30,22 @@ class Student_numbers
         return array('prefix' => $s ? (string) $s->adm_prefix : '', 'digits' => min(10, $digits), 'start' => $start);
     }
 
-    /** The prefix with {YEAR} and {YY} filled in. */
-    public static function expand($prefix, $time = null)
+    /**
+     * The prefix with {YEAR} and {YY} filled in, and for a higher institution {DEPT} and {PROG} (the
+     * department and programme codes, from $context: Institution::number_context()). FPI/{DEPT}/{YEAR}/
+     * gives FPI/CSC/2026/0001; FUNAAB's style is just {YEAR} with 4 digits (20260001).
+     */
+    public static function expand($prefix, $time = null, array $context = array())
     {
         $time = $time ?: time();
-        return strtr((string) $prefix, array('{YEAR}' => date('Y', $time), '{YY}' => date('y', $time)));
+        return strtr((string) $prefix, array('{YEAR}' => date('Y', $time), '{YY}' => date('y', $time),
+            '{DEPT}' => isset($context['dept']) ? $context['dept'] : '', '{PROG}' => isset($context['prog']) ? $context['prog'] : ''));
+    }
+
+    /** True when the prefix needs the student's programme ({DEPT} or {PROG}). */
+    public static function needs_context($prefix)
+    {
+        return strpos((string) $prefix, '{DEPT}') !== false || strpos((string) $prefix, '{PROG}') !== false;
     }
 
     /** What the format looks like, for the settings page and forms. */
@@ -44,11 +55,18 @@ class Student_numbers
         return self::expand($format['prefix']) . str_pad((string) $format['start'], $format['digits'], '0', STR_PAD_LEFT);
     }
 
-    /** The next free admission number. */
-    public function next()
+    /**
+     * The next free admission number. With a {DEPT}/{PROG} prefix the number depends on the programme:
+     * without $context it is '' (given when the student is saved), and each department or programme counts
+     * on its own.
+     */
+    public function next(array $context = null)
     {
         $f = $this->format();
-        $prefix = self::expand($f['prefix']);
+        if ($context === null && self::needs_context($f['prefix'])) {
+            return '';
+        }
+        $prefix = self::expand($f['prefix'], null, (array) $context);
         $highest = $f['start'] - 1;
         $db = $this->CI->db;
         $db->select('admission_no')->from('students');

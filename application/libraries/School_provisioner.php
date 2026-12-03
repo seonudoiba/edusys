@@ -93,6 +93,11 @@ class School_provisioner
                     // Shorter staff form, no Visitor Book / Apply Leave in the portal, Report Behaviour.
                     $this->CI->load->library('School_tidy');
                     $this->CI->school_tidy->install((int) $school['id']);
+                    // a higher institution (Schools > Institution type): faculties, programmes, levels, semesters
+                    if ($db->field_exists('institution_type', 'school')) {
+                        $this->CI->load->library('Institution');
+                        $this->CI->institution->install((int) $school['id']);
+                    }
                 } else {
                     // The platform admin's finer permissions, Platform Manager role and Plan > Pricing bands.
                     $this->CI->load->library('Platform_admin_setup');

@@ -121,6 +121,20 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                             </div>
                                         </div>
                                     </div>
+                                    <?php // what kind of institution: primary/secondary (the default) or a higher institution (libraries/Institution.php) ?>
+                                    <?php get_instance()->load->library('Institution'); $it_now = isset($school['institution_type']) ? $school['institution_type'] : 'secondary'; ?>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="institution_type">Institution type</label>
+                                                <select id="institution_type" name="institution_type" class="form-control">
+                                                    <?php foreach (Institution::TYPES as $it_key => $it_label) { ?><option value="<?php echo $it_key; ?>" <?php echo set_value('institution_type', $it_now) === $it_key ? 'selected' : ''; ?>><?php echo html_escape($it_label); ?></option><?php } ?>
+                                                </select>
+                                                <span class="help-block">A higher institution gets faculties, departments, programmes, levels, semesters and courses instead of classes and report cards. Primary and secondary schools are unchanged.</span>
+                                                <span class="text-danger"><?php echo form_error('institution_type'); ?></span>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">

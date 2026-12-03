@@ -113,6 +113,9 @@ class Studentsession_model extends CI_Model
             $this->db->where_not_in('id', $not_delarray);
             $this->db->delete('student_session');
         }
+        // a higher institution: the student's programme and level (libraries/Institution.php)
+        require_once APPPATH . 'libraries/Institution.php';
+        Institution::student_saved((int) $student_id);
 
         $this->db->trans_complete();
 
