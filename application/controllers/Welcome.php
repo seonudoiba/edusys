@@ -440,7 +440,14 @@ class Welcome extends Front_Controller
             }
 
             $this->form_validation->check_formats(); // phone, email, amount and date checks (MY_Form_validation)
-            if ($this->form_validation->run() == false) {
+            // a higher institution: JAMB, UTME and O'Level (Tx_admissions); checked with the rest of the form
+            $tx_app = null;
+            $this->data['tx_errors'] = array();
+            if (Institution::is_tertiary() && $this->input->method() === 'post') {
+                $this->load->library('Tx_admissions');
+                list($tx_app, $this->data['tx_errors']) = $this->tx_admissions->from_post($this->input->post());
+            }
+            if ($this->form_validation->run() == false || $this->data['tx_errors']) {
 
                 $this->load_theme('pages/admission', $this->config->item('front_layout'));
             } else {
@@ -656,6 +663,9 @@ class Welcome extends Front_Controller
 
 
                     $insert_id = $this->onlinestudent_model->add($data);
+                    if ($tx_app !== null) {
+                        $this->tx_admissions->save_application($insert_id, $tx_app);
+                    }
                     if (!empty($custom_value_array)) {
                         $this->customfield_model->onlineadmissioninsertRecord($custom_value_array, $insert_id);
                     }
@@ -702,6 +712,31 @@ class Welcome extends Front_Controller
                 }
             }
         }
+    }
+
+    /** A higher institution's admission letter for an applicant who was offered admission (their own, or staff). */
+    public function admission_letter($reference_no = null)
+    {
+        $admin = $this->session->userdata('admin');
+        if ($this->session->userdata('validlogin') != $reference_no && empty($admin)) {
+            exit('No direct script access allowed');
+        }
+        if (!Institution::is_tertiary()) {
+            show_404();
+        }
+        $this->load->library('Tx_admissions');
+        $app = $this->db->select('a.*, oa.firstname, oa.middlename, oa.lastname, oa.reference_no, oa.current_address, p.name AS programme, p.award_title, p.duration_years,
+                d.name AS department, f.name AS faculty, l.name AS level, ss.session')
+            ->from('tx_applications a')->join('online_admissions oa', 'oa.id = a.online_admission_id')->join('tx_programmes p', 'p.id = a.offered_programme_id', 'left')
+            ->join('tx_departments d', 'd.id = p.department_id', 'left')->join('tx_faculties f', 'f.id = d.faculty_id', 'left')
+            ->join('tx_levels l', 'l.id = a.offered_level_id', 'left')->join('sessions ss', 'ss.id = a.session_id', 'left')
+            ->where('oa.reference_no', (string) $reference_no)->get()->row_array();
+        if (!$app || !in_array($app['status'], array('offered', 'accepted', 'cleared', 'enrolled'), true)) {
+            show_404();
+        }
+        $this->load->library('Course_registration');
+        $this->load->view('tertiary/admission_letter', array('app' => $app, 'school' => $this->db->select('name, address, image, phone, email')->get('sch_settings')->row_array(),
+            'fee' => (float) $this->course_registration->setting('adm_acceptance_fee'), 'items' => $this->tx_admissions->clearance_items()));
     }
 
     public function online_admission_review($reference_no = null)
