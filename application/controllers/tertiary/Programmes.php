@@ -73,6 +73,10 @@ class Programmes extends Tx_Controller
                 'curriculum_version' => $this->text('curriculum_version', 20),
                 'active' => $this->input->post('active') ? 1 : 0,
             );
+            if ($this->db->field_exists('grading_scale_id', 'tx_programmes')) {
+                $gs = (int) $this->input->post('grading_scale_id');
+                $row['grading_scale_id'] = $gs && $this->db->where('id', $gs)->count_all_results('tx_grading_scales') ? $gs : null;
+            }
             $error = null;
             if ($row['name'] === '' || $code === '' || !isset($departments[$row['department_id']])) {
                 $error = 'A programme needs a department, a name and a code.';
@@ -108,6 +112,7 @@ class Programmes extends Tx_Controller
             'departments' => $departments,
             'levels' => $this->levels(),
             'awards' => self::AWARDS,
+            'scales' => $this->db->table_exists('tx_grading_scales') ? $this->db->select('id, name, is_default')->order_by('name')->get('tx_grading_scales')->result_array() : array(),
             'modes' => self::MODES,
         ), 'tertiary/programmes');
     }

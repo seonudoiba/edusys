@@ -21,7 +21,11 @@ class Course_registration
         'pay_before_registration' => '0',   // 1: no registration while fees that are due are owing
         'two_step_approval' => '1',         // 1: level adviser then HOD; 0: one approval
         'lecturer_max_units' => '0',        // workload warning above this many units a semester (0: none)
+        'cgpa_mode' => 'all',               // all: every attempt counts in the CGPA; latest: a retaken course counts once
+        'results_need_fees' => '0',         // 1: students see results only when the fees that are due are paid
     );
+    /** The settings on the Course Registrations page (the others are on the Results page). */
+    const REGISTRATION_SETTINGS = array('pay_before_registration', 'two_step_approval', 'lecturer_max_units');
 
     /** @var CI_Controller */
     private $CI;
@@ -140,8 +144,8 @@ class Course_registration
         if (!$this->CI->db->table_exists('tx_scores')) {
             return array();
         }
-        // phase 3: failed (grade point 0) core/required courses not passed since, with this semester number
-        return array();
+        $this->CI->load->library('Tertiary_results');
+        return $this->CI->tertiary_results->carry_overs((int) $student_id, (int) $sem['number']);
     }
 
     public function limits(array $rec, array $sem)
@@ -208,9 +212,13 @@ class Course_registration
         }
         if ($course_ids) {
             $db = $this->CI->db;
-            $done = array_map('intval', array_column($db->select('rc.course_id')->from('tx_registration_courses rc')->join('tx_registrations r', 'r.id = rc.registration_id')
-                ->where('r.student_id', (int) $rec['student_id'])->where('r.semester_id <>', (int) $sem['id'])->where('r.status', 'approved')
-                ->where('rc.dropped_at IS NULL', null, false)->get()->result_array(), 'course_id'));
+            // a prerequisite is passed (once the institution publishes results), or before that registered earlier
+            $this->CI->load->library('Tertiary_results');
+            $done = $db->table_exists('tx_course_results') && $this->CI->tertiary_results->any_published()
+                ? $this->CI->tertiary_results->passed_courses((int) $rec['student_id'])
+                : array_map('intval', array_column($db->select('rc.course_id')->from('tx_registration_courses rc')->join('tx_registrations r', 'r.id = rc.registration_id')
+                    ->where('r.student_id', (int) $rec['student_id'])->where('r.semester_id <>', (int) $sem['id'])->where('r.status', 'approved')
+                    ->where('rc.dropped_at IS NULL', null, false)->get()->result_array(), 'course_id'));
             $codes = array_column($db->select('id, code')->get('tx_courses')->result_array(), 'code', 'id');
             foreach ($db->where_in('course_id', $course_ids)->get('tx_course_prereqs')->result_array() as $p) {
                 $need = (int) $p['requires_course_id'];

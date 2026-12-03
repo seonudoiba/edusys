@@ -72,6 +72,9 @@ class Institution
         'tertiary/registrations' => array('Course Registrations', "('tx_registration', 'can_view')", 'registrations', 'index,view,unregistered,settings'),
         'tertiary/allocation' => array('Course Allocation', "('tx_allocation', 'can_view')", 'allocation', 'index,advisers'),
         'tertiary/mycourses' => array('My Courses', "('tx_my_courses', 'can_view')", 'mycourses', 'index,classlist'),
+        'tertiary/results' => array('Results', "('tx_results', 'can_view')", 'results', 'index,scores,sheet'),
+        'tertiary/grading' => array('Grading Scales', "('tx_grading', 'can_view')", 'grading', 'index'),
+        'tertiary/transcripts' => array('Transcripts', "('tx_transcripts', 'can_view')", 'transcripts', 'index,statement,transcript'),
         'tertiary/feerules' => array('Fees by Programme', "('tx_fees', 'can_view')", 'feerules', 'index'),
     );
     /** permission_category short_code => [name, view, add, edit, delete] */
@@ -83,10 +86,14 @@ class Institution
         'tx_fees' => array('Fees by programme, level and study mode', 1, 1, 1, 1),
         'tx_registration' => array('Course registrations: see, approve or return (advisers and HODs see their own students)', 1, 0, 1, 0),
         'tx_allocation' => array('Course allocation to lecturers, level advisers', 1, 1, 1, 1),
-        'tx_my_courses' => array('My courses (lecturers): class lists', 1, 0, 0, 0),
+        'tx_my_courses' => array('My courses (lecturers): class lists, entering scores', 1, 0, 0, 0),
+        'tx_results' => array('Results: see; edit = enter the scores of any course', 1, 0, 1, 0),
+        'tx_results_approve' => array('Results: Senate / Academic Board approval, publishing and unlocking (exams office)', 1, 0, 1, 0),
+        'tx_grading' => array('Grading scales and classes of degree', 1, 1, 1, 1),
+        'tx_transcripts' => array('Statements of result and transcripts', 1, 1, 0, 1),
     );
     /** What the Teacher role (lecturers) gets: [view, add, edit, delete]. */
-    const TEACHER_GRANTS = array('tx_my_courses' => array(1, 0, 0, 0), 'tx_registration' => array(1, 0, 1, 0));
+    const TEACHER_GRANTS = array('tx_my_courses' => array(1, 0, 0, 0), 'tx_registration' => array(1, 0, 1, 0), 'tx_results' => array(1, 0, 0, 0));
     const TEACHER_ROLE = 2;
     const GROUP = 'tertiary_academics';
     const ADMIN_ROLE = 1;
@@ -216,7 +223,8 @@ class Institution
         $academics = $db->where(array('school_id' => $sid, 'lang_key' => 'academics'))->get('sidebar_menus')->row_array();
         $menu = $db->where(array('school_id' => $sid, 'lang_key' => self::GROUP))->get('sidebar_menus')->row_array();
         $access = "('tx_structure', 'can_view') || ('tx_semesters', 'can_view') || ('tx_courses', 'can_view') || ('tx_students', 'can_view') || ('tx_fees', 'can_view')"
-            . " || ('tx_registration', 'can_view') || ('tx_allocation', 'can_view') || ('tx_my_courses', 'can_view')";
+            . " || ('tx_registration', 'can_view') || ('tx_allocation', 'can_view') || ('tx_my_courses', 'can_view')"
+            . " || ('tx_results', 'can_view') || ('tx_grading', 'can_view') || ('tx_transcripts', 'can_view')";
         if (!$menu) {
             $db->insert('sidebar_menus', array('school_id' => $sid, 'permission_group_id' => $group_id, 'icon' => 'fa fa-university', 'menu' => 'Faculties & Courses',
                 'activate_menu' => self::GROUP, 'lang_key' => self::GROUP, 'system_level' => 0, 'level' => $academics ? (int) $academics['level'] : 16,
@@ -239,6 +247,11 @@ class Institution
         // primary/secondary-only screens are hidden (their pages and data stay)
         $db->where('school_id', $sid)->where_in('url', self::K12_SUBMENUS)->update('sidebar_sub_menus', array('is_active' => 0));
         $db->where('school_id', $sid)->where_in('lang_key', self::K12_MENUS)->update('sidebar_menus', array('sidebar_display' => 0));
+        // the usual grading scale for this kind of institution
+        if ($db->table_exists('tx_grading_scales')) {
+            $this->CI->load->library('Tx_grading');
+            $this->CI->tx_grading->ensure_defaults($sid, $type);
+        }
         // ready-made levels and this session's semesters
         if (!$db->where('school_id', $sid)->count_all_results('tx_levels')) {
             foreach (self::LEVELS[$type] as $i => $name) {
@@ -306,6 +319,7 @@ class Institution
             'tertiary/structure' => null, 'tertiary/programmes' => null, 'tertiary/levels' => null, 'tertiary/semesters' => null,
             'tertiary/courses' => null, 'tertiary/curriculum' => null, 'tertiary/students' => null, 'tertiary/feerules' => null,
             'tertiary/registrations' => null, 'tertiary/allocation' => null, 'tertiary/mycourses' => null,
+            'tertiary/results' => null, 'tertiary/grading' => null, 'tertiary/transcripts' => null,
             'admin/teacher/subject_teachers' => 'Assign Course Lecturers', 'admin/timetable/mytimetable' => 'Lecturer Timetables'),
     );
 
