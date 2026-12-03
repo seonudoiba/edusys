@@ -37,7 +37,7 @@ class Portal_dues
         }
         $module = $this->CI->module_model->getPermissionByModulename('transport');
         if (!empty($module['is_active'])) {
-            foreach ((array) $this->CI->studentfeemaster_model->getStudentTransportFees($student_session_id, $route_pickup_point_id) as $t) {
+            foreach ($this->CI->studentfeemaster_model->getStudentTransportFees($student_session_id, $route_pickup_point_id) ?: array() as $t) { // false when there are none
                 $rows[] = $this->fee(array('fee_category' => 'transport', 'student_transport_fee_id' => $t->id,
                     'fee_groups_feetype_id' => 0, 'student_fees_master_id' => 0));
             }

@@ -22,4 +22,18 @@ class Verify extends Public_Controller
         $school = $this->db->select('name, address, image')->get('sch_settings')->row_array();
         $this->load->view('verify_transcript', array('t' => $t, 'code' => $code, 'school' => $school));
     }
+
+    /** Public check of a notification of result (its QR code opens verify/result/<code>). */
+    public function result($code = '')
+    {
+        $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $code));
+        $g = null;
+        if ($code !== '' && $this->db->table_exists('tx_graduands')) {
+            $g = $this->db->select('g.*, st.firstname, st.middlename, st.lastname, st.admission_no, p.name AS programme, p.award_title')
+                ->from('tx_graduands g')->join('students st', 'st.id = g.student_id')->join('tx_programmes p', 'p.id = g.programme_id', 'left')
+                ->where('g.code', $code)->get()->row_array();
+        }
+        $school = $this->db->select('name, address, image')->get('sch_settings')->row_array();
+        $this->load->view('verify_result', array('g' => $g, 'code' => $code, 'school' => $school));
+    }
 }
