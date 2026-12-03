@@ -23,6 +23,20 @@ class Verify extends Public_Controller
         $this->load->view('verify_transcript', array('t' => $t, 'code' => $code, 'school' => $school));
     }
 
+    /** Public check of a vocational certificate of competence (verify/competence/<code>). */
+    public function competence($code = '')
+    {
+        $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) $code));
+        $m = null;
+        if ($code !== '' && $this->db->table_exists('tx_cohort_members')) {
+            $m = $this->db->select('m.*, st.firstname, st.middlename, st.lastname, st.admission_no, p.name AS programme, p.award_title')
+                ->from('tx_cohort_members m')->join('students st', 'st.id = m.student_id')->join('tx_cohorts co', 'co.id = m.cohort_id')
+                ->join('tx_programmes p', 'p.id = co.programme_id', 'left')->where('m.code', $code)->get()->row_array();
+        }
+        $school = $this->db->select('name, address, image')->get('sch_settings')->row_array();
+        $this->load->view('verify_competence', array('m' => $m, 'code' => $code, 'school' => $school));
+    }
+
     /** Public check of a notification of result (its QR code opens verify/result/<code>). */
     public function result($code = '')
     {

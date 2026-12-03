@@ -23,7 +23,7 @@ class Structure extends Tx_Controller
             $counts[(int) $r['department_id']] = (int) $r['n'];
         }
         $this->page('tertiary/structure/index', array(
-            'title' => Institution::term('faculties') . ' & Departments',
+            'title' => Institution::structure_label(),
             'faculties' => $faculties,
             'departments' => $departments,
             'programme_counts' => $counts,

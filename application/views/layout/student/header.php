@@ -377,6 +377,10 @@ $role = $this->customlib->getUserRole();
                                     <span>My Timetable</span></a></li>
                             <li class="<?php echo set_topmenu('user/training'); ?>"><a href="<?php echo site_url('user/training'); ?>"><i class="fa fa-industry ftlayer"></i>
                                     <span>Industrial Training</span></a></li>
+                            <?php if (Institution::type() === 'vocational') { ?>
+                            <li class="<?php echo set_topmenu('user/competence'); ?>"><a href="<?php echo site_url('user/competence'); ?>"><i class="fa fa-wrench ftlayer"></i>
+                                    <span><?php echo $this->customlib->getUserRole() === 'parent' ? 'Competence' : 'My Competence'; ?></span></a></li>
+                            <?php } ?>
                             <li class="<?php echo set_topmenu('user/project'); ?>"><a href="<?php echo site_url('user/project'); ?>"><i class="fa fa-book ftlayer"></i>
                                     <span><?php echo $this->customlib->getUserRole() === 'parent' ? 'Project' : 'My Project'; ?></span></a></li>
                         <?php } elseif ($this->studentmodule_lib->hasActive('class_timetable')) { ?>
