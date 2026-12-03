@@ -28,6 +28,27 @@ class Portal_dues
      */
     public function owing($student_session_id, $route_pickup_point_id = null)
     {
+        $rows = array_values(array_filter($this->all($student_session_id, $route_pickup_point_id), function ($r) {
+            return ($r['amount_balance'] + $r['fine_balance']) > 0.004;
+        }));
+        usort($rows, function ($a, $b) {
+            $da = $a['due_date'] ?: '9999-12-31';
+            $db = $b['due_date'] ?: '9999-12-31';
+            return $da === $db ? 0 : ($da < $db ? -1 : 1);
+        });
+        // the records the gateways get, as before (the statement's extra details left out)
+        return array_map(function ($r) {
+            return array_diff_key($r, array_flip(array('amount', 'paid', 'discount', 'fine_paid', 'status', 'payments')));
+        }, $rows);
+    }
+
+    /**
+     * Every fee of the student's session, paid or not (the mobile app's fee statement), in the order the
+     * portal lists them. Each record as owing() gives, plus: amount (the fee), paid, discount, fine_paid,
+     * status (paid|partial|unpaid) and payments (date, amount, discount, fine, mode, receipt number).
+     */
+    public function all($student_session_id, $route_pickup_point_id = null)
+    {
         $rows = array();
         foreach ((array) $this->CI->studentfeemaster_model->getStudentFees($student_session_id) as $group) {
             foreach ($group->fees as $f) {
@@ -42,15 +63,7 @@ class Portal_dues
                     'fee_groups_feetype_id' => 0, 'student_fees_master_id' => 0));
             }
         }
-        $rows = array_values(array_filter($rows, function ($r) {
-            return $r && ($r['amount_balance'] + $r['fine_balance']) > 0.004;
-        }));
-        usort($rows, function ($a, $b) {
-            $da = $a['due_date'] ?: '9999-12-31';
-            $db = $b['due_date'] ?: '9999-12-31';
-            return $da === $db ? 0 : ($da < $db ? -1 : 1);
-        });
-        return $rows;
+        return array_values(array_filter($rows));
     }
 
     /** Total owed: [amount, fine]. */
@@ -105,6 +118,7 @@ class Portal_dues
             $rec['fee_type_code'] = $r->month;
             $rec['is_system'] = 0;
             list($paid, $discount, $fine_paid) = $this->deposits($r->amount_detail);
+            $fee_amount = (float) $r->fees;
             $balance = $r->fees - ($paid + $discount);
             if ($this->overdue($r->due_date, $today) && $balance > 0) {
                 $fine_due = is_null($r->fine_percentage) ? (float) $r->fine_amount : (float) percentageAmount($r->fees, $r->fine_percentage);
@@ -118,7 +132,8 @@ class Portal_dues
             $rec['fee_type_code'] = $r->fee_type_code;
             $rec['is_system'] = $r->is_system;
             list($paid, $discount, $fine_paid) = $this->deposits($r->amount_detail);
-            $balance = ($r->is_system ? $r->student_fees_master_amount : $r->amount) - ($paid + $discount);
+            $fee_amount = (float) ($r->is_system ? $r->student_fees_master_amount : $r->amount);
+            $balance = $fee_amount - ($paid + $discount);
             if ($this->overdue($r->due_date, $today) && $balance > 0) {
                 $fine_due = (float) $r->fine_amount;
             }
@@ -126,6 +141,12 @@ class Portal_dues
         $rec['amount_balance'] = round(max(0, (float) $balance), 2);
         $rec['fine_balance'] = round(max(0, $fine_due - $fine_paid), 2);
         $rec['due_date'] = ($r->due_date && $r->due_date !== '0000-00-00') ? $r->due_date : null;
+        $rec['amount'] = round($fee_amount, 2);
+        $rec['paid'] = round($paid, 2);
+        $rec['discount'] = round($discount, 2);
+        $rec['fine_paid'] = round($fine_paid, 2);
+        $rec['status'] = $rec['amount_balance'] <= 0.004 ? 'paid' : ($paid + $discount > 0.004 ? 'partial' : 'unpaid');
+        $rec['payments'] = $this->payments($r->amount_detail);
         return $rec;
     }
 
@@ -141,6 +162,26 @@ class Portal_dues
             }
         }
         return array($paid, $discount, $fine);
+    }
+
+    /** The payments of one fee (its deposit JSON), oldest first. */
+    private function payments($json)
+    {
+        $out = array();
+        $d = json_decode((string) $json);
+        if (is_object($d)) {
+            foreach ($d as $x) {
+                $out[] = array(
+                    'date' => isset($x->date) ? (string) $x->date : null,
+                    'amount' => round((float) $x->amount, 2),
+                    'discount' => round((float) $x->amount_discount, 2),
+                    'fine' => round((float) $x->amount_fine, 2),
+                    'mode' => isset($x->payment_mode) ? (string) $x->payment_mode : '',
+                    'receipt' => isset($x->inv_no) ? (string) $x->inv_no : '',
+                );
+            }
+        }
+        return $out;
     }
 
     private function overdue($due, $today)

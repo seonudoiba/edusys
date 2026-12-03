@@ -73,6 +73,9 @@ $shown = $posted ? (bool) $this->input->post('status') : (!$p || (int) $p['statu
                                 </div>
                             </div>
                             <p class="help-block" style="margin-top:-8px">0 means no limit. A school at its limit can't add more until it upgrades.</p>
+                            <?php $app_on = $posted ? (bool) $this->input->post('mobile_app') : (!$p || !isset($p['mobile_app']) || (int) $p['mobile_app'] === 1); ?>
+                            <div class="checkbox" style="margin:0 0 14px"><label><input type="checkbox" name="mobile_app" value="1" <?php echo $app_on ? 'checked' : ''; ?>> The EduSYS mobile app</label>
+                                <span class="help-block" style="margin:2px 0 0">Parents, students and staff of schools on this plan can sign in to the app. Off: the app tells them to use the website.</span></div>
                             <?php
                             $mods_posted = $posted ? ($this->input->post('all_modules') ? null : array_map('strval', (array) $this->input->post('modules'))) : $plan_modules;
                             $all_on = $mods_posted === null;

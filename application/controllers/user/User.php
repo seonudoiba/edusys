@@ -681,6 +681,9 @@ class User extends Student_Controller
                     $this->session->set_flashdata('msg', '<div class="alert alert-danger">Choose a password different from your current one.</div>');
                 } elseif ($this->user_model->checkOldPass($data_array) && $this->user_model->saveNewPass($newdata)) {
                     $this->session->set_flashdata('msg', '<div class="alert alert-success">Password changed successfully.</div>');
+                    // a new password signs out the app on every phone (MOBILE_APP_PLAN.md section 2)
+                    $this->load->library('Api_auth');
+                    $this->api_auth->revoke_all($this->customlib->getUserRole() === 'parent' ? 'parent' : 'student', (int) $sessionData['id']);
                     // Came from an exam link (cbt/<id>) on a first sign-in: on to the exam.
                     $to = isset($_SESSION['redirect_to_user']) ? (string) $_SESSION['redirect_to_user'] : '';
                     unset($_SESSION['redirect_to_user']);

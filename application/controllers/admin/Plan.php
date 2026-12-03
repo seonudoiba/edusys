@@ -105,6 +105,7 @@ class Plan extends Admin_Controller
             'max_students' => (int) $this->input->post('max_students'),
             'max_staff' => (int) $this->input->post('max_staff'),
             'max_storage_mb' => (int) $this->input->post('max_storage_mb'),
+            'mobile_app' => $this->input->post('mobile_app') ? 1 : 0, // the EduSYS app (MOBILE_APP_PLAN.md)
         );
         if ($id) {
             $this->plan_model->plan_update($id, $row);
@@ -165,6 +166,7 @@ class Plan extends Admin_Controller
             'max_students' => (int) $plan['max_students'],
             'max_staff' => (int) $plan['max_staff'],
             'max_storage_mb' => (int) $plan['max_storage_mb'],
+            'mobile_app' => isset($plan['mobile_app']) ? (int) $plan['mobile_app'] : 1,
         );
         $new_id = $this->plan_model->add($copy);
         $this->session->set_flashdata('plan_msg', 'Copied as "' . $copy['title'] . '" (hidden). Edit it, then show it.');

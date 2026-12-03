@@ -187,6 +187,13 @@ class Plan_limits
             $c['plan']['title'], $c['max_storage_mb'], $used / 1048576);
     }
 
+    /** Whether the school's plan includes the mobile app (plan.mobile_app; a school without a plan: yes). */
+    public function app_allowed($school_id)
+    {
+        $plan = $this->current($school_id)['plan'];
+        return !$plan || !isset($plan['mobile_app']) || (int) $plan['mobile_app'] === 1;
+    }
+
     /** Whether the school's plan includes a module (permission_group short_code). */
     public function module_allowed($school_id, $short_code)
     {
