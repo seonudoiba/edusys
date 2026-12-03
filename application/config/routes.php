@@ -25,6 +25,9 @@ $route['librarian/unauthorized'] = 'librarian/librarian/unauthorized';
 
 // $route['404_override'] = '';
 $route['404_override'] = 'welcome/show_404';
+// The mobile app API (controllers/api/v1). Signing in is api/v1/auth/*, served by Signin.php: a controller
+// class named Auth would clash with the website's auth library.
+$route['api/v1/auth/(:any)'] = 'api/v1/signin/$1';
 
 $route['translate_uri_dashes'] = FALSE;
 $route['cron/(:any)'] = 'cron/index/$1';

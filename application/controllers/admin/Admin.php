@@ -566,6 +566,9 @@ class Admin extends Admin_Controller
                 if ($check) {
                     $query2 = $this->admin_model->saveNewPass($newdata);
                     if ($query2) {
+                        // a new password signs out the app on every phone (MOBILE_APP_PLAN.md section 2)
+                        $this->load->library('Api_auth');
+                        $this->api_auth->revoke_all('staff', (int) $sessionData['id']);
                         $data['error_message'] = "<div class='alert alert-success'>" . $this->lang->line("password_changed_successfully") . "</div>";
                         $this->load->view('layout/header', $data);
                         $this->load->view('admin/change_password', $data);
