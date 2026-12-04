@@ -8,7 +8,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
  * (student_fees_deposite.amount_detail), which every screen still reads for now: each writer hands the entries it just
  * wrote (deposit row id, entry number) to record_deposits(), which reads them back and records one payment. Removing an
  * entry (Studentfee_model::remove) reverses its line here; nothing is deleted. Old entries were copied in by
- * migration 336 (backfill()), with the totals checked per fee.
+ * migration 337 (backfill()), with the totals checked per fee.
  *
  * Receipt numbers follow the school's format (Fees > Settings): {YEAR}, {SESSION}, {COLLECTOR}, {SEQ:n} (n digits),
  * with one sequence per school, per session or per collector.
@@ -204,7 +204,7 @@ class Fee_ledger
         return $out;
     }
 
-    // ------------------------------------------------------------------ the copy of old entries (migration 336)
+    // ------------------------------------------------------------------ the copy of old entries (migration 337)
 
     /**
      * Copies every old entry of a school into the ledger: entries of one student on the same date, by the same method,
