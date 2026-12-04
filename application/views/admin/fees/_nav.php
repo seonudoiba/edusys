@@ -1,12 +1,17 @@
 <?php
-/* The fees workspace: tabs and shared styles. $tab: overview | collections | create | adjust | followup */
+/* The fees workspace: the same seven entries as the Fees menu (libraries/Fees_menu.php), and shared styles.
+   $tab: overview | collections | payments | setup | adjust | followup | settings */
 $tabs = array(
-    'overview' => array('admin/fees', 'fa-pie-chart', 'Overview'),
-    'collections' => array('admin/fees/collections', 'fa-money', 'Record payments'),
-    'create' => array('admin/fees/create', 'fa-plus-circle', 'Create fees'),
-    'adjust' => array('admin/fees/adjust', 'fa-sliders', 'Discounts & balances'),
-    'followup' => array('admin/fees/followup', 'fa-bell-o', 'Reminders and reports'),
+    'overview' => array('admin/fees', 'fa-pie-chart', 'Overview', array('collect_fees', 'can_view')),
+    'collections' => array('admin/fees/collections', 'fa-users', 'Students', array('collect_fees', 'can_view')),
+    'payments' => array('admin/fees/payments', 'fa-money', 'Payments', null),
+    'setup' => array('admin/fees/setup', 'fa-cogs', 'Set up fees', null),
+    'adjust' => array('admin/fees/adjust', 'fa-sliders', 'Discounts & adjustments', array('fees_discount', 'can_view')),
+    'followup' => array('admin/fees/followup', 'fa-bell-o', 'Reminders & reports', null),
+    'settings' => array('admin/fees/settings', 'fa-wrench', 'Settings', array('fees_master', 'can_edit')),
 );
+// tabs reached from another (the guided Create fees lives in Set up fees, takings in Payments)
+$tab = array('create' => 'setup', 'takings' => 'payments')[$tab] ?? $tab;
 ?>
 <style>
     .fw-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
@@ -40,7 +45,7 @@ $tabs = array(
 </style>
 <ul class="fw-tabs">
     <?php foreach ($tabs as $key => $t) {
-        if (($key === 'create' && !$this->rbac->hasPrivilege('fees_master', 'can_add')) || ($key === 'adjust' && !$this->rbac->hasPrivilege('fees_discount', 'can_view'))) {
+        if ($t[3] && !$this->rbac->hasPrivilege($t[3][0], $t[3][1])) {
             continue;
         } ?>
         <li><a class="<?php echo $tab === $key ? 'on' : ''; ?>" href="<?php echo site_url($t[0]); ?>"><i class="fa <?php echo $t[1]; ?>"></i> <?php echo $t[2]; ?></a></li>

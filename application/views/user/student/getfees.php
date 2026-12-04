@@ -130,7 +130,8 @@ foreach ($categorylist as $value) {
                                     <label for="pay_all_amount" style="display:block;font-size:12px;margin-bottom:3px">Amount to pay now</label>
                                     <div class="input-group" style="width:190px">
                                         <span class="input-group-addon"><?php echo $currency_symbol; ?></span>
-                                        <input type="number" id="pay_all_amount" name="amount" class="form-control" min="1" max="<?php echo $owed; ?>" step="0.01" value="<?php echo $owed; ?>" required>
+                                        <?php $part_ok = Portal_dues::part_allowed(); ?>
+                                        <input type="number" id="pay_all_amount" name="amount" class="form-control" min="<?php echo $part_ok ? 1 : $owed; ?>" max="<?php echo $owed; ?>" step="0.01" value="<?php echo $owed; ?>" required<?php echo $part_ok ? '' : ' readonly'; ?>>
                                     </div>
                                 </div>
                                 <button type="submit" class="btn btn-success" style="font-weight:700"><i class="fa fa-credit-card"></i> <span id="pay_all_label">Pay all dues</span></button>
@@ -143,7 +144,7 @@ foreach ($categorylist as $value) {
                                 <button type="submit" class="btn btn-default"><i class="fa fa-university"></i> Paid by bank transfer</button>
                             </form>
                             <?php } ?>
-                            <div class="text-muted small" style="flex-basis:100%">Pay everything at once, or type a smaller amount to pay part: it clears the oldest dues first.</div>
+                            <div class="text-muted small" style="flex-basis:100%"><?php echo Portal_dues::part_allowed() ? 'Pay everything at once, or type a smaller amount to pay part: it clears the oldest dues first.' : 'The school takes fees in full.'; ?></div>
                         </div>
                         <script>
                         (function () {

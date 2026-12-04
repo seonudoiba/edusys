@@ -145,6 +145,10 @@ class Payment extends Studentgateway_Controller
         $mode = $this->input->post('submit_mode') === 'offline_payment' ? 'offline_payment' : 'online_payment';
         if ($mode === 'online_payment') {
             $pay = round((float) str_replace(',', '', (string) $this->input->post('amount')), 2);
+            if (!Portal_dues::part_allowed() && $pay < $owed - 0.004) {
+                $this->session->set_flashdata('error', '<div class="alert alert-danger">The school takes fees in full: pay ' . html_escape(amountFormat($owed)) . '.</div>');
+                redirect('user/user/getfees');
+            }
             if ($pay <= 0 || $pay > $owed + 0.004) {
                 $this->session->set_flashdata('error', '<div class="alert alert-danger">Enter an amount from 1 to ' . html_escape(amountFormat($owed)) . '.</div>');
                 redirect('user/user/getfees');
