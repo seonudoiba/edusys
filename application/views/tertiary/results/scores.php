@@ -54,6 +54,19 @@ $q = '?semester=' . (int) $sem['id'];
                     <p class="tx-muted" style="margin:6px 0 0">Columns: <b><?php echo $e(Institution::term('matric_no')); ?>, CA, exam</b>. Students not registered for the course are reported, not added.</p>
                 <?php echo form_close(); ?>
             </details>
+            <details class="tx-card" style="margin-bottom:14px"<?php echo !empty($cbt) ? ' open' : ''; ?>><summary class="tx-card-head" style="cursor:pointer;border-bottom:0"><h3><i class="fa fa-laptop"></i> Take scores from a CBT exam</h3></summary>
+                <?php if (empty($cbt)) { ?><p class="tx-pad tx-muted">No CBT exam of this session has been sat by this course's students yet (CBT Exams).</p><?php } else { ?>
+                <?php echo form_open('tertiary/results/cbt/' . (int) $course['id'] . $q, array('class' => 'tx-card-body', 'onsubmit' => "return confirm('Replace the chosen column with the CBT scores?')")); ?>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                        <div><label for="cbtX" style="display:block">CBT exam</label><select id="cbtX" name="onlineexam_id" class="form-control" required><?php foreach ($cbt as $x) { ?><option value="<?php echo (int) $x['id']; ?>"><?php echo $e($x['exam'] . ' · ' . (int) $x['scored'] . ' of ' . (int) $x['sat'] . ' scored'); ?></option><?php } ?></select></div>
+                        <div><label for="cbtC" style="display:block">Into</label><select id="cbtC" name="column" class="form-control"><option value="ca">CA (of <?php echo (int) $course['ca_max']; ?>)</option><option value="exam">Exam (of <?php echo (int) $course['exam_max']; ?>)</option></select></div>
+                        <div><label for="cbtM" style="display:block">Score</label><select id="cbtM" name="mode" class="form-control"><option value="scale">Scaled to the column</option><option value="raw">As scored in the CBT</option></select></div>
+                        <button class="btn btn-default">Take the scores</button>
+                    </div>
+                    <p class="tx-muted" style="margin:6px 0 0">The other column is kept. Students who did not sit the exam are left as they are. Each change is in the log.</p>
+                <?php echo form_close(); ?>
+                <?php } ?>
+            </details>
         <?php } ?>
         <?php } ?>
 

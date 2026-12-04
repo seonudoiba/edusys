@@ -6,6 +6,8 @@
 /.env
 /.env.*
 /tools/
+/mobile/
+/codemagic.yaml
 /dbsample/
 /school_instance_extracted/
 /adminer.php

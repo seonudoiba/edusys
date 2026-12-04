@@ -129,7 +129,32 @@ class Results extends Tx_Controller
             'stages' => Tertiary_results::STAGES,
             'statuses' => Tertiary_results::SCORE_STATUSES,
             'log' => $log,
+            'cbt' => $res['stage'] === 'draft' && $can['enter'] ? $this->tertiary_results->cbt_exams($course, $sem) : array(),
         ), 'tertiary/results');
+    }
+
+    /** Puts a CBT exam's scores into the CA or exam column (scaled to the column, or as scored). */
+    public function cbt($course_id = 0)
+    {
+        $this->need('tx_results');
+        $sem = $this->semester();
+        $course = $this->course($course_id);
+        if (!$sem || !$course || $this->input->method() !== 'post') {
+            show_404();
+        }
+        if (!$this->can_flags((int) $course['id'], (int) $sem['id'])['enter']) {
+            access_denied();
+        }
+        $back = 'tertiary/results/scores/' . (int) $course['id'] . '?semester=' . (int) $sem['id'];
+        $exam = (int) $this->input->post('onlineexam_id');
+        $listed = array_map('intval', array_column($this->tertiary_results->cbt_exams($course, $sem), 'id'));
+        if (!in_array($exam, $listed, true)) {
+            $this->done($back, 'Choose a CBT exam that students of this course sat this session.', 'danger');
+        }
+        $column = $this->input->post('column') === 'exam' ? 'exam' : 'ca';
+        list($n, $errors, $missed) = $this->tertiary_results->cbt_pull($course, $sem, $exam, $column, $this->input->post('mode') !== 'raw', (int) $this->customlib->getStaffID());
+        $this->done($back, $n . ' ' . ($column === 'exam' ? 'exam' : 'CA') . ' score' . ($n === 1 ? '' : 's') . ' taken from the CBT exam.'
+            . ($missed ? ' ' . $missed . ' student' . ($missed === 1 ? '' : 's') . ' did not sit it (left as they were).' : '') . ($errors ? ' ' . implode(' ', array_slice($errors, 0, 8)) : ''), $errors ? 'warning' : 'success');
     }
 
     public function save_scores($course_id = 0)

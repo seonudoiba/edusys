@@ -1,0 +1,3 @@
+tags:
+  shots:
+    # test/screens_test.dart: pictures of every screen, run with SHOTS=1 and --update-goldens
