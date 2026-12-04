@@ -271,7 +271,7 @@ class subscription extends Front_Controller
         }
         // A rate agreed in a quote stays agreed.
         $agreed = $current && !empty($current['quote_id']) ? $current['rate_per_term'] : null;
-        $p = $this->plan_pricing->price($students, (string) $this->input->get('period'), false, null, $agreed);
+        $p = $this->plan_pricing->price($students, (string) $this->input->get('period'), false, null, $agreed, Plan_pricing::kind_for($school_id));
         if (!$p['ok']) {
             $this->renewal_error($p['error'] . ($p['needs_quote'] ? ' Please contact us to renew.' : ''));
         }

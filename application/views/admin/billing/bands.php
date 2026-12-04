@@ -12,7 +12,8 @@
                     <table class="table">
                         <thead><tr><th>Students</th><th>Per student, per term (NGN)</th><th>One-time implementation and training (NGN)</th></tr></thead>
                         <tbody>
-                            <?php foreach ($bands as $b) { $id = (int) $b['id']; ?>
+                            <?php $kind = null; foreach ($bands as $b) { $id = (int) $b['id']; $k = $b['kind'] ?? 'school'; ?>
+                                <?php if ($k !== $kind) { $kind = $k; ?><tr><th colspan="3" style="background:#f8fafc"><?php echo $e(Plan_pricing::KINDS[$k] ?? $k); ?></th></tr><?php } ?>
                                 <tr>
                                     <td style="vertical-align:middle"><b><?php echo number_format((int) $b['min_students']) . ($b['max_students'] === null ? '+' : ' &ndash; ' . number_format((int) $b['max_students'])); ?></b></td>
                                     <td>

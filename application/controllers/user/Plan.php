@@ -43,7 +43,7 @@ class Plan extends Student_Controller
             'active' => (int) $this->db->without_tenant(function ($db) use ($school_id) {
                 return $db->where(array('school_id' => $school_id, 'is_active' => 'yes'))->count_all_results('students');
             }),
-            'bands' => $this->plan_pricing->bands(),
+            'bands' => $this->plan_pricing->bands(Plan_pricing::kind_for($school_id)),
             'methods' => $this->payment_gateways->platform_enabled(),
             'topup_terms' => $topup && $topup['ok'] ? $topup['terms'] : 0,
             'support' => $this->platform_settings->get('support_email'),
