@@ -18,6 +18,7 @@ import 'package:edusys/screens/scan_screen.dart';
 
 import 'fixtures.dart';
 import 'teacher_test.dart' show teacher, teacherAnswers, types;
+import 'higher_test.dart' show student, studentAnswers, lecturer, lecturerAnswers;
 
 final _skip = !Platform.environment.containsKey('SHOTS');
 
@@ -132,6 +133,41 @@ void main() {
         ),
       ));
       await _shot(tester, '$mode-t6-scan');
+    }, skip: _skip);
+  }
+
+  for (final dark in [false, true]) {
+    final mode = dark ? 'dark' : 'light';
+    testWidgets('university $mode', (tester) async {
+      if (dark) {
+        tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      }
+      await signIn(tester, who: student, data: studentAnswers);
+      await _shot(tester, '$mode-u1-today');
+      await _tab(tester, 'Courses');
+      await _shot(tester, '$mode-u2-courses');
+      await tester.tap(find.text('Exams'));
+      await _shot(tester, '$mode-u3-exams');
+      await tester.tap(find.text('Attendance'));
+      await _shot(tester, '$mode-u4-attendance');
+      await _tab(tester, 'Results');
+      await _shot(tester, '$mode-u5-results');
+    }, skip: _skip);
+
+    testWidgets('lecturer $mode', (tester) async {
+      if (dark) {
+        tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      }
+      await signIn(tester, who: lecturer, data: lecturerAnswers);
+      await _shot(tester, '$mode-l1-today');
+      await _tab(tester, 'Courses');
+      await _shot(tester, '$mode-l2-courses');
+      await tester.tap(find.text('CSC101 · Introduction to Computer Science').last);
+      await _shot(tester, '$mode-l3-course');
+      await tester.tap(find.bySemanticsLabel('Attendance'));
+      await _shot(tester, '$mode-l4-lecture');
     }, skip: _skip);
   }
 

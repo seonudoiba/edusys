@@ -10,4 +10,8 @@ const String platformApi = String.fromEnvironment(
   defaultValue: 'https://edusys.ng/api/v1/',
 );
 
-const String appVersion = '0.1.0';
+const String appVersion = '1.0.0';
+
+/// The app's privacy policy and account deletion pages, on the platform's website (controllers/Appinfo.php).
+String get privacyUrl => platformApi.replaceFirst(RegExp(r'api/v1/?$'), 'app/privacy');
+String get deleteAccountUrl => platformApi.replaceFirst(RegExp(r'api/v1/?$'), 'app/delete-account');

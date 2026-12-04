@@ -47,8 +47,14 @@ class Session extends ChangeNotifier {
   bool get isParent => type == 'parent';
   bool get mustChangePassword => me?['must_change_password'] == true;
 
-  /// A K-12 member of staff (classes, attendance, scanning); lecturers get their own screens in phase 6.
-  bool get isTeacher => isStaff && !(school?.higher ?? false);
+  /// A university, polytechnic or college (semesters, courses, GPA) rather than a primary or secondary school.
+  bool get isHigher => (school?.higher ?? false) || (me?['school'] is Map && (me!['school'] as Map)['kind'] == 'higher');
+
+  /// A K-12 member of staff (classes, attendance, scanning).
+  bool get isTeacher => isStaff && !isHigher;
+
+  /// Staff at a higher institution: lectures, course lists, lecture attendance.
+  bool get isLecturer => isStaff && isHigher;
 
   List<Student> get children {
     if (type == 'parent') return listOf(me?['children']).map(Student.new).toList();
@@ -232,6 +238,21 @@ class Session extends ChangeNotifier {
 
   static String registerKey(dynamic classId, dynamic sectionId, String date) => '$classId-$sectionId-$date';
 
+  /// A lecture's attendance: by course, day and start time.
+  static String lectureKey(dynamic courseId, String date, String? start) => 'lec-$courseId-$date-${start ?? ''}';
+
+  /// A lecture's attendance saved offline (api/v1/lectures/attendance), sent with the registers.
+  Future<void> queueLecture(Map<String, dynamic> body) async {
+    final p = pending;
+    p[lectureKey(body['course_id'], '${body['held_on']}', body['start'] as String?)] = {
+      'path': 'lectures/attendance',
+      'body': body,
+      'at': DateTime.now().toIso8601String(),
+    };
+    await _prefs.setString('o:$cacheScope', jsonEncode(p));
+    notifyListeners();
+  }
+
   Future<void> queueAttendance(Map<String, dynamic> body) async {
     final p = pending;
     p[registerKey(body['class_id'], body['section_id'], '${body['date']}')] = {'body': body, 'at': DateTime.now().toIso8601String()};
@@ -264,14 +285,14 @@ class Session extends ChangeNotifier {
     try {
       for (final e in pending.entries) {
         try {
-          await api!.post('classes/attendance', Map<String, dynamic>.from(e.value['body'] as Map));
+          await api!.post('${e.value['path'] ?? 'classes/attendance'}', Map<String, dynamic>.from(e.value['body'] as Map));
           sent++;
           await dropPending(e.key);
         } on ApiException catch (x) {
           if (x.offline || x.status >= 500 || x.status == 401) break;
           final b = e.value['body'] as Map;
           pendingNote =
-              'The attendance for ${b['label'] ?? 'a class'} on ${niceDate(b['date'])}, saved on this phone, was not accepted: ${x.message}';
+              'The attendance for ${b['label'] ?? 'a class'} on ${niceDate(b['date'] ?? b['held_on'])}, saved on this phone, was not accepted: ${x.message}';
           await dropPending(e.key);
         }
       }

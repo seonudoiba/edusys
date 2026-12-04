@@ -106,6 +106,21 @@ class _AccountSheet extends StatelessWidget {
                 leading: Glyph(CupertinoIcons.lock_fill, color: Palette.orange(context)),
                 onTap: () => openLink(context, '${school.website}site/login'),
               ),
+            Row2(
+              title: 'Privacy Policy',
+              leading: Glyph(CupertinoIcons.hand_raised_fill, color: Palette.grey(context)),
+              trailing: Icon(CupertinoIcons.arrow_up_right, size: 15, color: Palette.tertiary(context)),
+              chevron: false,
+              onTap: () => openLink(context, privacyUrl),
+            ),
+            Row2(
+              title: 'Delete My Account',
+              subtitle: 'How the school deletes it',
+              leading: Glyph(CupertinoIcons.person_crop_circle_badge_xmark, color: Palette.grey(context)),
+              trailing: Icon(CupertinoIcons.arrow_up_right, size: 15, color: Palette.tertiary(context)),
+              chevron: false,
+              onTap: () => openLink(context, deleteAccountUrl),
+            ),
           ]),
           const _Header(''),
           Rows(children: [

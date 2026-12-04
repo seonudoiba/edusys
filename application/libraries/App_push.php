@@ -257,6 +257,21 @@ class App_push
     private function sweep_results()
     {
         $n = 0;
+        require_once APPPATH . 'libraries/Institution.php';
+        if (Institution::is_tertiary()) {
+            // a course's results published since the last sweep: its students (and their parents) hear of it once
+            foreach ($this->CI->db->select('cr.course_id, cr.semester_id, c.code, c.title')->from('tx_course_results cr')->join('tx_courses c', 'c.id = cr.course_id')
+                ->where('cr.stage', 'published')->where('cr.published_at >=', $this->since)->get()->result_array() as $r) {
+                $ref = 'txres:' . $r['course_id'] . ':' . $r['semester_id'];
+                foreach ($this->CI->db->select('st.id, st.firstname')->from('tx_registration_courses rc')->join('tx_registrations rg', 'rg.id = rc.registration_id')
+                    ->join('students st', 'st.id = rg.student_id')->where(array('rc.course_id' => (int) $r['course_id'], 'rg.semester_id' => (int) $r['semester_id']))
+                    ->where('rg.status <>', 'draft')->where('rc.dropped_at IS NULL', null, false)->get()->result_array() as $st) {
+                    $n += $this->notify_family((int) $st['id'], 'results', $ref, $r['code'] . ' results are out',
+                        $st['firstname'] . '\'s result in ' . $r['code'] . ' (' . $r['title'] . ') is published. Open Results to see it.', true,
+                        array('course_id' => (int) $r['course_id']));
+                }
+            }
+        }
         foreach ($this->CI->db->select('cbse_exams.id, cbse_exams.name, cbse_terms.name AS term')->from('cbse_exams')
             ->join('cbse_terms', 'cbse_terms.id = cbse_exams.cbse_term_id', 'left')->where('cbse_exams.is_publish', 1)->get()->result_array() as $e) {
             if ($this->marked('exam:' . $e['id'])) {

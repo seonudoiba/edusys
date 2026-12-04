@@ -28,6 +28,9 @@ $route['404_override'] = 'welcome/show_404';
 // The mobile app API (controllers/api/v1). Signing in is api/v1/auth/*, served by Signin.php: a controller
 // class named Auth would clash with the website's auth library.
 $route['api/v1/auth/(:any)'] = 'api/v1/signin/$1';
+// The app stores' pages about the app: its privacy policy and how to delete an account (Appinfo.php)
+$route['app/privacy'] = 'appinfo/privacy';
+$route['app/delete-account'] = 'appinfo/delete_account';
 
 $route['translate_uri_dashes'] = FALSE;
 $route['cron/(:any)'] = 'cron/index/$1';
