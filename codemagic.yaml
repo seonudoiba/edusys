@@ -97,3 +97,37 @@ workflows:
             --dart-define=FIREBASE_API_KEY=${FIREBASE_API_KEY:-} --dart-define=FIREBASE_ANDROID_APP_ID=${FIREBASE_ANDROID_APP_ID:-}
     artifacts:
       - build/app/outputs/flutter-apk/app-release.apk
+
+  # Google Play: a signed app bundle to the internal testing track (then promote it in the Play Console).
+  # Needs, in Codemagic: the upload keystore under Code signing identities as "edusys_upload", and an
+  # environment group "google_play" with GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (a Play Console service account)
+  # plus the FIREBASE_* values for push.
+  android-play:
+    name: Android app for Google Play
+    working_directory: mobile
+    max_build_duration: 40
+    instance_type: linux_x2
+    environment:
+      flutter: stable
+      android_signing:
+        - edusys_upload
+      groups:
+        - google_play
+    scripts:
+      - name: Packages
+        script: flutter pub get
+      - name: Tests
+        script: flutter test
+      - name: Build the app bundle
+        script: |
+          LAST=$(google-play get-latest-build-number --package-name ng.edusys.app --tracks internal,alpha,beta,production || echo 0)
+          flutter build appbundle --release --build-number=$((LAST + 1)) --dart-define=EDUSYS_PLATFORM=https://edusys.ng/api/v1/ \
+            --dart-define=FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID:-} --dart-define=FIREBASE_SENDER_ID=${FIREBASE_SENDER_ID:-} \
+            --dart-define=FIREBASE_API_KEY=${FIREBASE_API_KEY:-} --dart-define=FIREBASE_ANDROID_APP_ID=${FIREBASE_ANDROID_APP_ID:-}
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: internal
+        submit_as_draft: true

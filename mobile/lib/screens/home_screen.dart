@@ -8,7 +8,9 @@ import '../ui/theme.dart';
 import '../widgets.dart';
 import 'account_sheet.dart';
 import 'attendance_screen.dart';
+import 'campus_screen.dart';
 import 'inbox_screen.dart';
+import 'lecturer_screens.dart';
 import 'notices_screen.dart';
 import 'register_screen.dart';
 import 'scan_screen.dart';
@@ -19,7 +21,7 @@ import 'teacher_parts.dart';
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.onOpen, required this.onNotification});
 
-  /// Switches tab by name: fees, results, attendance, notices.
+  /// Switches tab by name: fees, results, attendance, courses, classes, notices.
   final void Function(String name) onOpen;
 
   /// Opens what a notification is about (Shell).
@@ -96,7 +98,8 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       SliverToBoxAdapter(child: _BalanceCard(fees: fees, symbol: symbol, onDetails: () => onOpen('fees'))),
-      SliverToBoxAdapter(
+      if (d['campus'] is Map) ..._campus(context, Map<String, dynamic>.from(d['campus'] as Map), fees)
+      else SliverToBoxAdapter(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(Metrics.gutter, Metrics.gap, Metrics.gutter, 0),
           child: IntrinsicHeight(
@@ -107,6 +110,66 @@ class HomeScreen extends StatelessWidget {
             ]),
           ),
         ),
+      ),
+    ];
+  }
+
+  // ---------------------------------------------------------------- a student at a higher institution
+
+  List<Widget> _campus(BuildContext context, Map<String, dynamic> c, Map<String, dynamic> fees) {
+    final lectures = listOf(c['lectures_today']);
+    final reg = c['registration'] is Map ? Map<String, dynamic>.from(c['registration'] as Map) : null;
+    final below = [for (final v in (c['below_minimum'] as List?) ?? const []) '$v'];
+    final status = '${reg?['status'] ?? ''}';
+    final exam = c['next_exam'] is Map ? c['next_exam'] as Map : null;
+    final examDate = DateTime.tryParse('${exam?['date'] ?? ''}');
+    return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Metrics.gutter, Metrics.gap, Metrics.gutter, 0),
+          child: IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Expanded(
+                child: _Tile(
+                  glyph: Glyph(CupertinoIcons.pencil_outline, color: Palette.red(context), size: 28),
+                  label: 'Next exam',
+                  value: exam == null ? 'None yet' : '${exam['code']}',
+                  note: exam == null || examDate == null
+                      ? 'Timetable to come'
+                      : '${examDate.day} ${monthNames[examDate.month - 1].substring(0, 3)} · ${exam['start']}${exam['seat'] != null ? ' · Seat ${exam['seat']}' : ''}',
+                  onTap: () => onOpen('courses'),
+                ),
+              ),
+              const SizedBox(width: Metrics.gap),
+              Expanded(child: _DueTile(fees: fees, onTap: () => onOpen('fees'))),
+            ]),
+          ),
+        ),
+      ),
+      if (below.isNotEmpty)
+        SliverToBoxAdapter(
+          child: Surface(
+            margin: const EdgeInsets.fromLTRB(Metrics.gutter, Metrics.gap, Metrics.gutter, 0),
+            onTap: () => onOpen('courses'),
+            child: Row(children: [
+              Glyph(CupertinoIcons.exclamationmark_triangle_fill, color: Palette.orange(context), size: 30),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  'Attendance below ${toDouble(c['min_percent']).round()}% in ${below.join(', ')}: you may not sit the exam.',
+                  style: TextStyles.subheadline.copyWith(color: Palette.label(context)),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      if (reg != null && status != 'approved')
+        SliverToBoxAdapter(child: RegistrationCard(reg: reg, margin: const EdgeInsets.fromLTRB(Metrics.gutter, Metrics.gap, Metrics.gutter, 0))),
+      SliverToBoxAdapter(child: SectionHeader('Lectures Today', action: 'Timetable', onAction: () => onOpen('courses'))),
+      SliverToBoxAdapter(
+        child: lectures.isEmpty
+            ? Surface(child: Text('No lectures today.', style: TextStyles.subheadline.copyWith(color: Palette.secondary(context))))
+            : Rows(inset: 82, children: [for (final l in lectures) LectureSlotRow(l: l, live: true)]),
       ),
     ];
   }
@@ -135,6 +198,20 @@ class HomeScreen extends StatelessWidget {
           ]),
         ),
       ),
+      if (s.isLecturer) ...[
+        if (listOf(d['lectures_today']).isNotEmpty) ...[
+          const SliverToBoxAdapter(child: SectionHeader('Lectures Today')),
+          SliverToBoxAdapter(
+            child: Rows(inset: 82, children: [for (final l in listOf(d['lectures_today'])) LecturerSlotRow(l: l, onSaved: reload)]),
+          ),
+        ],
+        if (listOf(d['my_courses']).isNotEmpty) ...[
+          SliverToBoxAdapter(child: SectionHeader('My Courses', action: 'All', onAction: () => onOpen('courses'))),
+          SliverToBoxAdapter(
+            child: Rows(inset: 60, children: [for (final c in listOf(d['my_courses'])) LecturerCourseRow(c: c, onChanged: reload)]),
+          ),
+        ],
+      ],
       if (periods.isNotEmpty) ...[
         SliverToBoxAdapter(child: SectionHeader(periods.length == 1 ? 'Your Period Today' : 'Your ${periods.length} Periods Today')),
         SliverToBoxAdapter(
@@ -179,22 +256,6 @@ class HomeScreen extends StatelessWidget {
                 ]),
               ),
               Icon(CupertinoIcons.chevron_right, size: 15, color: Palette.tertiary(context)),
-            ]),
-          ),
-        ),
-      if (!s.isTeacher)
-        SliverToBoxAdapter(
-          child: Surface(
-            margin: const EdgeInsets.fromLTRB(Metrics.gutter, 20, Metrics.gutter, 0),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(CupertinoIcons.sparkles, color: Palette.accent(context), size: 22),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  'Your lectures, course lists and lecture attendance are coming to the app. Until then, use the school\'s website.',
-                  style: TextStyles.subheadline.copyWith(color: Palette.secondary(context)),
-                ),
-              ),
             ]),
           ),
         ),

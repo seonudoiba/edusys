@@ -13,10 +13,14 @@ import 'teacher_parts.dart';
 /// Code Attendance: each card read marks the student for today with the type chosen below (Present by
 /// default), and says so with the student's photo. A card already marked today is left as it is.
 class ScanScreen extends StatefulWidget {
-  const ScanScreen({super.key, required this.types, this.camera});
+  const ScanScreen({super.key, this.types = const [], this.lecture, this.camera});
 
   /// The attendance types for scanning (api/v1/classes qr_types).
   final List<Map<String, dynamic>> types;
+
+  /// A lecture at a higher institution instead (api/v1/lectures/scan): course_id, code, held_on, start.
+  /// The card's matric number marks the student present in that lecture.
+  final Map<String, dynamic>? lecture;
 
   /// The camera, calling back with each code read (a stand-in in tests).
   final Widget Function(BuildContext context, void Function(String code) onCode)? camera;
@@ -70,6 +74,27 @@ class _ScanScreenState extends State<ScanScreen> {
     setState(() => _busy = true);
     final s = context.read<Session>();
     try {
+      final l = widget.lecture;
+      if (l != null) {
+        final d = Map<String, dynamic>.from(await s.api!.post('lectures/scan', {
+          'code': code,
+          'course_id': l['course_id'],
+          if (l['held_on'] != null) 'held_on': l['held_on'],
+          if (l['start'] != null) 'start': l['start'],
+        }) as Map);
+        final st = Map<String, dynamic>.from(d['student'] as Map);
+        final where = '${l['code']} · ${st['matric']}';
+        if (d['again'] != true) {
+          HapticFeedback.mediumImpact();
+          _marked++;
+          _last = _Result(_Outcome.marked, '${st['name']}', 'Present · $where', student: st);
+        } else {
+          HapticFeedback.selectionClick();
+          _last = _Result(_Outcome.already, '${st['name']}', 'Already present · $where', student: st);
+        }
+        if (mounted) setState(() => _busy = false);
+        return;
+      }
       final d = Map<String, dynamic>.from(await s.api!.post('classes/scan', {'code': code, 'type_id': _type}) as Map);
       final st = Map<String, dynamic>.from(d['student'] as Map);
       final where = '${st['class']} ${st['section']} · No. ${st['admission_no']}';
@@ -94,7 +119,7 @@ class _ScanScreenState extends State<ScanScreen> {
     final code = await showCupertinoDialog<String>(
       context: context,
       builder: (ctx) => CupertinoAlertDialog(
-        title: const Text('Admission Number'),
+        title: Text(widget.lecture != null ? 'Matric Number' : 'Admission Number'),
         content: Padding(
           padding: const EdgeInsets.only(top: 12),
           child: CupertinoTextField(controller: field, autofocus: true, placeholder: 'From the card', textInputAction: TextInputAction.done),
@@ -147,7 +172,7 @@ class _ScanScreenState extends State<ScanScreen> {
                   _RoundButton(icon: CupertinoIcons.xmark, label: 'Close', onTap: () => Navigator.of(context).pop()),
                   const Spacer(),
                   Column(children: [
-                    const Text('Scan ID Cards', style: TextStyle(color: CupertinoColors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+                    Text(widget.lecture != null ? 'Scan · ${widget.lecture!['code']}' : 'Scan ID Cards', style: const TextStyle(color: CupertinoColors.white, fontSize: 17, fontWeight: FontWeight.w600)),
                     if (_marked > 0)
                       Text('$_marked marked', style: TextStyles.footnote.merge(TextStyles.tabular).copyWith(color: const Color(0xCCFFFFFF))),
                   ]),
@@ -188,7 +213,7 @@ class _ScanScreenState extends State<ScanScreen> {
           child: KeyedSubtree(key: ValueKey(_last), child: _resultCard(context)),
         ),
         const SizedBox(height: 14),
-        if (widget.types.length > 1) ...[
+        if (widget.lecture == null && widget.types.length > 1) ...[
           Text('MARK AS', style: TextStyles.eyebrow.copyWith(color: const Color(0x99EBEBF5))),
           const SizedBox(height: 8),
           CupertinoSlidingSegmentedControl<int>(
@@ -206,10 +231,10 @@ class _ScanScreenState extends State<ScanScreen> {
         ],
         CupertinoButton(
           onPressed: _typeNumber,
-          child: const Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(CupertinoIcons.keyboard, size: 20),
-            SizedBox(width: 8),
-            Flexible(child: Text('Type an Admission Number', maxLines: 1, overflow: TextOverflow.ellipsis)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(CupertinoIcons.keyboard, size: 20),
+            const SizedBox(width: 8),
+            Flexible(child: Text(widget.lecture != null ? 'Type a Matric Number' : 'Type an Admission Number', maxLines: 1, overflow: TextOverflow.ellipsis)),
           ]),
         ),
       ]),

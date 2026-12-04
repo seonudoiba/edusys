@@ -9,17 +9,20 @@ import '../push.dart';
 import '../session.dart';
 import '../ui/theme.dart';
 import 'attendance_screen.dart';
+import 'campus_screen.dart';
 import 'classes_screen.dart';
 import 'fees_screen.dart';
 import 'home_screen.dart';
 import 'inbox_screen.dart';
+import 'lecturer_screens.dart';
 import 'notices_screen.dart';
 import 'results_screen.dart';
 
 /// The signed-in app: an iOS tab bar, each tab with its own navigation stack.
 ///   parents and students: Today, Fees, Results, Attendance, Notices
 ///   staff at a primary or secondary school: Today, Classes, Notices
-///   staff at a higher institution: Today, Notices (the lecturer's screens come in phase 6)
+///   students and parents at a higher institution: Today, Courses, Results, Fees, Notices
+///   staff at a higher institution: Today, Courses, Notices
 /// The account (switch child, ID card, sign out) is the avatar at the top right of every tab.
 class Shell extends StatefulWidget {
   const Shell({super.key});
@@ -81,7 +84,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     root.popUntil((r) => r.isFirst);
     switch ('${data['kind']}') {
       case 'attendance':
-        _open(s.isStaff ? 'today' : 'attendance');
+        _open(s.isStaff ? 'today' : (s.isHigher ? 'courses' : 'attendance'));
       case 'payment' || 'fees_due':
         _open('fees');
       case 'results':
@@ -134,37 +137,51 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   /// screens that ask (api/v1/classes, kept with the other answers).
   Future<void> _teacherStart() async {
     final s = context.read<Session>();
-    if (!s.isTeacher) return;
+    if (!s.isTeacher && !s.isLecturer) return;
     await s.sendPending();
     try {
-      await s.remember('classes', await s.api!.get('classes'));
+      if (s.isLecturer) {
+        await s.remember('lectures', await s.api!.get('lectures'));
+      } else {
+        await s.remember('classes', await s.api!.get('classes'));
+      }
     } catch (_) {}
   }
 
+  /// The tabs' names in order, for this person.
+  List<String> _order(Session s) => s.isTeacher
+      ? const ['today', 'classes', 'notices']
+      : s.isLecturer
+          ? const ['today', 'courses', 'notices']
+          : s.isStaff
+              ? const ['today', 'notices']
+              : s.isHigher
+                  ? const ['today', 'courses', 'results', 'fees', 'notices']
+                  : const ['today', 'fees', 'results', 'attendance', 'notices'];
+
   void _open(String name) {
-    final s = context.read<Session>();
-    final order = s.isTeacher
-        ? const ['today', 'classes', 'notices']
-        : s.isStaff
-            ? const ['today', 'notices']
-            : const ['today', 'fees', 'results', 'attendance', 'notices'];
-    final i = order.indexOf(name);
+    final i = _order(context.read<Session>()).indexOf(name);
     if (i >= 0) _tabs.index = i;
   }
 
   @override
   Widget build(BuildContext context) {
     final s = context.watch<Session>();
-    final items = <(String, IconData, IconData, WidgetBuilder)>[
-      ('Today', CupertinoIcons.sun_max, CupertinoIcons.sun_max_fill, (_) => HomeScreen(onOpen: _open, onNotification: _openNotification)),
-      if (!s.isStaff) ...[
-        ('Fees', CupertinoIcons.creditcard, CupertinoIcons.creditcard_fill, (_) => const FeesScreen()),
-        ('Results', CupertinoIcons.doc_text, CupertinoIcons.doc_text_fill, (_) => const ResultsScreen()),
-        ('Attendance', CupertinoIcons.calendar, CupertinoIcons.calendar_today, (_) => const AttendanceScreen()),
-      ],
-      if (s.isTeacher) ('Classes', CupertinoIcons.person_3, CupertinoIcons.person_3_fill, (_) => const ClassesScreen()),
-      ('Notices', CupertinoIcons.bell, CupertinoIcons.bell_fill, (_) => const NoticesScreen()),
-    ];
+    final all = <String, (String, IconData, IconData, WidgetBuilder)>{
+      'today': ('Today', CupertinoIcons.sun_max, CupertinoIcons.sun_max_fill, (_) => HomeScreen(onOpen: _open, onNotification: _openNotification)),
+      'fees': ('Fees', CupertinoIcons.creditcard, CupertinoIcons.creditcard_fill, (_) => const FeesScreen()),
+      'results': ('Results', CupertinoIcons.doc_text, CupertinoIcons.doc_text_fill, (_) => const ResultsScreen()),
+      'attendance': ('Attendance', CupertinoIcons.calendar, CupertinoIcons.calendar_today, (_) => const AttendanceScreen()),
+      'classes': ('Classes', CupertinoIcons.person_3, CupertinoIcons.person_3_fill, (_) => const ClassesScreen()),
+      'courses': (
+        'Courses',
+        CupertinoIcons.book,
+        CupertinoIcons.book_fill,
+        (_) => s.isLecturer ? const LecturerCoursesScreen() : const CampusScreen(),
+      ),
+      'notices': ('Notices', CupertinoIcons.bell, CupertinoIcons.bell_fill, (_) => const NoticesScreen()),
+    };
+    final items = [for (final k in _order(s)) all[k]!];
     return CupertinoTabScaffold(
       controller: _tabs,
       backgroundColor: Palette.background(context),

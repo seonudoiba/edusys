@@ -11,7 +11,10 @@ require_once APPPATH . 'core/Api_Controller.php';
  *   GET api/v1/me/home[?student_id=] the home screen in one call (with unread_notifications):
  *        student or parent: the student, today's attendance, fees owed, latest notices
  *        staff: latest notices, the classes they are class teacher of; at a primary or secondary school also
- *        today's periods and their own classes with today's attendance progress (Api_teacher)
+ *        today's periods and their own classes with today's attendance progress (Api_teacher); at a higher
+ *        institution semester, lectures_today and my_courses (Api_campus)
+ *        a student at a higher institution also gets campus: semester, lectures_today, next_exam, registration,
+ *        below_minimum (courses under the attendance minimum for the exam), min_percent
  */
 class Me extends Api_Controller
 {
@@ -37,7 +40,15 @@ class Me extends Api_Controller
                 ->where('class_teacher.staff_id', $this->who['id'])->where('class_teacher.session_id', (int) $setting->session_id)
                 ->get()->result_array();
             $this->load->library('Api_people');
-            if ($this->api_people->kind() !== 'higher') {
+            if ($this->api_people->kind() === 'higher') {
+                // a lecturer: today's lectures with venue, and their courses this semester
+                $this->load->library('Api_campus');
+                $sem = $this->api_campus->semester();
+                $out['semester'] = Api_campus::semester_out($sem);
+                $out['lectures_today'] = $sem ? $this->api_campus->lecturer_today($this->who['id'], $sem) : array();
+                $out['my_courses'] = $sem && ($this->staff_can('tx_attendance') || $this->staff_can('tx_my_courses'))
+                    ? $this->api_campus->lecturer_courses($this->who['id'], $sem) : array();
+            } else {
                 $this->load->library('Api_teacher');
                 $out['periods'] = $this->api_teacher->periods($this->who['id']);
                 $out['my_classes'] = $this->staff_can('student_attendance', 'can_view')
@@ -53,6 +64,12 @@ class Me extends Api_Controller
         if (!$student) {
             $this->ok($out);
             return;
+        }
+        $this->load->library('Api_people');
+        if ($this->api_people->kind() === 'higher' && !$this->fees_locked($student)) {
+            // a student at a higher institution: today's lectures, the next exam, registration, courses below the minimum
+            $this->load->library('Api_campus');
+            $out['campus'] = $this->api_campus->student_today((int) $student['id']);
         }
         // today's attendance, by the school's own attendance types
         $att = $this->stuattendence_model->studentattendance($today, (int) $student['student_session_id']);

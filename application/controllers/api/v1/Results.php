@@ -3,6 +3,7 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 require_once APPPATH . 'core/Api_Controller.php';
+require_once APPPATH . 'libraries/Institution.php';
 
 /**
  * A student's report cards (students and parents): the published ones, newest first.
@@ -11,7 +12,12 @@ require_once APPPATH . 'core/Api_Controller.php';
  *     -> report_cards: [id, exam, term, session, class, section, page] (page: for api/v1/webpass {to: page}
  *        to open the report card's PDF), cbt: [exam, date, score, total, percentage] (published CBT results)
  *
- * Higher institutions: results by semester come with the student and lecturer phase (MOBILE_APP_PLAN.md).
+ * Higher institutions (as My Results in the portal):
+ *     -> kind: higher, programme {name, department, faculty, level, award}, cgpa, class (of degree so far),
+ *        standing (good|probation|withdrawal), carry_overs, earned, needed (units), semesters (newest first):
+ *        [semester, session, level, courses [code, title, units, score, grade, point, passed, status, carry_over],
+ *        units, earned, gpa, cgpa, standing, carry_overs], statement_page;
+ *        or, when the school holds results until fees are paid: blocked (the amount due) and no semesters.
  */
 class Results extends Api_Controller
 {
@@ -19,6 +25,13 @@ class Results extends Api_Controller
     {
         $this->need_user(array('student', 'parent'));
         $student = $this->student_unlocked();
+        if (Institution::is_tertiary()) {
+            $this->load->library('Api_campus');
+            $owing = $this->api_campus->results_blocked((int) $student['id']);
+            $this->ok(array('student' => $student, 'kind' => 'higher', 'blocked' => $owing)
+                + ($owing ? array('semesters' => array()) : $this->api_campus->student_results((int) $student['id'])));
+            return;
+        }
         $cards = array();
         foreach ($this->db->select('es.id AS es, e.name, t.name AS term_name, se.session, c.class, s.section')
             ->from('cbse_exam_students es')->join('cbse_exams e', 'e.id = es.cbse_exam_id')->join('student_session ss', 'ss.id = es.student_session_id')

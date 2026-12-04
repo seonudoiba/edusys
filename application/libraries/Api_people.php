@@ -40,7 +40,12 @@ class Api_people
                 ->join('staff_designation', 'staff_designation.id = staff.designation', 'left')
                 ->where('staff.id', (int) $id)->get()->row_array();
             $role = (string) $s['role'];
-            $teaching = stripos($role, 'teacher') !== false || stripos($role, 'lecturer') !== false;
+            $teaching = stripos($role, 'teacher') !== false || stripos($role, 'lecturer') !== false || stripos($role, 'instructor') !== false;
+            if (!$teaching && $this->kind() === 'higher') {
+                // an HOD or Dean who also teaches: courses allocated to them this semester
+                $teaching = (bool) $CI->db->from('tx_course_allocations a')->join('tx_semesters sem', 'sem.id = a.semester_id')
+                    ->where('sem.is_current', 1)->where('a.staff_id', (int) $id)->count_all_results();
+            }
             $out += array(
                 'app_role' => $teaching ? ($this->kind() === 'higher' ? 'lecturer' : 'teacher') : (in_array(strtolower($role), array('super admin', 'admin'), true) ? 'admin' : 'staff'),
                 'name' => trim($s['name'] . ' ' . $s['surname']),
