@@ -42,6 +42,11 @@ class Course_registration
         'pd_min_points' => '6',             // the board's best three subjects (A 5 … F 0) needed for the direct entry list
         // transcript requests (Tx_transcript_requests)
         'tr_fee' => '0',                    // per copy; 0 = free
+        // course evaluation (Tx_evaluation) and result complaints (Tx_complaints)
+        'eval_open' => '0',                 // 1: students can evaluate their courses this semester
+        'eval_min_responses' => '3',        // fewer answers than this: averages and comments are not shown
+        'complaint_days' => '14',           // days after a result is published to complain about it
+        'complaint_fee' => '0',             // per course; 0 = free
     );
     /** The settings on the Course Registrations page (the others are on the Results page). */
     const REGISTRATION_SETTINGS = array('pay_before_registration', 'two_step_approval', 'lecturer_max_units');

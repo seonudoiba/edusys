@@ -27,7 +27,7 @@ class Billing extends Admin_Controller
         $this->session->set_userdata('sub_menu', 'admin/billing/bands');
         $this->load->library('Plan_pricing');
         $this->load->view('layout/header');
-        $this->load->view('admin/billing/bands', array('bands' => $this->plan_pricing->bands(), 'token' => $this->form_token->field(),
+        $this->load->view('admin/billing/bands', array('bands' => $this->plan_pricing->all_bands(), 'token' => $this->form_token->field(),
             'message' => $this->session->flashdata('billing_msg'), 'error' => $this->session->flashdata('billing_error')));
         $this->load->view('layout/footer');
     }
@@ -39,7 +39,7 @@ class Billing extends Admin_Controller
         $this->form_token->require_post();
         $this->load->library('Plan_pricing');
         $changes = array();
-        foreach ($this->plan_pricing->bands() as $b) {
+        foreach ($this->plan_pricing->all_bands() as $b) {
             $id = (int) $b['id'];
             $setup = (float) $this->input->post('setup_' . $id);
             $rate = $b['rate_per_term'] === null ? null : (float) $this->input->post('rate_' . $id);

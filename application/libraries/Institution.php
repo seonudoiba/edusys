@@ -87,6 +87,8 @@ class Institution
         // a fifth element: only these institution types get the screen (TYPE_SUBMENUS)
         'tertiary/cohorts' => array('Cohorts & Competence', "('tx_cohorts', 'can_view')", 'cohorts', 'index,view,units,assess', array('vocational')),
         'tertiary/predegree' => array('Pre-degree & Direct Entry', "('tx_predegree', 'can_view')", 'predegree', 'index,candidate', array('pre_degree', 'university', 'polytechnic')),
+        'tertiary/evaluation' => array('Course Evaluation', "('tx_evaluation', 'can_view')", 'evaluation', 'index,course', array('university', 'polytechnic', 'college_education', 'monotechnic', 'pre_degree')),
+        'tertiary/complaints' => array('Result Complaints', "('tx_complaints', 'can_view')", 'complaints', 'index,view', array('university', 'polytechnic', 'college_education', 'monotechnic', 'pre_degree')),
         'tertiary/feerules' => array('Fees by Programme', "('tx_fees', 'can_view')", 'feerules', 'index'),
     );
     /** permission_category short_code => [name, view, add, edit, delete] */
@@ -113,11 +115,50 @@ class Institution
         'tx_returns' => array('Accreditation and returns (NUC, NBTE, NCCE)', 1, 0, 0, 0),
         'tx_cohorts' => array('Cohorts and competence (vocational): instructors assess their cohorts (edit); add = every cohort, members, certificates', 1, 1, 1, 0),
         'tx_predegree' => array('Pre-degree and direct entry: board results, direct entry list, registering combinations (add), moving into a degree (edit)', 1, 1, 1, 0),
+        'tx_evaluation' => array('Course evaluation: lecturers their courses, HODs and Deans theirs; edit = every course, questions, opening it', 1, 0, 1, 0),
+        'tx_complaints' => array('Result complaints: HODs their department; edit = confirm payment, remark, close (a changed score needs Senate approval rights)', 1, 0, 1, 0),
     );
     /** What the Teacher role (lecturers) gets: [view, add, edit, delete]. */
     const TEACHER_GRANTS = array('tx_my_courses' => array(1, 0, 0, 0), 'tx_registration' => array(1, 0, 1, 0), 'tx_results' => array(1, 0, 0, 0),
         'tx_timetable' => array(1, 0, 0, 0), 'tx_exams' => array(1, 0, 0, 0), 'tx_attendance' => array(1, 1, 0, 0),
-        'tx_placements' => array(1, 0, 0, 0), 'tx_projects' => array(1, 0, 0, 0), 'tx_cohorts' => array(1, 0, 1, 0));
+        'tx_placements' => array(1, 0, 0, 0), 'tx_projects' => array(1, 0, 0, 0), 'tx_cohorts' => array(1, 0, 1, 0), 'tx_evaluation' => array(1, 0, 0, 0));
+
+    /**
+     * Ready-made roles for a higher institution (the school's own roles; it may change them in Roles): slug => [name,
+     * the permissions: category => [view, add, edit, delete]]. Categories the school does not have are skipped.
+     */
+    const ROLES = array(
+        'tx-lecturer' => array('Lecturer', array('tx_my_courses' => array(1, 0, 0, 0), 'tx_registration' => array(1, 0, 1, 0), 'tx_results' => array(1, 0, 0, 0),
+            'tx_timetable' => array(1, 0, 0, 0), 'tx_exams' => array(1, 0, 0, 0), 'tx_attendance' => array(1, 1, 0, 0), 'tx_placements' => array(1, 0, 0, 0),
+            'tx_projects' => array(1, 0, 0, 0), 'tx_cohorts' => array(1, 0, 1, 0), 'tx_evaluation' => array(1, 0, 0, 0))),
+        'tx-hod' => array('HOD', array('tx_my_courses' => array(1, 0, 0, 0), 'tx_registration' => array(1, 0, 1, 0), 'tx_results' => array(1, 0, 0, 0),
+            'tx_structure' => array(1, 0, 0, 0), 'tx_courses' => array(1, 1, 1, 0), 'tx_students' => array(1, 0, 0, 0), 'tx_allocation' => array(1, 1, 1, 1),
+            'tx_timetable' => array(1, 1, 1, 0), 'tx_exams' => array(1, 0, 0, 0), 'tx_attendance' => array(1, 1, 0, 0), 'tx_placements' => array(1, 1, 1, 0),
+            'tx_projects' => array(1, 1, 1, 0), 'tx_evaluation' => array(1, 0, 0, 0), 'tx_complaints' => array(1, 0, 0, 0))),
+        'tx-dean' => array('Dean', array('tx_structure' => array(1, 0, 0, 0), 'tx_courses' => array(1, 0, 0, 0), 'tx_students' => array(1, 0, 0, 0),
+            'tx_registration' => array(1, 0, 0, 0), 'tx_results' => array(1, 0, 0, 0), 'tx_allocation' => array(1, 0, 0, 0), 'tx_timetable' => array(1, 0, 0, 0),
+            'tx_exams' => array(1, 0, 0, 0), 'tx_evaluation' => array(1, 0, 0, 0), 'tx_complaints' => array(1, 0, 0, 0), 'tx_returns' => array(1, 0, 0, 0))),
+        'tx-exams-officer' => array('Exams Officer', array('tx_results' => array(1, 0, 1, 0), 'tx_results_approve' => array(1, 0, 1, 0), 'tx_grading' => array(1, 0, 0, 0),
+            'tx_exams' => array(1, 1, 1, 1), 'tx_timetable' => array(1, 1, 1, 1), 'tx_attendance' => array(1, 1, 1, 0), 'tx_transcripts' => array(1, 1, 0, 1),
+            'tx_complaints' => array(1, 0, 1, 0), 'tx_evaluation' => array(1, 0, 1, 0), 'tx_registration' => array(1, 0, 0, 0), 'tx_students' => array(1, 0, 0, 0))),
+        'tx-registrar' => array('Registrar', array('tx_structure' => array(1, 1, 1, 1), 'tx_semesters' => array(1, 0, 1, 0), 'tx_courses' => array(1, 1, 1, 1),
+            'tx_students' => array(1, 0, 1, 0), 'tx_registration' => array(1, 0, 1, 0), 'tx_admissions' => array(1, 1, 1, 1), 'tx_graduation' => array(1, 1, 1, 0),
+            'tx_transcripts' => array(1, 1, 0, 1), 'tx_returns' => array(1, 0, 0, 0), 'tx_predegree' => array(1, 1, 1, 0), 'tx_cohorts' => array(1, 1, 1, 0),
+            'tx_complaints' => array(1, 0, 1, 0), 'tx_results' => array(1, 0, 0, 0), 'student' => array(1, 1, 1, 0), 'import_student' => array(1, 0, 0, 0),
+            'disable_student' => array(1, 0, 0, 0), 'student_timeline' => array(1, 1, 0, 0))),
+        'tx-bursar' => array('Bursar', array('tx_fees' => array(1, 1, 1, 1), 'collect_fees' => array(1, 1, 0, 1), 'search_fees_payment' => array(1, 0, 0, 0),
+            'search_due_fees' => array(1, 0, 0, 0), 'fees_master' => array(1, 1, 1, 1), 'fees_group' => array(1, 1, 1, 1), 'fees_type' => array(1, 1, 1, 1),
+            'fees_group_assign' => array(1, 1, 1, 1), 'fees_discount' => array(1, 1, 1, 1), 'fees_discount_assign' => array(1, 1, 1, 1),
+            'offline_bank_payments' => array(1, 0, 1, 0), 'fees_reminder' => array(1, 0, 1, 0), 'income' => array(1, 1, 1, 1), 'search_income' => array(1, 0, 0, 0),
+            'income_head' => array(1, 1, 1, 1), 'expense' => array(1, 1, 1, 1), 'search_expense' => array(1, 0, 0, 0), 'expense_head' => array(1, 1, 1, 1),
+            'tx_admissions' => array(1, 0, 1, 0), 'tx_transcripts' => array(1, 0, 0, 0), 'tx_complaints' => array(1, 0, 1, 0))),
+    );
+
+    /** Ready-made evaluation questions (ratings 1–5). */
+    const EVAL_QUESTIONS = array('The course outline was given and followed.', 'The lecturer came to class regularly and on time.',
+        'The lecturer explained the topics clearly.', 'The lecturer encouraged questions and answered them well.',
+        'Assignments and tests were marked and returned with feedback.', 'The materials and references were useful.',
+        'The workload was reasonable for the units of the course.', 'Overall, I would rate this course highly.');
     const TEACHER_ROLE = 2;
     const GROUP = 'tertiary_academics';
     const ADMIN_ROLE = 1;
@@ -132,6 +173,37 @@ class Institution
     }
 
     /** The type of a school (default: the school being served). */
+    /**
+     * The ready-made roles (ROLES) of a higher institution, made once: a role the school renamed or changed is left as it is,
+     * and a permission the school removed is not given back. Vocational schools get the Lecturer (Instructor), Registrar
+     * and Bursar roles only.
+     */
+    private function install_roles($sid, $type)
+    {
+        $db = $this->CI->db;
+        $cats = array();
+        foreach ($db->select('id, short_code')->where('school_id', $sid)->get('permission_category')->result_array() as $c) {
+            $cats[$c['short_code']] = (int) $c['id'];
+        }
+        foreach (self::ROLES as $slug => $r) {
+            if ($type === 'vocational' && !in_array($slug, array('tx-lecturer', 'tx-registrar', 'tx-bursar'), true)) {
+                continue;
+            }
+            if ($db->where(array('school_id' => $sid, 'slug' => $slug))->count_all_results('roles')) {
+                continue;
+            }
+            $name = $slug === 'tx-lecturer' && $type === 'vocational' ? 'Instructor' : $r[0];
+            $db->insert('roles', array('school_id' => $sid, 'name' => $name, 'slug' => $slug, 'is_active' => 1, 'is_system' => 0, 'is_superadmin' => 0));
+            $role = (int) $db->insert_id();
+            foreach ($r[1] as $code => $g) {
+                if (isset($cats[$code])) {
+                    $db->insert('roles_permissions', array('school_id' => $sid, 'role_id' => $role, 'perm_cat_id' => $cats[$code],
+                        'can_view' => $g[0], 'can_add' => $g[1], 'can_edit' => $g[2], 'can_delete' => $g[3]));
+                }
+            }
+        }
+    }
+
     /** The Faculties & Departments menu label: "Schools & Departments" (polytechnic), just "Departments" (vocational). */
     public static function structure_label()
     {
@@ -250,6 +322,12 @@ class Institution
                 }
             }
         }
+        $this->install_roles($sid, $type);
+        if ($db->table_exists('tx_eval_questions') && !$db->where('school_id', $sid)->count_all_results('tx_eval_questions')) {
+            foreach (self::EVAL_QUESTIONS as $i => $q) {
+                $db->insert('tx_eval_questions', array('school_id' => $sid, 'text' => $q, 'sort' => $i, 'active' => 1));
+            }
+        }
         // the menu, next to Academics
         $academics = $db->where(array('school_id' => $sid, 'lang_key' => 'academics'))->get('sidebar_menus')->row_array();
         $menu = $db->where(array('school_id' => $sid, 'lang_key' => self::GROUP))->get('sidebar_menus')->row_array();
@@ -258,7 +336,7 @@ class Institution
             . " || ('tx_results', 'can_view') || ('tx_grading', 'can_view') || ('tx_transcripts', 'can_view') || ('tx_admissions', 'can_view')"
             . " || ('tx_timetable', 'can_view') || ('tx_exams', 'can_view') || ('tx_attendance', 'can_view')"
             . " || ('tx_placements', 'can_view') || ('tx_projects', 'can_view') || ('tx_graduation', 'can_view') || ('tx_returns', 'can_view')"
-            . " || ('tx_cohorts', 'can_view') || ('tx_predegree', 'can_view')";
+            . " || ('tx_cohorts', 'can_view') || ('tx_predegree', 'can_view') || ('tx_evaluation', 'can_view') || ('tx_complaints', 'can_view')";
         if (!$menu) {
             $db->insert('sidebar_menus', array('school_id' => $sid, 'permission_group_id' => $group_id, 'icon' => 'fa fa-university', 'menu' => 'Faculties & Courses',
                 'activate_menu' => self::GROUP, 'lang_key' => self::GROUP, 'system_level' => 0, 'level' => $academics ? (int) $academics['level'] : 16,
@@ -360,7 +438,7 @@ class Institution
             'tertiary/registrations' => null, 'tertiary/allocation' => null, 'tertiary/mycourses' => null,
             'tertiary/results' => null, 'tertiary/grading' => null, 'tertiary/transcripts' => null, 'tertiary/admissions' => null,
             'tertiary/venues' => null, 'tertiary/timetable' => null, 'tertiary/exams' => null, 'tertiary/lectures' => null,
-            'tertiary/placements' => null, 'tertiary/projects' => null, 'tertiary/graduation' => null, 'tertiary/returns' => null, 'tertiary/cohorts' => null, 'tertiary/predegree' => null,
+            'tertiary/placements' => null, 'tertiary/projects' => null, 'tertiary/graduation' => null, 'tertiary/returns' => null, 'tertiary/cohorts' => null, 'tertiary/predegree' => null, 'tertiary/evaluation' => null, 'tertiary/complaints' => null,
             'admin/teacher/subject_teachers' => 'Assign Course Lecturers', 'admin/timetable/mytimetable' => 'Lecturer Timetables'),
     );
 

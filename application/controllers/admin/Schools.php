@@ -515,7 +515,11 @@ class Schools extends Admin_Controller
         }
         $period = $this->input->post('bill_period') === 'term' ? 'term' : 'year';
         $terms = $period === 'year' ? Plan_pricing::TERMS_PER_YEAR : 1;
-        $band = $this->plan_pricing->band_for($students);
+        // higher institutions have their own bands: the school's type, or the type chosen on the Add school form
+        $type = isset($school['institution_type']) ? (string) $school['institution_type']
+            : (!empty($school['id']) ? null : (string) $this->input->post('institution_type'));
+        $kind = $type === null ? Plan_pricing::kind_for((int) $school['id']) : ($type === '' || $type === 'secondary' ? 'school' : 'tertiary');
+        $band = $this->plan_pricing->band_for($students, $kind);
         $rate_in = trim((string) $this->input->post('bill_rate'));
         if ($rate_in !== '' && (!is_numeric($rate_in) || (float) $rate_in < 0)) {
             return array(null, 'The rate per student per term must be a number.');

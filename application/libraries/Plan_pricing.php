@@ -22,6 +22,10 @@ class Plan_pricing
     const YEAR_DAYS = 365;
     const PERIODS = array('term' => 'Termly', 'year' => 'Yearly');
     const QUOTE_VALID_DAYS = 30;
+    /** Band sets: primary and secondary schools, and higher institutions (their own sizes and rates). */
+    const KINDS = array('school' => 'Primary and secondary schools', 'tertiary' => 'Universities, polytechnics, colleges and other higher institutions');
+
+    private static $has_kind = null;
 
     /** @var CI_Controller */
     private $CI;
@@ -40,16 +44,47 @@ class Plan_pricing
         return isset(self::PERIODS[$p]) ? $p : 'term';
     }
 
-    /** All bands, smallest first. */
-    public function bands()
+    private function has_kind()
     {
+        if (self::$has_kind === null) {
+            self::$has_kind = $this->CI->db->field_exists('kind', 'platform_plan_bands');
+        }
+        return self::$has_kind;
+    }
+
+    /** The bands of a kind (school or tertiary), smallest first. */
+    public function bands($kind = 'school')
+    {
+        if ($this->has_kind()) {
+            $this->CI->db->where('kind', isset(self::KINDS[$kind]) ? $kind : 'school');
+        }
         return $this->CI->db->order_by('min_students', 'asc')->get('platform_plan_bands')->result_array();
     }
 
-    /** The band for a number of students, or null. */
-    public function band_for($students)
+    /** Every band of every kind (the platform's Pricing bands page). */
+    public function all_bands()
     {
-        foreach ($this->bands() as $b) {
+        $q = $this->CI->db;
+        if ($this->has_kind()) {
+            $q->order_by("kind = 'school'", 'desc', false);
+        }
+        return $q->order_by('min_students', 'asc')->get('platform_plan_bands')->result_array();
+    }
+
+    /** The band kind of a school: tertiary for a higher institution, school otherwise. */
+    public static function kind_for($school_id)
+    {
+        if (!$school_id) {
+            return 'school';
+        }
+        get_instance()->load->library('Institution');
+        return Institution::type((int) $school_id) === 'secondary' ? 'school' : 'tertiary';
+    }
+
+    /** The band for a number of students, or null. */
+    public function band_for($students, $kind = 'school')
+    {
+        foreach ($this->bands($kind) as $b) {
             if ((int) $students >= (int) $b['min_students'] && ($b['max_students'] === null || (int) $students <= (int) $b['max_students'])) {
                 return $b;
             }
@@ -79,7 +114,7 @@ class Plan_pricing
      * @param bool $first_time charge the one-time setup fee
      * @return array ok, error, needs_quote, students, period, rate, terms, days, subscription, setup, total
      */
-    public function price($students, $period, $first_time = true, array $quote = null, $fixed_rate = null)
+    public function price($students, $period, $first_time = true, ?array $quote = null, $fixed_rate = null, $kind = 'school')
     {
         $students = (int) $students;
         $period = isset(self::PERIODS[$period]) ? $period : $this->default_period();
@@ -98,7 +133,7 @@ class Plan_pricing
             $rate = (float) $quote['rate_per_term'];
             $setup = (float) $quote['setup_fee'];
         } else {
-            $band = $this->band_for($students);
+            $band = $this->band_for($students, $kind);
             if (!$band) {
                 $out['error'] = 'No price is set for this number of students.';
                 return $out;

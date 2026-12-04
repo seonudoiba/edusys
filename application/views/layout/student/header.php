@@ -445,6 +445,7 @@ $role = $this->customlib->getUserRole();
                         <?php // a higher institution: My Results (user/Results) instead of report cards ?>
                         <?php if (class_exists('Institution', false) && Institution::is_tertiary()) { ?>
                             <li class="<?php echo set_Topmenu('user/results'); ?>"><a href="<?php echo site_url('user/results'); ?>"><i class="fa fa-bar-chart"></i> <span>My Results</span></a></li>
+                            <?php if (Institution::type() !== 'vocational' && $this->customlib->getUserRole() !== 'parent') { ?><li class="<?php echo set_Topmenu('user/evaluation'); ?>"><a href="<?php echo site_url('user/evaluation'); ?>"><i class="fa fa-star-half-o"></i> <span>Course Evaluation</span></a></li><?php } ?>
                             <?php if (Institution::type() !== 'vocational') { ?><li class="<?php echo set_Topmenu('user/mytranscripts'); ?>"><a href="<?php echo site_url('user/mytranscripts'); ?>"><i class="fa fa-file-text-o"></i> <span>Transcripts</span></a></li><?php } ?>
                         <?php } ?>
                         <?php
