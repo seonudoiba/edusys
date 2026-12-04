@@ -292,6 +292,7 @@ $config['tenancy_tenant_tables'] = array(
     'tx_settings',
     'tx_student_programmes',
     'tx_timetable',
+    'tx_transcript_requests',
     'tx_transcripts',
     'tx_unit_tasks',
     'tx_venues',

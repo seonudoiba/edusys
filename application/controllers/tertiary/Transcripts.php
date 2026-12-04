@@ -14,7 +14,7 @@ class Transcripts extends Tx_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->library(array('Tertiary_results', 'media_storage'));
+        $this->load->library(array('Tertiary_results', 'media_storage', 'Tx_transcript_requests', 'Course_registration'));
     }
 
     public function index()
@@ -32,8 +32,10 @@ class Transcripts extends Tx_Controller
         }
         $issued = $this->db->select('t.*, st.admission_no, st.firstname, st.lastname, sf.name AS staff_name, sf.surname AS staff_surname')->from('tx_transcripts t')
             ->join('students st', 'st.id = t.student_id')->join('staff sf', 'sf.id = t.issued_by', 'left')->order_by('t.id', 'desc')->limit(50)->get()->result_array();
+        $rstatus = (string) ($this->input->get('requests') ?: 'open');
         $this->page('tertiary/transcripts/index', array(
             'title' => 'Transcripts', 'q' => $q, 'students' => $students, 'issued' => $issued,
+            'requests' => $this->tx_transcript_requests->listing($rstatus), 'rstatus' => $rstatus, 'fee' => $this->tx_transcript_requests->fee_per_copy(),
             'can_add' => $this->can('tx_transcripts', 'can_add'), 'can_delete' => $this->can('tx_transcripts', 'can_delete'),
         ), 'tertiary/transcripts');
     }
@@ -72,6 +74,28 @@ class Transcripts extends Tx_Controller
             show_404();
         }
         $this->load->view('tertiary/transcript', array('d' => $this->tertiary_results->document_data((int) $t['student_id']), 't' => $t));
+    }
+
+    /** A request from the portal: paid, processing, issue, sent, collected, reject (note: reference, tracking, reason). */
+    public function request($id = 0)
+    {
+        $this->need('tx_transcripts', 'can_add');
+        if ($this->input->method() !== 'post') {
+            show_404();
+        }
+        $r = $this->tx_transcript_requests->get($id) ?: show_404();
+        $action = (string) $this->input->post('action');
+        $error = $this->tx_transcript_requests->act($r, $action, (string) $this->input->post('note'), (int) $this->customlib->getStaffID());
+        $words = array('paid' => 'Payment confirmed.', 'processing' => 'Taken up.', 'issue' => 'Transcript issued: the request is ready.', 'sent' => 'Marked sent.',
+            'collected' => 'Marked collected.', 'reject' => 'Request not processed; the student sees the reason.');
+        $this->done('tertiary/transcripts', $error ?: ($words[$action] ?? 'Saved.'), $error ? 'danger' : 'success');
+    }
+
+    public function settings()
+    {
+        $this->need('tx_transcripts', 'can_add');
+        $this->course_registration->save_setting('tr_fee', (string) max(0, round((float) $this->input->post('tr_fee'), 2)));
+        $this->done('tertiary/transcripts', 'Transcript fee saved.');
     }
 
     /** A revoked transcript shows as not valid on its verification page. */

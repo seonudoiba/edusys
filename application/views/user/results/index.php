@@ -29,6 +29,7 @@ $pts = function ($v) { return rtrim(rtrim(number_format((float) $v, 2, '.', ''),
                 <div class="rs-head">
                     <div><h1>My Results</h1><div class="text-muted"><?php echo $e(($d['rec']['programme'] ?? '') . ' · ' . ($d['rec']['level'] ?? '')); ?></div></div>
                     <a class="btn btn-primary" href="<?php echo site_url('user/results/statement'); ?>" target="_blank" rel="noopener"><i class="fa fa-print"></i> Statement of result</a>
+                    <a class="btn btn-default" href="<?php echo site_url('user/mytranscripts'); ?>"><i class="fa fa-file-text-o"></i> Request a transcript</a>
                 </div>
                 <div class="rs-kpis">
                     <div class="rs-kpi"><span>CGPA</span><b><?php echo number_format((float) $st['cgpa'], 2); ?></b><?php if ($st['scale']) { ?> / <?php echo $e($pts($st['scale']['max_point'])); ?><?php } ?></div>

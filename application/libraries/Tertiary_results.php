@@ -132,6 +132,64 @@ class Tertiary_results
         return array($saved, $errors);
     }
 
+    // ------------------------------------------------------------------ CBT exams into the scores
+
+    /** A course's students this semester: student_session id (in the semester's session) => [rc_id, student row]. */
+    private function cbt_students(array $course, array $sem)
+    {
+        $students = $this->course_students((int) $course['id'], (int) $sem['id']);
+        $by_student = array();
+        foreach ($students as $s) {
+            $by_student[(int) $s['student_id']] = $s;
+        }
+        $out = array();
+        if ($by_student) {
+            foreach ($this->CI->db->select('id, student_id')->where('session_id', (int) $sem['session_id'])->where_in('student_id', array_keys($by_student))->get('student_session')->result_array() as $ss) {
+                $out[(int) $ss['id']] = $by_student[(int) $ss['student_id']];
+            }
+        }
+        return $out;
+    }
+
+    /** CBT exams of the semester's session that the course's students sat: [id, exam, from, sat, scored]. */
+    public function cbt_exams(array $course, array $sem)
+    {
+        $ss = $this->cbt_students($course, $sem);
+        if (!$ss) {
+            return array();
+        }
+        return $this->CI->db->select('o.id, o.exam, o.exam_from, COUNT(os.id) AS sat, SUM(os.score IS NOT NULL) AS scored', false)->from('onlineexam_students os')
+            ->join('onlineexam o', 'o.id = os.onlineexam_id')->where_in('os.student_session_id', array_keys($ss))->where('o.session_id', (int) $sem['session_id'])
+            ->group_by(array('o.id', 'o.exam', 'o.exam_from'))->order_by('o.exam_from', 'desc')->get()->result_array();
+    }
+
+    /**
+     * Puts a CBT exam's scores into the course's CA or exam column: scaled to the column's maximum (score / max x
+     * column) or as scored. The other column is kept; students who did not sit it are left as they are.
+     * @return array [saved, errors, not sat]
+     */
+    public function cbt_pull(array $course, array $sem, $exam_id, $column, $scale, $staff_id)
+    {
+        $column = $column === 'exam' ? 'exam' : 'ca';
+        $max = (int) ($column === 'exam' ? $course['exam_max'] : $course['ca_max']);
+        $ss = $this->cbt_students($course, $sem);
+        $input = array();
+        $sat = 0;
+        if ($ss) {
+            foreach ($this->CI->db->select('student_session_id, score, max_score')->where('onlineexam_id', (int) $exam_id)->where_in('student_session_id', array_keys($ss))
+                ->where('score IS NOT NULL', null, false)->get('onlineexam_students')->result_array() as $r) {
+                $s = $ss[(int) $r['student_session_id']];
+                $value = $scale ? ((float) $r['max_score'] > 0 ? (float) $r['score'] / (float) $r['max_score'] * $max : 0.0) : (float) $r['score'];
+                $value = max(0, round($value, 2));
+                $input[(int) $s['rc_id']] = array('ca' => $column === 'ca' ? (string) $value : (string) $s['ca_score'], 'exam' => $column === 'exam' ? (string) $value : (string) $s['exam_score'],
+                    'status' => $s['score_status'] && !in_array($s['score_status'], array('absent'), true) ? $s['score_status'] : 'normal');
+                $sat++;
+            }
+        }
+        list($n, $errors) = $this->save_scores($course, (int) $sem['id'], $input, $staff_id, 'cbt');
+        return array($n, $errors, count($ss) - $sat);
+    }
+
     // ------------------------------------------------------------------ the approval chain
 
     /** Who a member of staff is for results: departments they head, faculties they lead as Dean. */

@@ -40,6 +40,8 @@ class Course_registration
         'nr_valid_years' => '2',
         // pre-degree (Tx_predegree)
         'pd_min_points' => '6',             // the board's best three subjects (A 5 … F 0) needed for the direct entry list
+        // transcript requests (Tx_transcript_requests)
+        'tr_fee' => '0',                    // per copy; 0 = free
     );
     /** The settings on the Course Registrations page (the others are on the Results page). */
     const REGISTRATION_SETTINGS = array('pay_before_registration', 'two_step_approval', 'lecturer_max_units');
