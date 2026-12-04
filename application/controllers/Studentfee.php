@@ -908,6 +908,7 @@ class Studentfee extends Admin_Controller
 
     public function check_deposit($amount)
     {
+        $this->load->library('Portal_dues');
         if (is_numeric($this->input->post('amount')) && is_numeric($this->input->post('amount_discount'))) {
             if ($this->input->post('amount') != "" && $this->input->post('amount_discount') != "") {
                 if ($this->input->post('amount') < 0) {
@@ -926,6 +927,10 @@ class Studentfee extends Admin_Controller
                     $remain_amount = json_decode($remain_amount)->balance;
                     if (convertBaseAmountCurrencyFormat($remain_amount) < $deposit_amount) {
                         $this->form_validation->set_message('check_deposit', $this->lang->line('deposit_amount_can_not_be_greater_than_remaining'));
+                        return false;
+                    } elseif ($deposit_amount < convertBaseAmountCurrencyFormat($remain_amount) - 0.004 && !Portal_dues::part_allowed()) {
+                        // part payments off (Fees > Settings)
+                        $this->form_validation->set_message('check_deposit', 'Part payments are off (Fees > Settings): the amount must be the full ' . amountFormat($remain_amount) . '.');
                         return false;
                     } else {
                         return true;
@@ -999,6 +1004,20 @@ class Studentfee extends Admin_Controller
                     'fee_groups_feetype_id'    => $this->input->post('fee_groups_feetype_id_' . $total_row_value),
                     'amount_detail'            => $json_array,
                 );
+            }
+
+            // part payments off (Fees > Settings): every fee collected is paid in full
+            $this->load->library('Portal_dues');
+            if (!Portal_dues::part_allowed()) {
+                foreach ($collected_array as $c) {
+                    $bal = !empty($c['student_transport_fee_id']) ? $this->getStudentTransportFeetypeBalance($c['student_transport_fee_id'])
+                        : $this->getStuFeetypeBalance($c['fee_groups_feetype_id'], $c['student_fees_master_id']);
+                    $bal = (float) (json_decode($bal)->balance ?? 0);
+                    if ((float) $c['amount_detail']['amount'] < $bal - 0.004) {
+                        echo json_encode(array('status' => 0, 'error' => array('collected_date' => 'Part payments are off (Fees > Settings): each fee must be paid in full.')));
+                        return;
+                    }
+                }
             }
 
             $deposited_fees = $this->studentfeemaster_model->fee_deposit_collections($collected_array);

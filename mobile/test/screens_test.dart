@@ -14,7 +14,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:edusys/screens/scan_screen.dart';
+
 import 'fixtures.dart';
+import 'teacher_test.dart' show teacher, teacherAnswers, types;
 
 final _skip = !Platform.environment.containsKey('SHOTS');
 
@@ -82,6 +85,53 @@ void main() {
       await _shot(tester, '$mode-8-account');
       await tester.tap(find.text('ID Card'));
       await _shot(tester, '$mode-9-idcard');
+    }, skip: _skip);
+  }
+
+  for (final dark in [false, true]) {
+    final mode = dark ? 'dark' : 'light';
+    testWidgets('teacher $mode', (tester) async {
+      if (dark) {
+        tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+        addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+      }
+      final s = await signIn(tester, who: teacher, data: teacherAnswers);
+      await _shot(tester, '$mode-t1-today');
+      await _tab(tester, 'Classes');
+      await _shot(tester, '$mode-t2-classes');
+      await tester.tap(find.text('JSS 2 A'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Chidi Okafor'));
+      await tester.pumpAndSettle();
+      await _shot(tester, '$mode-t3-register');
+      await tester.tap(find.bySemanticsLabel('More'));
+      await _shot(tester, '$mode-t4-register-menu');
+      await tester.tap(find.text('Text Parents or Students…'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+          find.byType(CupertinoTextField), 'Parents of JSS 2 A: the class trip to the museum is on Friday. Please send the consent form.');
+      await _shot(tester, '$mode-t5-message');
+      await tester.pumpWidget(ChangeNotifierProvider<Session>.value(
+        value: s,
+        child: CupertinoApp(
+          debugShowCheckedModeBanner: false,
+          home: ScanScreen(
+            types: [
+              for (final t in types)
+                if (t['qr'] == true) t
+            ],
+            camera: (context, onCode) => GestureDetector(
+              onTap: () => onCode('JA/0042'),
+              child: const DecoratedBox(
+                decoration: BoxDecoration(
+                    gradient:
+                        LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF4A5560), Color(0xFF1E2328)])),
+              ),
+            ),
+          ),
+        ),
+      ));
+      await _shot(tester, '$mode-t6-scan');
     }, skip: _skip);
   }
 

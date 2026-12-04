@@ -128,6 +128,10 @@ class _AccountSheet extends StatelessWidget {
         title: Text(everywhere
             ? 'Every phone signed in to this account, this one included, will need to sign in again.'
             : 'You\'ll need your username and password to sign in again.'),
+        message: s.pending.isEmpty
+            ? null
+            : Text('Attendance for ${s.pending.length == 1 ? 'one class' : '${s.pending.length} classes'} is saved on this phone and not sent yet. '
+                'Signing out deletes it. Go online first to send it.'),
         actions: [
           CupertinoActionSheetAction(
             isDestructiveAction: true,

@@ -763,6 +763,40 @@ class Schsettings extends Admin_Controller
         }
     }
     
+    /** System Settings > App Notifications: which notifications the EduSYS app sends (App_push::KINDS). */
+    public function appnotifications()
+    {
+        if (!$this->rbac->hasPrivilege('general_setting', 'can_view')) {
+            access_denied();
+        }
+        $this->session->set_userdata('top_menu', 'System Settings');
+        $this->session->set_userdata('sub_menu', 'schsettings/index');
+        $this->session->set_userdata('subsub_menu', 'schsettings/appnotifications');
+        $this->load->library('App_push');
+        $row = $this->db->select('id, app_push_off')->get('sch_settings')->row();
+        $data['sch_id'] = $row ? (int) $row->id : 0;
+        $data['off'] = $row ? array_filter(explode(',', (string) $row->app_push_off)) : array();
+        $data['kinds'] = App_push::KINDS;
+        $data['app_users'] = (int) $this->db->select('COUNT(DISTINCT user_type, user_id) AS n', false)->where('expires_at >', date('Y-m-d H:i:s'))
+            ->get('api_tokens')->row('n');
+        $this->load->view('layout/header', $data);
+        $this->load->view('setting/appnotifications', $data);
+        $this->load->view('layout/footer', $data);
+    }
+
+    public function save_appnotifications()
+    {
+        if (!$this->rbac->hasPrivilege('general_setting', 'can_edit')) {
+            echo json_encode(array('status' => 'fail', 'error' => array('Your role cannot change settings.')));
+            return;
+        }
+        $this->load->library('App_push');
+        $on = (array) $this->input->post('on');
+        $off = array_values(array_diff(array_keys(App_push::KINDS), $on));
+        $this->db->update('sch_settings', array('app_push_off' => implode(',', $off)));
+        echo json_encode(array('status' => 1, 'error' => '', 'message' => $this->lang->line('success_message')));
+    }
+
     public function login_page_background()
     {        
         $this->session->set_userdata('top_menu', 'System Settings');

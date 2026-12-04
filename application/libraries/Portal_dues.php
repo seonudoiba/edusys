@@ -66,6 +66,18 @@ class Portal_dues
         return array_values(array_filter($rows));
     }
 
+    /** May a fee be paid in part (Fees > Settings)? Yes unless the school turned it off. */
+    public static function part_allowed()
+    {
+        // read here: Setting_model::getSetting() names its columns and doesn't include this one
+        $db = get_instance()->db;
+        if (!$db->field_exists('fees_part_payment', 'sch_settings')) {
+            return true;
+        }
+        $v = $db->select('fees_part_payment')->order_by('id')->limit(1)->get('sch_settings')->row('fees_part_payment');
+        return $v === null || (int) $v === 1;
+    }
+
     /** Total owed: [amount, fine]. */
     public static function total(array $rows)
     {

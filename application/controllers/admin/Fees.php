@@ -298,6 +298,71 @@ class Fees extends Admin_Controller
     }
 
     /** Sets the term of a charge (fee_session_groups.term), from its page. */
+    /** Payments: transfers to approve, online payments, today's takings, finding a receipt. */
+    public function payments()
+    {
+        if (!$this->rbac->hasPrivilege('collect_fees', 'can_view') && !$this->rbac->hasPrivilege('offline_bank_payments', 'can_view')
+            && !$this->rbac->hasPrivilege('search_fees_payment', 'can_view')) {
+            access_denied();
+        }
+        $online = array();
+        if ($this->db->table_exists('online_fee_payments')) {
+            $online = $this->db->select('o.reference, o.gateway, o.amount, o.status, o.created_at, o.paid_at, st.firstname, st.lastname, st.admission_no')
+                ->from('online_fee_payments o')->join('students st', 'st.id = o.student_id', 'left')->order_by('o.id', 'desc')->limit(15)->get()->result_array();
+        }
+        $this->render('payments', array(
+            'title' => 'Payments',
+            'pending_transfers' => $this->pending_transfers(),
+            'collected_today' => $this->collected_since(date('Y-m-d')),
+            'collected_week' => $this->collected_since(date('Y-m-d', strtotime('-6 days'))),
+            'online' => $online,
+        ), 'payments');
+    }
+
+    /** Set up fees: everything that decides what students owe, in one place. */
+    public function setup()
+    {
+        if (!$this->rbac->hasPrivilege('fees_master', 'can_view') && !$this->rbac->hasPrivilege('fees_type', 'can_view') && !$this->rbac->hasPrivilege('fees_group', 'can_view')) {
+            access_denied();
+        }
+        $this->render('setup', array(
+            'title' => 'Set up fees',
+            'counts' => array(
+                'items' => $this->db->where('is_system', 0)->count_all_results('feetype'),
+                'groups' => $this->db->where('is_system', 0)->count_all_results('fee_groups'),
+                'charges' => $this->db->where('session_id', (int) $this->setting_model->getCurrentSession())->count_all_results('fee_session_groups'),
+            ),
+            'tertiary' => class_exists('Institution', false) && Institution::is_tertiary(),
+        ), 'setup');
+    }
+
+    /** Settings: part payments, bank transfers in the portal, back-dated payments; links to the rest. */
+    public function settings()
+    {
+        $this->need('fees_master', 'can_edit');
+        $this->load->library('Portal_dues');
+        $this->render('settings', array('title' => 'Fee settings', 's' => $this->setting_model->getSetting(), 'part' => Portal_dues::part_allowed()), 'settings');
+    }
+
+    public function save_settings()
+    {
+        $this->need('fees_master', 'can_edit');
+        if ($this->input->method() !== 'post') {
+            show_404();
+        }
+        $row = array(
+            'is_offline_fee_payment' => $this->input->post('is_offline_fee_payment') ? 1 : 0,
+            'offline_bank_payment_instruction' => $this->instruction_html((string) $this->input->post('offline_bank_payment_instruction')),
+            'collect_back_date_fees' => $this->input->post('collect_back_date_fees') ? 1 : 0,
+        );
+        if ($this->db->field_exists('fees_part_payment', 'sch_settings')) {
+            $row['fees_part_payment'] = $this->input->post('fees_part_payment') ? 1 : 0;
+        }
+        $this->db->where('id', (int) $this->sch_setting_detail->id)->update('sch_settings', $row);
+        $this->session->set_flashdata('fees_msg', 'Fee settings saved.');
+        redirect('admin/fees/settings');
+    }
+
     public function term($fsg_id = 0)
     {
         $this->need('fees_master', 'can_edit');
@@ -554,6 +619,13 @@ class Fees extends Admin_Controller
             $out[(int) $r['class_id']]['sections'][(int) $r['section_id']] = $r['section'];
         }
         return $out;
+    }
+
+    /** Plain text typed in Settings keeps its lines; HTML from the classic editor is kept as it is. */
+    private function instruction_html($text)
+    {
+        $text = trim($text);
+        return $text === strip_tags($text) ? nl2br(html_escape($text), false) : $text;
     }
 
     /** Bank transfers parents uploaded that wait for a decision: [count, amount]. */

@@ -61,6 +61,27 @@ class Cron extends MY_Controller
         }
     }
 
+    /**
+     * The app's notifications (App_push): finds new events (absent or late, payments, published report cards,
+     * notices, fees due) and pushes what waits to the phones. Every 2 to 5 minutes:
+     * `php index.php cron_all run apppush`.
+     */
+    public function apppush($key = '')
+    {
+        if (!$this->authorized($key)) {
+            echo "Invalid Key or Direct access is not allowed";
+            return;
+        }
+        $this->load->library('Plan_limits');
+        if (class_exists('Tenant', false) && Tenant::has() && !$this->plan_limits->app_allowed(Tenant::id())) {
+            echo "the app is not in this school's plan\n";
+            return;
+        }
+        $this->load->library('App_push');
+        echo 'found: ' . json_encode($this->app_push->sweep()) . "\n";
+        echo 'pushed: ' . json_encode($this->app_push->send()) . "\n";
+    }
+
     public function student_attendance($key=""){
 
            if (!$this->authorized($key)) {

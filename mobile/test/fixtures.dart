@@ -34,7 +34,7 @@ final ada = {
   'photo': null
 };
 final tolu = {...ada, 'id': 8, 'name': 'Tolu Obi', 'admission_no': 'JA/0051', 'class': 'Primary 4', 'student_session_id': 80};
-final me = {
+final Map<String, Object?> me = {
   'type': 'parent',
   'id': 3,
   'app_role': 'parent',
@@ -227,13 +227,23 @@ final answers = <String, Object>{
   },
 };
 
-Future<Session> signIn(WidgetTester tester, {Size size = const Size(390, 844), Map<String, Object>? data}) async {
+/// Signs in [who] (the parent by default) with the API answering from [data]. [intercept] sees every request
+/// first and may answer it (a POST, no network); returning null leaves it to [data].
+Future<Session> signIn(
+  WidgetTester tester, {
+  Size size = const Size(390, 844),
+  Map<String, Object>? data,
+  Map<String, Object?>? who,
+  Future<http.Response?> Function(http.Request req)? intercept,
+}) async {
   tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  SharedPreferences.setMockInitialValues({'school': jsonEncode(school), 'me': jsonEncode(me)});
+  SharedPreferences.setMockInitialValues({'school': jsonEncode(school), 'me': jsonEncode(who ?? me)});
   FlutterSecureStorage.setMockInitialValues({'token': 't'});
   final session = Session(client: MockClient((req) async {
+    final caught = intercept == null ? null : await intercept(req);
+    if (caught != null) return caught;
     final path = req.url.path.replaceFirst('/api/v1/', '');
     final body = (data ?? answers)[path];
     if (body == null) return http.Response(jsonEncode({'ok': false, 'error': 'not_found', 'message': 'Not here.'}), 404);

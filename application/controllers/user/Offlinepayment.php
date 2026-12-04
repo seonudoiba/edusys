@@ -69,6 +69,24 @@ class Offlinepayment extends Student_Controller
                 $insert_data['student_transport_fee_id']=(!empty($payment_session['student_transport_fee_id'])) ? $payment_session['student_transport_fee_id'] : NULL ;
                 $insert_data['submit_date']=date('Y-m-d H:i:s');
 
+            // part payments off (Fees > Settings): the transfer must cover what is owed
+            $this->load->library('Portal_dues');
+            if (!Portal_dues::part_allowed()) {
+                $owed = null;
+                if ($group_fees) {
+                    $owed = 0.0;
+                    foreach ($group_fees as $fee_record) {
+                        $owed += (float) $fee_record['amount_balance'] + max(0, (float) $fee_record['fine_balance']);
+                    }
+                } elseif (isset($payment_session['total'])) {
+                    $owed = (float) $payment_session['total'] + max(0, (float) ($payment_session['fine_amount_balance'] ?? 0));
+                }
+                if ($owed !== null && (float) $insert_data['amount'] < $owed - 0.004) {
+                    $this->session->set_flashdata('msg', '<div class="alert alert-danger text-left">The school takes fees in full: the transfer must be ' . html_escape(amountFormat($owed)) . '.</div>');
+                    redirect('user/offlinepayment');
+                }
+            }
+
             $img_name = $this->media_storage->fileupload("attachment", upload_root() . "offline_payments/");
 
             $insert_data['attachment']=$img_name;
