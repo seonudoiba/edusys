@@ -12,6 +12,16 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 |	https://codeigniter.com/user_guide/general/hooks.html
 |
 */
+
+// CORS must run first so preflight and error responses still carry headers.
+$hook['pre_system'][] = array(
+    'class'    => 'Cors_hook',
+    'function' => 'handle',
+    'filename' => 'Cors_hook.php',
+    'filepath' => 'hooks'
+);
+
+
 $hook['pre_system'][] = array(
     'class'    => 'maintenance_hook',
     'function' => 'offline_check',
