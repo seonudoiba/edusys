@@ -1,0 +1,67 @@
+# Codemagic (codemagic.io): builds the EduSYS app (mobile/) on Codemagic's Macs and sends the iPhone
+# build to TestFlight. No Mac needed here. Started by hand from Codemagic (no automatic triggers).
+#
+# Set up once in Codemagic (MOBILE_APP_PLAN.md section 8):
+#   1. Team settings > Integrations > Developer Portal: add the App Store Connect API key and name it
+#      "EduSYS App Store Connect" (the name below).
+#   2. Team settings > Code signing identities: generate an Apple Distribution certificate, then fetch the
+#      App Store provisioning profile for ng.edusys.app.
+#   3. This app > Environment variables: APP_STORE_APPLE_ID = the app's Apple ID (App Store Connect >
+#      the app > App Information, a number), group "app_store".
+workflows:
+  ios-testflight:
+    name: iPhone to TestFlight
+    working_directory: mobile
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: EduSYS App Store Connect
+    environment:
+      groups:
+        - app_store
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: ng.edusys.app
+    scripts:
+      - name: Code signing
+        script: xcode-project use-profiles
+      - name: Packages
+        script: flutter pub get
+      - name: Analyze and test
+        script: |
+          flutter analyze
+          flutter test
+      - name: CocoaPods
+        script: cd ios && pod install
+      - name: Build the iPhone app
+        script: |
+          LAST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          flutter build ipa --release \
+            --build-number=$((LAST + 1)) \
+            --export-options-plist=/Users/builder/export_options.plist \
+            --dart-define=EDUSYS_PLATFORM=https://edusys.ng/api/v1/
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  android-apk:
+    name: Android test APK
+    working_directory: mobile
+    max_build_duration: 30
+    instance_type: linux_x2
+    environment:
+      flutter: stable
+    scripts:
+      - name: Packages
+        script: flutter pub get
+      - name: Build the APK
+        script: flutter build apk --release --build-number=$BUILD_NUMBER --dart-define=EDUSYS_PLATFORM=https://edusys.ng/api/v1/
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
