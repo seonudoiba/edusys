@@ -267,6 +267,8 @@ $config['tenancy_tenant_tables'] = array(
     'tx_exam_overrides',
     'tx_exam_seats',
     'tx_exams',
+    'tx_external_candidates',
+    'tx_external_results',
     'tx_faculties',
     'tx_fee_rules',
     'tx_grade_bands',
