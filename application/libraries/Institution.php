@@ -86,6 +86,7 @@ class Institution
         'tertiary/returns' => array('Accreditation & Returns', "('tx_returns', 'can_view')", 'returns', 'index'),
         // a fifth element: only these institution types get the screen (TYPE_SUBMENUS)
         'tertiary/cohorts' => array('Cohorts & Competence', "('tx_cohorts', 'can_view')", 'cohorts', 'index,view,units,assess', array('vocational')),
+        'tertiary/predegree' => array('Pre-degree & Direct Entry', "('tx_predegree', 'can_view')", 'predegree', 'index,candidate', array('pre_degree', 'university', 'polytechnic')),
         'tertiary/feerules' => array('Fees by Programme', "('tx_fees', 'can_view')", 'feerules', 'index'),
     );
     /** permission_category short_code => [name, view, add, edit, delete] */
@@ -111,6 +112,7 @@ class Institution
         'tx_graduation' => array('Graduation: final-year check, clearance, approval, notifications of result', 1, 1, 1, 0),
         'tx_returns' => array('Accreditation and returns (NUC, NBTE, NCCE)', 1, 0, 0, 0),
         'tx_cohorts' => array('Cohorts and competence (vocational): instructors assess their cohorts (edit); add = every cohort, members, certificates', 1, 1, 1, 0),
+        'tx_predegree' => array('Pre-degree and direct entry: board results, direct entry list, registering combinations (add), moving into a degree (edit)', 1, 1, 1, 0),
     );
     /** What the Teacher role (lecturers) gets: [view, add, edit, delete]. */
     const TEACHER_GRANTS = array('tx_my_courses' => array(1, 0, 0, 0), 'tx_registration' => array(1, 0, 1, 0), 'tx_results' => array(1, 0, 0, 0),
@@ -256,7 +258,7 @@ class Institution
             . " || ('tx_results', 'can_view') || ('tx_grading', 'can_view') || ('tx_transcripts', 'can_view') || ('tx_admissions', 'can_view')"
             . " || ('tx_timetable', 'can_view') || ('tx_exams', 'can_view') || ('tx_attendance', 'can_view')"
             . " || ('tx_placements', 'can_view') || ('tx_projects', 'can_view') || ('tx_graduation', 'can_view') || ('tx_returns', 'can_view')"
-            . " || ('tx_cohorts', 'can_view')";
+            . " || ('tx_cohorts', 'can_view') || ('tx_predegree', 'can_view')";
         if (!$menu) {
             $db->insert('sidebar_menus', array('school_id' => $sid, 'permission_group_id' => $group_id, 'icon' => 'fa fa-university', 'menu' => 'Faculties & Courses',
                 'activate_menu' => self::GROUP, 'lang_key' => self::GROUP, 'system_level' => 0, 'level' => $academics ? (int) $academics['level'] : 16,
@@ -358,7 +360,7 @@ class Institution
             'tertiary/registrations' => null, 'tertiary/allocation' => null, 'tertiary/mycourses' => null,
             'tertiary/results' => null, 'tertiary/grading' => null, 'tertiary/transcripts' => null, 'tertiary/admissions' => null,
             'tertiary/venues' => null, 'tertiary/timetable' => null, 'tertiary/exams' => null, 'tertiary/lectures' => null,
-            'tertiary/placements' => null, 'tertiary/projects' => null, 'tertiary/graduation' => null, 'tertiary/returns' => null, 'tertiary/cohorts' => null,
+            'tertiary/placements' => null, 'tertiary/projects' => null, 'tertiary/graduation' => null, 'tertiary/returns' => null, 'tertiary/cohorts' => null, 'tertiary/predegree' => null,
             'admin/teacher/subject_teachers' => 'Assign Course Lecturers', 'admin/timetable/mytimetable' => 'Lecturer Timetables'),
     );
 

@@ -38,6 +38,8 @@ class Course_registration
         'nr_signatory_title' => 'Deputy Registrar',
         'nr_signatory_unit' => 'Examinations and Records Unit',
         'nr_valid_years' => '2',
+        // pre-degree (Tx_predegree)
+        'pd_min_points' => '6',             // the board's best three subjects (A 5 … F 0) needed for the direct entry list
     );
     /** The settings on the Course Registrations page (the others are on the Results page). */
     const REGISTRATION_SETTINGS = array('pay_before_registration', 'two_step_approval', 'lecturer_max_units');
