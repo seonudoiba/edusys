@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
 import 'config.dart';
 import 'models.dart';
+import 'push.dart';
 
 /// Who is signed in at which school: the school (remembered), the token (in the phone's secure
 /// storage), the person (api/v1/me) and, for parents, the child chosen with the switcher.
@@ -27,6 +28,15 @@ class Session extends ChangeNotifier {
   Map<String, dynamic>? me;
   int? childId;
 
+  /// Notifications not read yet (api/v1/me/home unread_notifications, the inbox, pushes while open).
+  int unread = 0;
+
+  void setUnread(int n) {
+    if (n == unread || n < 0) return;
+    unread = n;
+    notifyListeners();
+  }
+
   /// Shown once on the sign-in screen after the server signed this phone out.
   String? signedOutMessage;
 
@@ -36,6 +46,9 @@ class Session extends ChangeNotifier {
   bool get isStaff => type == 'staff';
   bool get isParent => type == 'parent';
   bool get mustChangePassword => me?['must_change_password'] == true;
+
+  /// A K-12 member of staff (classes, attendance, scanning); lecturers get their own screens in phase 6.
+  bool get isTeacher => isStaff && !(school?.higher ?? false);
 
   List<Student> get children {
     if (type == 'parent') return listOf(me?['children']).map(Student.new).toList();
@@ -148,6 +161,7 @@ class Session extends ChangeNotifier {
 
   /// Signs out this phone (or every phone of this person) on the server, then here.
   Future<void> signOut({bool everywhere = false}) async {
+    await Push.forget();
     try {
       await api?.post(everywhere ? 'auth/logout_all' : 'auth/logout');
     } on ApiException {
@@ -169,10 +183,11 @@ class Session extends ChangeNotifier {
     } catch (_) {}
     me = null;
     childId = null;
+    unread = 0;
     if (api != null) api!.token = null;
     await _prefs.remove('me');
     await _prefs.remove('child');
-    for (final k in _prefs.getKeys().where((k) => k.startsWith('c:')).toList()) {
+    for (final k in _prefs.getKeys().where((k) => k.startsWith('c:') || k.startsWith('o:')).toList()) {
       await _prefs.remove(k);
     }
   }
@@ -199,5 +214,70 @@ class Session extends ChangeNotifier {
 
   Future<void> remember(String key, dynamic data) {
     return _prefs.setString('c:$cacheScope:$key', jsonEncode({'at': DateTime.now().toIso8601String(), 'data': data}));
+  }
+
+  // ------------------------------------------------------------------ attendance taken offline
+
+  /// Registers saved on this phone while offline, by class, section and day (the latest wins), sent by
+  /// [sendPending] when the school's server answers again. Each: {body, at}.
+  Map<String, Map<String, dynamic>> get pending {
+    final s = _prefs.getString('o:$cacheScope');
+    if (s == null) return {};
+    try {
+      return (jsonDecode(s) as Map).map((k, v) => MapEntry('$k', Map<String, dynamic>.from(v as Map)));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  static String registerKey(dynamic classId, dynamic sectionId, String date) => '$classId-$sectionId-$date';
+
+  Future<void> queueAttendance(Map<String, dynamic> body) async {
+    final p = pending;
+    p[registerKey(body['class_id'], body['section_id'], '${body['date']}')] = {'body': body, 'at': DateTime.now().toIso8601String()};
+    await _prefs.setString('o:$cacheScope', jsonEncode(p));
+    notifyListeners();
+  }
+
+  Future<void> dropPending(String key) async {
+    final p = pending..remove(key);
+    if (p.isEmpty) {
+      await _prefs.remove('o:$cacheScope');
+    } else {
+      await _prefs.setString('o:$cacheScope', jsonEncode(p));
+    }
+    notifyListeners();
+  }
+
+  bool _sending = false;
+
+  /// Why a register saved offline was refused when it was sent, shown once by the Classes screen.
+  String? pendingNote;
+
+  /// Sends what was saved offline. Stops at the first offline answer; a register the server refuses (the
+  /// class is no longer theirs, a student left) is dropped, as sending it again would fail the same way.
+  /// Returns how many were sent.
+  Future<int> sendPending() async {
+    if (_sending || api == null || !signedIn) return 0;
+    _sending = true;
+    var sent = 0;
+    try {
+      for (final e in pending.entries) {
+        try {
+          await api!.post('classes/attendance', Map<String, dynamic>.from(e.value['body'] as Map));
+          sent++;
+          await dropPending(e.key);
+        } on ApiException catch (x) {
+          if (x.offline || x.status >= 500 || x.status == 401) break;
+          final b = e.value['body'] as Map;
+          pendingNote =
+              'The attendance for ${b['label'] ?? 'a class'} on ${niceDate(b['date'])}, saved on this phone, was not accepted: ${x.message}';
+          await dropPending(e.key);
+        }
+      }
+    } finally {
+      _sending = false;
+    }
+    return sent;
   }
 }

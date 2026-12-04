@@ -137,6 +137,43 @@ abstract class Api_Controller extends MY_Controller
         return $this->who;
     }
 
+    // ------------------------------------------------------------------ staff: role and permissions
+
+    /** The staff member's role: ['id', 'name', 'is_superadmin'], or null (no role). */
+    protected function staff_role()
+    {
+        static $role = false;
+        if ($role === false) {
+            $role = $this->db->select('roles.id, roles.name, roles.is_superadmin')->from('staff_roles')->join('roles', 'roles.id = staff_roles.role_id')
+                ->where('staff_roles.staff_id', $this->who['id'])->get()->row_array() ?: null;
+        }
+        return $role;
+    }
+
+    /** What the website's Rbac::hasPrivilege answers for this staff member (a super admin may do everything). */
+    protected function staff_can($category, $permission = 'can_view')
+    {
+        $role = $this->staff_role();
+        if (!$role) {
+            return false;
+        }
+        if (!empty($role['is_superadmin']) || $role['name'] === 'Super Admin') {
+            return true;
+        }
+        $row = $this->db->select('roles_permissions.' . $permission . ' AS allowed')->from('roles_permissions')
+            ->join('permission_category', 'permission_category.id = roles_permissions.perm_cat_id')
+            ->where('roles_permissions.role_id', (int) $role['id'])->where('permission_category.short_code', $category)->get()->row();
+        return $row && (int) $row->allowed === 1;
+    }
+
+    /** 403 unless the staff member has the permission. */
+    protected function need_permission($category, $permission = 'can_view')
+    {
+        if (!$this->staff_can($category, $permission)) {
+            $this->fail(403, 'no_permission', 'Your role does not allow this. Ask the school\'s admin.');
+        }
+    }
+
     /** Students and parents: the school lets them in (as the website: setup fee only, not paid, portal switched off). */
     protected function need_portal_open($type)
     {

@@ -8,9 +8,10 @@ require_once APPPATH . 'core/Api_Controller.php';
  * The signed-in person.
  *
  *   GET api/v1/me                    who they are (Api_people::describe): role, name, photo, school, children
- *   GET api/v1/me/home[?student_id=] the home screen in one call:
+ *   GET api/v1/me/home[?student_id=] the home screen in one call (with unread_notifications):
  *        student or parent: the student, today's attendance, fees owed, latest notices
- *        staff: latest notices, the classes they are class teacher of
+ *        staff: latest notices, the classes they are class teacher of; at a primary or secondary school also
+ *        today's periods and their own classes with today's attendance progress (Api_teacher)
  */
 class Me extends Api_Controller
 {
@@ -26,13 +27,23 @@ class Me extends Api_Controller
         $this->need_user();
         $setting = $this->setting_model->getSetting();
         $today = date('Y-m-d');
-        $out = array('date' => $today, 'currency_symbol' => (string) $setting->currency_symbol);
+        $out = array('date' => $today, 'currency_symbol' => (string) $setting->currency_symbol,
+            'unread_notifications' => (int) $this->db->where('user_type', $this->who['type'])->where('user_id', $this->who['id'])
+                ->where('read_at IS NULL', null, false)->count_all_results('api_notifications'));
         if ($this->who['type'] === 'staff') {
             $out['notices'] = $this->notices('staff', 3);
             $out['class_teacher_of'] = $this->db->select('classes.id AS class_id, classes.class, sections.id AS section_id, sections.section')
                 ->from('class_teacher')->join('classes', 'classes.id = class_teacher.class_id')->join('sections', 'sections.id = class_teacher.section_id')
                 ->where('class_teacher.staff_id', $this->who['id'])->where('class_teacher.session_id', (int) $setting->session_id)
                 ->get()->result_array();
+            $this->load->library('Api_people');
+            if ($this->api_people->kind() !== 'higher') {
+                $this->load->library('Api_teacher');
+                $out['periods'] = $this->api_teacher->periods($this->who['id']);
+                $out['my_classes'] = $this->staff_can('student_attendance', 'can_view')
+                    ? array_values(array_filter($this->api_teacher->classes($this->who['id'], $this->staff_role(), true), function ($c) { return $c['mine']; }))
+                    : array();
+            }
             $this->ok($out);
             return;
         }

@@ -8,15 +8,22 @@ import '../ui/theme.dart';
 import '../widgets.dart';
 import 'account_sheet.dart';
 import 'attendance_screen.dart';
+import 'inbox_screen.dart';
 import 'notices_screen.dart';
+import 'register_screen.dart';
+import 'scan_screen.dart';
+import 'teacher_parts.dart';
 
 /// Today (api/v1/me/home). A student or parent: the student, what is owed, today's attendance, the
 /// latest notices. Staff: their classes and the latest notices.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onOpen});
+  const HomeScreen({super.key, required this.onOpen, required this.onNotification});
 
   /// Switches tab by name: fees, results, attendance, notices.
   final void Function(String name) onOpen;
+
+  /// Opens what a notification is about (Shell).
+  final void Function(Map<String, dynamic> data) onNotification;
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +32,21 @@ class HomeScreen extends StatelessWidget {
       title: 'Today',
       path: 'me/home',
       query: s.childQuery,
-      trailing: const AccountButton(),
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+        InboxButton(
+          onPressed: () => Navigator.of(context).push(CupertinoPageRoute<void>(builder: (_) => InboxScreen(onOpen: onNotification))),
+        ),
+        const SizedBox(width: 4),
+        const AccountButton(),
+      ]),
       builder: (context, data, reload) {
         final d = Map<String, dynamic>.from(data as Map);
+        if (d.containsKey('unread_notifications')) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => s.setUnread(toInt(d['unread_notifications'])));
+        }
         return [
           SliverToBoxAdapter(child: _DateLine(date: '${d['date'] ?? ''}')),
-          if (s.isStaff) ..._staff(context, s, d) else ..._family(context, s, d),
+          if (s.isStaff) ..._staff(context, s, d, reload) else ..._family(context, s, d),
           SliverToBoxAdapter(child: SectionHeader('Latest Notices', action: 'See All', onAction: () => onOpen('notices'))),
           SliverToBoxAdapter(child: _notices(context, d['notices'])),
         ];
@@ -97,10 +113,13 @@ class HomeScreen extends StatelessWidget {
 
   // ---------------------------------------------------------------- staff
 
-  List<Widget> _staff(BuildContext context, Session s, Map<String, dynamic> d) {
+  List<Widget> _staff(BuildContext context, Session s, Map<String, dynamic> d, Future<void> Function() reload) {
     final me = s.me ?? const {};
-    final classes = listOf(d['class_teacher_of']);
     final line = [me['role'], me['designation']].where((v) => v != null && '$v'.isNotEmpty).join(' · ');
+    final periods = listOf(d['periods']);
+    final mine = listOf(d['my_classes']);
+    final known = s.cached('classes')?.data;
+    final canScan = s.isTeacher && known is Map && known['can'] is Map && (known['can'] as Map)['scan'] == true;
     return [
       SliverToBoxAdapter(
         child: Surface(
@@ -116,36 +135,69 @@ class HomeScreen extends StatelessWidget {
           ]),
         ),
       ),
-      if (classes.isNotEmpty) ...[
-        const SliverToBoxAdapter(child: SectionHeader('Your Classes')),
+      if (periods.isNotEmpty) ...[
+        SliverToBoxAdapter(child: SectionHeader(periods.length == 1 ? 'Your Period Today' : 'Your ${periods.length} Periods Today')),
         SliverToBoxAdapter(
-          child: Rows(inset: 60, children: [
-            for (final c in classes)
-              Row2(
-                title: '${c['class']} ${c['section']}',
-                subtitle: 'Class teacher',
-                leading: Glyph(CupertinoIcons.person_2_fill, color: Palette.teal(context)),
-              ),
+          child: Rows(inset: 82, children: [
+            for (final p in periods) _PeriodRow(p: p, canOpen: mine.isNotEmpty, onSaved: reload),
           ]),
         ),
       ],
-      SliverToBoxAdapter(
-        child: Surface(
-          margin: const EdgeInsets.fromLTRB(Metrics.gutter, 20, Metrics.gutter, 0),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(CupertinoIcons.sparkles, color: Palette.accent(context), size: 22),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                s.appRole == 'lecturer'
-                    ? 'Your lectures, course lists and lecture attendance are coming to the app. Until then, use the school\'s website.'
-                    : 'Taking attendance, scanning ID cards and messaging a class are coming to the app. Until then, use the school\'s website.',
-                style: TextStyles.subheadline.copyWith(color: Palette.secondary(context)),
-              ),
-            ),
-          ]),
+      if (mine.isNotEmpty) ...[
+        SliverToBoxAdapter(child: SectionHeader('Attendance', action: 'All Classes', onAction: () => onOpen('classes'))),
+        SliverToBoxAdapter(
+          child: Rows(inset: 60, children: [for (final c in mine) ClassRow(c: c, previous: 'Today', onSaved: reload)]),
         ),
-      ),
+      ] else if (s.isTeacher)
+        SliverToBoxAdapter(
+          child: Surface(
+            margin: const EdgeInsets.fromLTRB(Metrics.gutter, 20, Metrics.gutter, 0),
+            onTap: () => onOpen('classes'),
+            child: Row(children: [
+              Glyph(CupertinoIcons.person_3_fill, color: Palette.teal(context), size: 34),
+              const SizedBox(width: 14),
+              Expanded(child: Text('Classes and Attendance', style: TextStyles.body.copyWith(color: Palette.label(context)))),
+              Icon(CupertinoIcons.chevron_right, size: 15, color: Palette.tertiary(context)),
+            ]),
+          ),
+        ),
+      if (canScan)
+        SliverToBoxAdapter(
+          child: Surface(
+            margin: const EdgeInsets.fromLTRB(Metrics.gutter, Metrics.gap, Metrics.gutter, 0),
+            onTap: () => Navigator.of(context, rootNavigator: true).push(CupertinoPageRoute<void>(
+              fullscreenDialog: true,
+              builder: (_) => ScanScreen(types: listOf(known['qr_types'])),
+            )),
+            child: Row(children: [
+              Glyph(CupertinoIcons.qrcode_viewfinder, color: Palette.indigo(context), size: 34),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Scan ID Cards', style: TextStyles.body.copyWith(color: Palette.label(context))),
+                  Text('Mark students present at the gate or the door', style: TextStyles.footnote.copyWith(color: Palette.secondary(context))),
+                ]),
+              ),
+              Icon(CupertinoIcons.chevron_right, size: 15, color: Palette.tertiary(context)),
+            ]),
+          ),
+        ),
+      if (!s.isTeacher)
+        SliverToBoxAdapter(
+          child: Surface(
+            margin: const EdgeInsets.fromLTRB(Metrics.gutter, 20, Metrics.gutter, 0),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(CupertinoIcons.sparkles, color: Palette.accent(context), size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Your lectures, course lists and lecture attendance are coming to the app. Until then, use the school\'s website.',
+                  style: TextStyles.subheadline.copyWith(color: Palette.secondary(context)),
+                ),
+              ),
+            ]),
+          ),
+        ),
     ];
   }
 
@@ -166,6 +218,68 @@ class HomeScreen extends StatelessWidget {
           )),
         ),
     ]);
+  }
+}
+
+/// A period of the teacher's day: the time, the subject, the class and room; "Now" while it runs.
+class _PeriodRow extends StatelessWidget {
+  const _PeriodRow({required this.p, required this.canOpen, required this.onSaved});
+
+  final Map<String, dynamic> p;
+  final bool canOpen;
+  final Future<void> Function() onSaved;
+
+  static int _minutes(String hhmm) {
+    final parts = hhmm.split(':');
+    return parts.length == 2 ? (int.tryParse(parts[0]) ?? 0) * 60 + (int.tryParse(parts[1]) ?? 0) : 0;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final m = now.hour * 60 + now.minute;
+    final from = _minutes('${p['time_from']}'), to = _minutes('${p['time_to']}');
+    final running = m >= from && m < to;
+    final over = m >= to && to > 0;
+    final subject = '${p['subject'] ?? ''}'.isEmpty ? 'Period' : '${p['subject']}';
+    final room = '${p['room'] ?? ''}'.trim();
+    // "Room 12", but "Lab 2" and "Hall B" as they are
+    final where = [classLabel(p), if (room.isNotEmpty) RegExp(r'^\d').hasMatch(room) ? 'Room $room' : room].join(' · ');
+    final time = SizedBox(
+      width: 52,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('${p['time_from']}',
+            style: TextStyles.subheadline.merge(TextStyles.tabular).copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: running ? Palette.accent(context) : (over ? Palette.secondary(context) : Palette.label(context)),
+                )),
+        Text('${p['time_to']}', style: TextStyles.footnote.merge(TextStyles.tabular).copyWith(color: Palette.secondary(context))),
+      ]),
+    );
+    return Row2(
+      title: subject,
+      titleStyle: over ? TextStyles.body.copyWith(color: Palette.secondary(context)) : null,
+      subtitle: where,
+      leading: Row(mainAxisSize: MainAxisSize.min, children: [
+        time,
+        Container(
+            width: 3,
+            height: 34,
+            decoration: BoxDecoration(
+              color: running ? Palette.accent(context) : Palette.of(context, CupertinoColors.systemFill),
+              borderRadius: BorderRadius.circular(2),
+            )),
+      ]),
+      trailing: running ? Pill('Now', color: Palette.accent(context)) : null,
+      onTap: canOpen
+          ? () async {
+              final saved = await Navigator.of(context).push<bool>(CupertinoPageRoute(
+                builder: (_) => RegisterScreen(classInfo: Map<String, dynamic>.from(p), previous: 'Today'),
+              ));
+              if (saved == true) await onSaved();
+            }
+          : null,
+    );
   }
 }
 

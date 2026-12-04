@@ -42,7 +42,9 @@ workflows:
           flutter build ipa --release \
             --build-number=$((LAST + 1)) \
             --export-options-plist=/Users/builder/export_options.plist \
-            --dart-define=EDUSYS_PLATFORM=https://edusys.ng/api/v1/
+            --dart-define=EDUSYS_PLATFORM=https://edusys.ng/api/v1/ \
+            --dart-define=FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID:-} --dart-define=FIREBASE_SENDER_ID=${FIREBASE_SENDER_ID:-} \
+            --dart-define=FIREBASE_API_KEY=${FIREBASE_API_KEY:-} --dart-define=FIREBASE_IOS_APP_ID=${FIREBASE_IOS_APP_ID:-}
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
@@ -88,6 +90,10 @@ workflows:
       - name: Packages
         script: flutter pub get
       - name: Build the APK
-        script: flutter build apk --release --build-number=$BUILD_NUMBER --dart-define=EDUSYS_PLATFORM=https://edusys.ng/api/v1/
+        script: |
+          # push works when the Firebase values are set as environment variables in Codemagic (see push.dart)
+          flutter build apk --release --build-number=$BUILD_NUMBER --dart-define=EDUSYS_PLATFORM=https://edusys.ng/api/v1/ \
+            --dart-define=FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID:-} --dart-define=FIREBASE_SENDER_ID=${FIREBASE_SENDER_ID:-} \
+            --dart-define=FIREBASE_API_KEY=${FIREBASE_API_KEY:-} --dart-define=FIREBASE_ANDROID_APP_ID=${FIREBASE_ANDROID_APP_ID:-}
     artifacts:
       - build/app/outputs/flutter-apk/app-release.apk

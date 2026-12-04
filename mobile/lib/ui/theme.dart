@@ -404,7 +404,10 @@ class Row2 extends StatelessWidget {
         if (leading != null) ...[leading!, const SizedBox(width: 14)],
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: (titleStyle ?? TextStyles.body).copyWith(color: Palette.label(context))),
+            Text(title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: titleStyle?.color != null ? titleStyle : (titleStyle ?? TextStyles.body).copyWith(color: Palette.label(context))),
             if (subtitle != null && subtitle!.isNotEmpty) ...[
               const SizedBox(height: 2),
               Text(subtitle!,

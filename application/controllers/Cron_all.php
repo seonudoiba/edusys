@@ -9,6 +9,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
  *   php index.php cron_all run              # daily jobs (Cron::index: fee and event reminders, scheduled messages)
  *   php index.php cron_all run student_attendance
  *   php index.php cron_all run schedulesmsemails
+ *   php index.php cron_all run apppush      # the app's notifications (App_push), every 2 to 5 minutes
  *   php index.php cron_all schools          # list the schools a run would cover
  *
  * Each school runs in its own PHP process (`php index.php cron <task>` with EDUSYS_SCHOOL_ID),
@@ -22,7 +23,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 class Cron_all extends CI_Controller
 {
     /** Cron methods that may be run for all schools (autobackup is a platform task now). */
-    const TASKS = array('index', 'student_attendance', 'feereminder', 'eventreminder', 'schedulesmsemails');
+    const TASKS = array('index', 'student_attendance', 'feereminder', 'eventreminder', 'schedulesmsemails', 'apppush');
 
     public function __construct()
     {
