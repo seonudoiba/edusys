@@ -12,6 +12,7 @@ class Cors_hook
             'http://127.0.0.1:8080',
             'http://edusys_ng.test',
             'https://edusys_ng.test',
+            'https://localhost:8080',
             'https://edusys.ng',
             'https://www.edusys.ng',
         );
