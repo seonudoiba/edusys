@@ -35,7 +35,7 @@ $areas = array(
         'Fees by class, level or programme, with discounts and fines, online payment, reminders, income, expenses and payroll.',
         'card_fees'),
     array('book', 'yellow', 'Teaching and learning',
-        'Classes, timetables, lesson plans, homework, examinations, results, transcripts and online tests (CBT) — for K-12 and for semester- and session-based institutions.',
+        'Classes, timetables, lesson plans, homework, examinations, results, transcripts and online tests (CBT) for K-12 and for semester- and session-based institutions.',
         'card_teaching'),
     array('badge', 'red', 'Staff and faculties',
         'Staff records, leave and attendance, with roles that decide what each person can see and do. Faculties, departments, and programme coordinators.',
@@ -44,7 +44,7 @@ $areas = array(
         'Notices, email, SMS and chat to a class, a department, a faculty or the whole institution, plus a shared calendar.',
         'card_comms'),
     array('globe', 'green', 'Your institution\'s website',
-        'A website at your own address, with news, events and gallery kept up to date from the system — for schools, colleges and universities alike.',
+        'A website at your own address, with news, events and gallery kept up to date from the system for schools, colleges and universities alike.',
         'card_website'),
 );
 $trust = array(
@@ -67,7 +67,7 @@ $why = array(
     array('Compliance-ready from day one',
         'Audit trails, role-based access and a privacy policy your board will ask about.'),
     array('Connects to your systems',
-        'Payment gateways, SMS, email, Zoom and Google Meet — no rip-and-replace.'),
+        'Payment gateways, SMS, email, Zoom and Google Meet no rip-and-replace.'),
     array('Priced for growth',
         'Per student, per term, with a one-time setup fee. New students add at your current rate.'),
 );
@@ -81,13 +81,13 @@ $quotes = array(
 );
 $faqs = array(
     'How is the price worked out?' =>
-        '<p>You pay per student, per term, at a rate set by the size of your institution, plus a one-time fee for implementation and training. You can pay each term or for the year; the price per student is the same. Institutions without terms — colleges, polytechnics and universities — count a session as three terms. <a href="' . site_url('plans') . '">See pricing</a>.</p>',
+        '<p>You pay per student, per term, at a rate set by the size of your institution, plus a one-time fee for implementation and training. You can pay each term or for the year; the price per student is the same. Institutions without terms colleges, polytechnics and universities — count a session as three terms. <a href="' . site_url('plans') . '">See pricing</a>.</p>',
     'Is EduSYS only for primary and secondary schools?' =>
         '<p>No. Colleges of education, polytechnics, universities, and vocational or technical institutions use the same platform for admissions, fees, staff, attendance, CBT, hostel, library, communication and their website. <a href="' . site_url('page/contact-us') . '">Talk to us</a> about how your institution runs its sessions, semesters and results.</p>',
     'Does EduSYS handle semesters, GPA and transcripts?' =>
         '<p>Yes. Institutions can run academic sessions with semesters, courses and credit units, and produce GPA, CGPA and transcripts, alongside the term-based model used by primary and secondary schools.</p>',
     'Can parents and students pay fees online?' =>
-        '<p>Yes. They pay online by card or bank transfer, and each payment is recorded against the right student with a receipt. Institutions can also accept direct bank transfers and confirm them from the uploaded receipt — this works for K-12 fees, departmental fees and tuition alike.</p>',
+        '<p>Yes. They pay online by card or bank transfer, and each payment is recorded against the right student with a receipt. Institutions can also accept direct bank transfers and confirm them from the uploaded receipt this works for K-12 fees, departmental fees and tuition alike.</p>',
     'Does each institution get its own website?' =>
         '<p>Yes. Each school, college or university runs on its own web address, with its own data, staff, branding and public website. Staff, parents and students sign in there.</p>',
     'Is our data kept separate from other institutions?' =>
@@ -162,7 +162,7 @@ $faqs = array(
         </div>
         <ol class="steps">
             <li><h3>Before resumption</h3><p>Take applications and admissions online, place students in classes, levels or programmes, set fees and timetables, and issue ID cards and matriculation numbers.</p></li>
-            <li><h3>Through the session</h3><p>Mark attendance, set homework and assignments, plan lessons and collect fees — by class, department or faculty. Payments made online are recorded against the right student.</p></li>
+            <li><h3>Through the session</h3><p>Mark attendance, set homework and assignments, plan lessons and collect fees by class, department or faculty. Payments made online are recorded against the right student.</p></li>
             <li><h3>Examinations and results</h3><p>Run exams and CBT, enter marks, publish results, compute GPA/CGPA and transcripts for tertiary institutions, and see the session's income and expenses.</p></li>
         </ol>
     </div>
@@ -193,7 +193,7 @@ $faqs = array(
             <div>
                 <p class="eyebrow">Admissions</p>
                 <h2>Admissions that start on your website.</h2>
-                <p>Applicants apply online with the questions you choose, pay the form or application fee, and follow their application. You review, admit and place students without typing their details twice — from Primary 1 to ND, HND and degree programmes.</p>
+                <p>Applicants apply online with the questions you choose, pay the form or application fee, and follow their application. You review, admit and place students without typing their details twice from Primary 1 to ND, HND and degree programmes.</p>
                 <ul class="checks">
                     <li><?php echo pf_icon('check'); ?>Your own form: fields, questions, classes or programmes, and dates</li>
                     <li><?php echo pf_icon('check'); ?>Form or application fee paid online or by transfer</li>
@@ -212,8 +212,8 @@ $faqs = array(
             <div>
                 <p class="eyebrow">Results and transcripts</p>
                 <h2>From CA marks to GPA, CGPA and transcripts.</h2>
-                <p>For primary and secondary schools, compute CA and exam totals and publish termly results. For tertiary institutions, run courses, credit units and semesters, and generate GPA, CGPA and printable transcripts — while keeping every record under one roof.</p>
-                <ul class="checks">
+                <p>For primary and secondary schools, compute CA and exam totals and publish termly results. For tertiary institutions, run courses, credit units and semesters, and generate GPA, CGPA and printable transcriptswhile keeping every record under one roof.</p>
+                <ul class="checks"> — 
                     <li><?php echo pf_icon('check'); ?>CA, exam and grade computation per class or course</li>
                     <li><?php echo pf_icon('check'); ?>Semester, credit unit and GPA/CGPA support for tertiary institutions</li>
                     <li><?php echo pf_icon('check'); ?>Printable transcripts and result sheets</li>
@@ -265,7 +265,7 @@ $faqs = array(
         <div class="section-head">
             <p class="eyebrow">Pricing</p>
             <h2>Priced by the size of your institution.</h2>
-            <p>Pay each term or for the year; the price per student is the same. The implementation and training fee is paid once. Institutions without terms — colleges, polytechnics and universities — count a session as three terms, and multi-campus or multi-faculty institutions are priced the same way.</p>
+            <p>Pay each term or for the year; the price per student is the same. The implementation and training fee is paid once. Institutions without termscolleges, polytechnics and universities — count a session as three terms, and multi-campus or multi-faculty institutions are priced the same way.</p>
         </div>
         <div class="price-card scroll">
             <table class="prices">
