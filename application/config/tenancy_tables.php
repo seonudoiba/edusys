@@ -256,6 +256,7 @@ $config['tenancy_tenant_tables'] = array(
     'transport_route',
     'tx_advisers',
     'tx_applications',
+    'tx_award_titles',
     'tx_class_bands',
     'tx_cohort_members',
     'tx_cohorts',
