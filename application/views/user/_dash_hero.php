@@ -83,6 +83,21 @@ if (!empty($student_data['image'])) {
                 </div>
             </div>
             <div class="sd-qa">
+                <?php
+                $ob_summary = null;
+                if (class_exists('Institution', false) && Institution::is_tertiary()) {
+                    $sp_ci_ob = get_instance();
+                    $sp_ci_ob->load->library('Tx_onboarding');
+                    $ob_sid = (int) $this->customlib->getStudentSessionUserID();
+                    if ($sp_ci_ob->tx_onboarding->is_fresher_eligible($ob_sid)) {
+                        $ob_units = $sp_ci_ob->tx_onboarding->units(true);
+                        $ob_records = $sp_ci_ob->tx_onboarding->student_records($ob_sid);
+                        $ob_summary = Tx_onboarding::summary($ob_units, $ob_records);
+                    }
+                }
+                if ($ob_summary !== null) { ?>
+                    <a href="<?php echo site_url('user/onboarding'); ?>"><i class="fa fa-clipboard"></i>Freshers reg.</a>
+                <?php } ?>
                 <a href="<?php echo site_url('user/user/getfees'); ?>"><i class="fa fa-money"></i>Pay fees</a>
                 <a href="<?php echo site_url('user/onlineexam'); ?>"><i class="fa fa-laptop"></i>CBT exams</a>
                 <a href="<?php echo site_url('user/cbse/exam/reportcards'); ?>"><i class="fa fa-file-text-o"></i>Report cards</a>
@@ -92,6 +107,13 @@ if (!empty($student_data['image'])) {
         </div>
     </div>
     <div class="sd-kpis">
+        <?php if (!empty($ob_summary) && $ob_summary['total'] > 0) { ?>
+        <a class="sd-kpi<?php echo $ob_summary['returned'] > 0 ? ' warn' : ''; ?>" href="<?php echo site_url('user/onboarding'); ?>" style="animation-delay:.02s">
+            <div class="ic" style="background:linear-gradient(135deg,#2563eb,#1d4ed8)"><i class="fa fa-clipboard"></i></div>
+            <small>Freshers registration</small><b><?php echo (int) $ob_summary['cleared']; ?> / <?php echo (int) $ob_summary['total']; ?></b>
+            <span><?php echo $ob_summary['complete'] ? 'All cleared · print certificate' : ($ob_summary['returned'] ? (int) $ob_summary['returned'] . ' returned for correction' : 'Medicals, registry &amp; clearance'); ?></span>
+        </a>
+        <?php } ?>
         <a class="sd-kpi<?php echo $kpi_fees['overdue'] > 0 ? ' warn' : ''; ?>" href="<?php echo site_url('user/user/getfees'); ?>" style="animation-delay:.05s">
             <div class="ic" style="background:linear-gradient(135deg,#10b981,#059669)"><i class="fa fa-money"></i></div>
             <small>Fees to pay</small><b><?php echo $money($kpi_fees['balance']); ?></b>

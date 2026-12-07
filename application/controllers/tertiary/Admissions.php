@@ -120,7 +120,7 @@ class Admissions extends Tx_Controller
                 list($sid, $error) = $this->tx_admissions->enrol($app, $staff);
                 if (!$error) {
                     $matric = $this->db->select('admission_no')->where('id', $sid)->get('students')->row('admission_no');
-                    $this->done($back, 'Enrolled. Matric number ' . $matric . '. The student\'s login details are on their profile (Students).');
+                    $this->done($back, 'Enrolled. Matric number ' . $matric . '. The student\'s login details are on their profile (Students), and their Freshers Registration checklist is now open.');
                 }
                 break;
             default:

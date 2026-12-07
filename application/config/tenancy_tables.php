@@ -284,6 +284,8 @@ $config['tenancy_tenant_tables'] = array(
     'tx_lectures',
     'tx_levels',
     'tx_logbook',
+    'tx_onboarding_records',
+    'tx_onboarding_units',
     'tx_placements',
     'tx_programme_courses',
     'tx_programmes',
