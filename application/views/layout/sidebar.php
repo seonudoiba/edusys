@@ -55,6 +55,15 @@ if (!function_exists('sidebar_submenu_icon')) {
             'search_due_fees' => 'fa-exclamation-circle', 'search_fees_payment' => 'fa-search-plus',
             'class_results' => 'fa-th-list', 'cbt_by_class' => 'fa-th-large', 'comment_bank' => 'fa-commenting-o',
             'broadsheet' => 'fa-table', 'result_checker_pins' => 'fa-key', 'promotion_engine' => 'fa-level-up',
+            'tx_admissions' => 'fa-user-plus', 'tx_students' => 'fa-users', 'tx_predegree' => 'fa-exchange',
+            'tx_feerules' => 'fa-money', 'tx_structure' => 'fa-university', 'tx_programmes' => 'fa-graduation-cap',
+            'tx_levels' => 'fa-sort-numeric-asc', 'tx_semesters' => 'fa-calendar-o', 'tx_courses' => 'fa-book',
+            'tx_curriculum' => 'fa-list-alt', 'tx_allocation' => 'fa-user-circle-o', 'tx_registrations' => 'fa-check-square-o',
+            'tx_mycourses' => 'fa-bookmark-o', 'tx_cohorts' => 'fa-wrench', 'tx_venues' => 'fa-building-o',
+            'tx_timetable' => 'fa-table', 'tx_exams' => 'fa-calendar-check-o', 'tx_lectures' => 'fa-check-square-o',
+            'tx_placements' => 'fa-briefcase', 'tx_projects' => 'fa-folder-open-o', 'tx_results' => 'fa-trophy',
+            'tx_grading' => 'fa-star-half-o', 'tx_complaints' => 'fa-commenting-o', 'tx_evaluation' => 'fa-star-o',
+            'tx_transcripts' => 'fa-file-text-o', 'tx_graduation' => 'fa-graduation-cap', 'tx_returns' => 'fa-bar-chart',
         );
         static $by_word = array('report' => 'fa-bar-chart', 'setting' => 'fa-cog', 'attend' => 'fa-check-square-o', 'fee' => 'fa-money', 'exam' => 'fa-file-text-o',
             'student' => 'fa-user', 'staff' => 'fa-id-badge', 'mail' => 'fa-envelope-o', 'sms' => 'fa-mobile', 'book' => 'fa-book', 'search' => 'fa-search',
@@ -100,6 +109,7 @@ if (!function_exists('sidebar_submenu_icon')) {
                     <i class="fa fa-tachometer"></i> <span><?php echo $this->lang->line('dashboard') ?: 'Dashboard'; ?></span>
                 </a>
             </li>
+           
 
             <!-- //==================sidebar dynamic======================= -->
             <?php
