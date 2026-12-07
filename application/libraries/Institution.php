@@ -56,40 +56,70 @@ class Institution
     );
 
     /** Screens for primary and secondary schools only, hidden for a higher institution: sub-menu addresses. */
-    const K12_SUBMENUS = array('classes', 'sections', 'admin/subjectgroup', 'admin/subject', 'admin/teacher/assign_class_teacher');
-    /** ...and whole menus (lang_key): Report Cards (results come in phase 3). */
-    const K12_MENUS = array('cbse_exam');
+    const K12_SUBMENUS = array(
+        'classes', 'sections', 'admin/subjectgroup', 'admin/subject', 'admin/teacher/assign_class_teacher',
+        'admin/teacher/subject_teachers', 'admin/timetable/classreport', 'admin/timetable/mytimetable', 'admin/stdtransfer',
+        'student/multiclass', 'admin/schoolhouse', 'admin/staff/rating',
+        'attendencereports/attendance', 'report/lesson_plan', 'homework/homeworkordailyassignmentreport',
+    );
+    /** ...and whole menus (lang_key) hidden for higher institutions and restored if switched back to secondary. */
+    const K12_MENUS = array(
+        'cbse_exam', 'academics', 'attendance', 'qr_code_attendance', 'lesson_plan', 'homework', 'behaviour_records',
+    );
 
-    /** Faculties & Courses: url => [label, permission, controller, methods] */
+    /**
+     * Higher-institution top-level menus (all under the tertiary_academics permission group):
+     * lang_key => [label, icon, level, access_permissions].
+     */
+    const MENUS = array(
+        self::GROUP => array(
+            'Faculties & Courses', 'fa fa-university', 10,
+            "('tx_structure', 'can_view') || ('tx_semesters', 'can_view') || ('tx_courses', 'can_view') || ('tx_allocation', 'can_view') || ('tx_registration', 'can_view') || ('tx_my_courses', 'can_view') || ('tx_cohorts', 'can_view')",
+        ),
+        'tertiary_timetables' => array(
+            'Timetables & Lectures', 'fa fa-calendar', 11,
+            "('tx_timetable', 'can_view') || ('tx_exams', 'can_view') || ('tx_attendance', 'can_view') || ('tx_placements', 'can_view') || ('tx_projects', 'can_view')",
+        ),
+        'tertiary_results' => array(
+            'Results & Graduation', 'fa fa-graduation-cap', 12,
+            "('tx_results', 'can_view') || ('tx_grading', 'can_view') || ('tx_complaints', 'can_view') || ('tx_evaluation', 'can_view') || ('tx_transcripts', 'can_view') || ('tx_graduation', 'can_view') || ('tx_returns', 'can_view')",
+        ),
+    );
+
+    /** url => [label, permission, controller, methods, types|null, menu_lang_key] */
     const SUBMENUS = array(
-        'tertiary/structure' => array('Faculties & Departments', "('tx_structure', 'can_view')", 'structure', 'index'),
-        'tertiary/programmes' => array('Programmes', "('tx_structure', 'can_view')", 'programmes', 'index,edit'),
-        'tertiary/levels' => array('Levels', "('tx_structure', 'can_view')", 'levels', 'index'),
-        'tertiary/semesters' => array('Sessions & Semesters', "('tx_semesters', 'can_view')", 'semesters', 'index'),
-        'tertiary/courses' => array('Courses', "('tx_courses', 'can_view')", 'courses', 'index,edit'),
-        'tertiary/curriculum' => array('Curriculum', "('tx_courses', 'can_view')", 'curriculum', 'index'),
-        'tertiary/students' => array('Students in Programmes', "('tx_students', 'can_view')", 'students', 'index'),
-        'tertiary/registrations' => array('Course Registrations', "('tx_registration', 'can_view')", 'registrations', 'index,view,unregistered,settings'),
-        'tertiary/allocation' => array('Course Allocation', "('tx_allocation', 'can_view')", 'allocation', 'index,advisers'),
-        'tertiary/mycourses' => array('My Courses', "('tx_my_courses', 'can_view')", 'mycourses', 'index,classlist'),
-        'tertiary/results' => array('Results', "('tx_results', 'can_view')", 'results', 'index,scores,sheet'),
-        'tertiary/grading' => array('Grading Scales', "('tx_grading', 'can_view')", 'grading', 'index'),
-        'tertiary/transcripts' => array('Transcripts', "('tx_transcripts', 'can_view')", 'transcripts', 'index,statement,transcript'),
-        'tertiary/admissions' => array('Admissions (Screening)', "('tx_admissions', 'can_view')", 'admissions', 'index,view,matriculation'),
-        'tertiary/venues' => array('Venues', "('tx_timetable', 'can_view')", 'venues', 'index'),
-        'tertiary/timetable' => array('Lecture Timetable', "('tx_timetable', 'can_view')", 'timetable', 'index,printable'),
-        'tertiary/exams' => array('Exam Timetable', "('tx_exams', 'can_view')", 'exams', 'index,sheet,eligibility'),
-        'tertiary/lectures' => array('Lecture Attendance', "('tx_attendance', 'can_view')", 'lectures', 'index,course,mark'),
-        'tertiary/placements' => array('Industrial Training', "('tx_placements', 'can_view')", 'placements', 'index,view'),
-        'tertiary/projects' => array('Projects', "('tx_projects', 'can_view')", 'projects', 'index,view'),
-        'tertiary/graduation' => array('Graduation', "('tx_graduation', 'can_view')", 'graduation', 'index'),
-        'tertiary/returns' => array('Accreditation & Returns', "('tx_returns', 'can_view')", 'returns', 'index'),
-        // a fifth element: only these institution types get the screen (TYPE_SUBMENUS)
-        'tertiary/cohorts' => array('Cohorts & Competence', "('tx_cohorts', 'can_view')", 'cohorts', 'index,view,units,assess', array('vocational')),
-        'tertiary/predegree' => array('Pre-degree & Direct Entry', "('tx_predegree', 'can_view')", 'predegree', 'index,candidate', array('pre_degree', 'university', 'polytechnic')),
-        'tertiary/evaluation' => array('Course Evaluation', "('tx_evaluation', 'can_view')", 'evaluation', 'index,course', array('university', 'polytechnic', 'college_education', 'monotechnic', 'pre_degree')),
-        'tertiary/complaints' => array('Result Complaints', "('tx_complaints', 'can_view')", 'complaints', 'index,view', array('university', 'polytechnic', 'college_education', 'monotechnic', 'pre_degree')),
-        'tertiary/feerules' => array('Fees by Programme', "('tx_fees', 'can_view')", 'feerules', 'index'),
+        // Students (placed inside the shared Students menu)
+        'tertiary/admissions' => array('Admissions (Screening)', "('tx_admissions', 'can_view')", 'admissions', 'index,view,matriculation', null, 'student_information'),
+        'tertiary/students' => array('Students in Programmes', "('tx_students', 'can_view')", 'students', 'index', null, 'student_information'),
+        'tertiary/predegree' => array('Pre-degree & Direct Entry', "('tx_predegree', 'can_view')", 'predegree', 'index,candidate', array('pre_degree', 'university', 'polytechnic'), 'student_information'),
+        // Fees (placed inside the shared Fees menu)
+        'tertiary/feerules' => array('Fees by Programme', "('tx_fees', 'can_view')", 'feerules', 'index', null, 'fees_collection'),
+        // Faculties & Courses
+        'tertiary/structure' => array('Faculties & Departments', "('tx_structure', 'can_view')", 'structure', 'index', null, self::GROUP),
+        'tertiary/programmes' => array('Programmes', "('tx_structure', 'can_view')", 'programmes', 'index,edit', null, self::GROUP),
+        'tertiary/levels' => array('Levels', "('tx_structure', 'can_view')", 'levels', 'index', null, self::GROUP),
+        'tertiary/semesters' => array('Sessions & Semesters', "('tx_semesters', 'can_view')", 'semesters', 'index', null, self::GROUP),
+        'tertiary/courses' => array('Courses', "('tx_courses', 'can_view')", 'courses', 'index,edit', null, self::GROUP),
+        'tertiary/curriculum' => array('Curriculum', "('tx_courses', 'can_view')", 'curriculum', 'index', null, self::GROUP),
+        'tertiary/allocation' => array('Course Allocation', "('tx_allocation', 'can_view')", 'allocation', 'index,advisers', null, self::GROUP),
+        'tertiary/registrations' => array('Course Registrations', "('tx_registration', 'can_view')", 'registrations', 'index,view,unregistered,settings', null, self::GROUP),
+        'tertiary/mycourses' => array('My Courses', "('tx_my_courses', 'can_view')", 'mycourses', 'index,classlist', null, self::GROUP),
+        'tertiary/cohorts' => array('Cohorts & Competence', "('tx_cohorts', 'can_view')", 'cohorts', 'index,view,units,assess', array('vocational'), self::GROUP),
+        // Timetables & Lectures
+        'tertiary/venues' => array('Venues', "('tx_timetable', 'can_view')", 'venues', 'index', null, 'tertiary_timetables'),
+        'tertiary/timetable' => array('Lecture Timetable', "('tx_timetable', 'can_view')", 'timetable', 'index,printable', null, 'tertiary_timetables'),
+        'tertiary/exams' => array('Exam Timetable', "('tx_exams', 'can_view')", 'exams', 'index,sheet,eligibility', null, 'tertiary_timetables'),
+        'tertiary/lectures' => array('Lecture Attendance', "('tx_attendance', 'can_view')", 'lectures', 'index,course,mark', null, 'tertiary_timetables'),
+        'tertiary/placements' => array('Industrial Training', "('tx_placements', 'can_view')", 'placements', 'index,view', null, 'tertiary_timetables'),
+        'tertiary/projects' => array('Projects', "('tx_projects', 'can_view')", 'projects', 'index,view', null, 'tertiary_timetables'),
+        // Results & Graduation
+        'tertiary/results' => array('Results', "('tx_results', 'can_view')", 'results', 'index,scores,sheet', null, 'tertiary_results'),
+        'tertiary/grading' => array('Grading Scales', "('tx_grading', 'can_view')", 'grading', 'index', null, 'tertiary_results'),
+        'tertiary/complaints' => array('Result Complaints', "('tx_complaints', 'can_view')", 'complaints', 'index,view', array('university', 'polytechnic', 'college_education', 'monotechnic', 'pre_degree'), 'tertiary_results'),
+        'tertiary/evaluation' => array('Course Evaluation', "('tx_evaluation', 'can_view')", 'evaluation', 'index,course', array('university', 'polytechnic', 'college_education', 'monotechnic', 'pre_degree'), 'tertiary_results'),
+        'tertiary/transcripts' => array('Transcripts', "('tx_transcripts', 'can_view')", 'transcripts', 'index,statement,transcript', null, 'tertiary_results'),
+        'tertiary/graduation' => array('Graduation', "('tx_graduation', 'can_view')", 'graduation', 'index', null, 'tertiary_results'),
+        'tertiary/returns' => array('Accreditation & Returns', "('tx_returns', 'can_view')", 'returns', 'index', null, 'tertiary_results'),
     );
     /** permission_category short_code => [name, view, add, edit, delete] */
     const CATEGORIES = array(
@@ -328,42 +358,55 @@ class Institution
                 $db->insert('tx_eval_questions', array('school_id' => $sid, 'text' => $q, 'sort' => $i, 'active' => 1));
             }
         }
-        // the menu, next to Academics
-        $academics = $db->where(array('school_id' => $sid, 'lang_key' => 'academics'))->get('sidebar_menus')->row_array();
-        $menu = $db->where(array('school_id' => $sid, 'lang_key' => self::GROUP))->get('sidebar_menus')->row_array();
-        $access = "('tx_structure', 'can_view') || ('tx_semesters', 'can_view') || ('tx_courses', 'can_view') || ('tx_students', 'can_view') || ('tx_fees', 'can_view')"
-            . " || ('tx_registration', 'can_view') || ('tx_allocation', 'can_view') || ('tx_my_courses', 'can_view')"
-            . " || ('tx_results', 'can_view') || ('tx_grading', 'can_view') || ('tx_transcripts', 'can_view') || ('tx_admissions', 'can_view')"
-            . " || ('tx_timetable', 'can_view') || ('tx_exams', 'can_view') || ('tx_attendance', 'can_view')"
-            . " || ('tx_placements', 'can_view') || ('tx_projects', 'can_view') || ('tx_graduation', 'can_view') || ('tx_returns', 'can_view')"
-            . " || ('tx_cohorts', 'can_view') || ('tx_predegree', 'can_view') || ('tx_evaluation', 'can_view') || ('tx_complaints', 'can_view')";
-        if (!$menu) {
-            $db->insert('sidebar_menus', array('school_id' => $sid, 'permission_group_id' => $group_id, 'icon' => 'fa fa-university', 'menu' => 'Faculties & Courses',
-                'activate_menu' => self::GROUP, 'lang_key' => self::GROUP, 'system_level' => 0, 'level' => $academics ? (int) $academics['level'] : 16,
-                'sidebar_display' => 1, 'access_permissions' => $access, 'is_active' => 1));
-            $menu_id = (int) $db->insert_id();
-        } else {
-            $menu_id = (int) $menu['id'];
-            $db->where('id', $menu_id)->update('sidebar_menus', array('sidebar_display' => 1, 'is_active' => 1, 'access_permissions' => $access));
+        // the tertiary top-level menus + shared Students & Fees menu targets
+        $menu_ids = array();
+        $next_level = array();
+        foreach (self::MENUS as $lang_key => $m) {
+            $row = $db->where(array('school_id' => $sid, 'lang_key' => $lang_key))->get('sidebar_menus')->row_array();
+            $menu_data = array('permission_group_id' => $group_id, 'icon' => $m[1], 'menu' => $m[0], 'activate_menu' => $lang_key,
+                'lang_key' => $lang_key, 'level' => $m[2], 'sidebar_display' => 1, 'access_permissions' => $m[3], 'is_active' => 1);
+            if (!$row) {
+                $db->insert('sidebar_menus', $menu_data + array('school_id' => $sid, 'system_level' => 0));
+                $menu_ids[$lang_key] = (int) $db->insert_id();
+            } else {
+                $menu_ids[$lang_key] = (int) $row['id'];
+                $db->where('id', $menu_ids[$lang_key])->update('sidebar_menus', $menu_data);
+            }
+            $next_level[$lang_key] = 1;
         }
-        $level = 1;
+        $tx_urls = array_keys(self::SUBMENUS);
+        foreach (array('student_information', 'fees_collection') as $shared_key) {
+            $shared = $db->select('id')->where(array('school_id' => $sid, 'lang_key' => $shared_key))->get('sidebar_menus')->row_array();
+            if ($shared) {
+                $menu_ids[$shared_key] = (int) $shared['id'];
+                $max = $db->select_max('level')->where(array('school_id' => $sid, 'sidebar_menu_id' => $menu_ids[$shared_key], 'is_active' => 1))
+                    ->where_not_in('url', $tx_urls)->get('sidebar_sub_menus')->row_array();
+                $next_level[$shared_key] = ($max && $max['level'] !== null ? (int) $max['level'] : 0) + 1;
+            }
+        }
         foreach (self::SUBMENUS as $url => $s) {
+            $target_key = isset($s[5]) && isset($menu_ids[$s[5]]) ? $s[5] : self::GROUP;
+            $existing = $db->select('id')->where(array('school_id' => $sid, 'url' => $url))->get('sidebar_sub_menus')->row_array();
             if (isset($s[4]) && !in_array($type, $s[4], true)) { // a screen for other kinds of institution
-                $db->where(array('school_id' => $sid, 'url' => $url))->update('sidebar_sub_menus', array('is_active' => 0));
-                $level++;
+                if ($existing) {
+                    $db->where('id', (int) $existing['id'])->update('sidebar_sub_menus', array('is_active' => 0));
+                }
                 continue;
             }
-            if (!$db->where(array('school_id' => $sid, 'url' => $url))->count_all_results('sidebar_sub_menus')) {
-                $key = 'tx_' . str_replace('tertiary/', '', $url);
-                $db->insert('sidebar_sub_menus', array('school_id' => $sid, 'sidebar_menu_id' => $menu_id, 'menu' => $s[0], 'key' => $key, 'lang_key' => $key,
-                    'url' => $url, 'level' => $level, 'access_permissions' => $s[1], 'permission_group_id' => $group_id, 'activate_controller' => $s[2],
-                    'activate_methods' => $s[3], 'addon_permission' => '', 'is_active' => 1));
+            $key = 'tx_' . str_replace('tertiary/', '', $url);
+            $sub_data = array('sidebar_menu_id' => $menu_ids[$target_key], 'menu' => $s[0], 'key' => $key, 'lang_key' => $key,
+                'level' => $next_level[$target_key]++, 'access_permissions' => $s[1], 'permission_group_id' => $group_id,
+                'activate_controller' => $s[2], 'activate_methods' => $s[3], 'addon_permission' => '', 'is_active' => 1);
+            if ($existing) {
+                $db->where('id', (int) $existing['id'])->update('sidebar_sub_menus', $sub_data);
+            } else {
+                $db->insert('sidebar_sub_menus', $sub_data + array('school_id' => $sid, 'url' => $url));
             }
-            $level++;
         }
         // primary/secondary-only screens are hidden (their pages and data stay)
         $db->where('school_id', $sid)->where_in('url', self::K12_SUBMENUS)->update('sidebar_sub_menus', array('is_active' => 0));
         $db->where('school_id', $sid)->where_in('lang_key', self::K12_MENUS)->update('sidebar_menus', array('sidebar_display' => 0));
+        $db->where(array('school_id' => $sid, 'lang_key' => 'examinations'))->update('sidebar_menus', array('sidebar_display' => 0));
         // the usual grading scale for this kind of institution
         if ($db->table_exists('tx_grading_scales')) {
             $this->CI->load->library('Tx_grading');
@@ -392,7 +435,8 @@ class Institution
         $sid = (int) $school_id;
         $db = $this->CI->db;
         $db->where(array('school_id' => $sid, 'short_code' => self::GROUP))->update('permission_group', array('is_active' => 0));
-        $db->where(array('school_id' => $sid, 'lang_key' => self::GROUP))->update('sidebar_menus', array('sidebar_display' => 0));
+        $db->where('school_id', $sid)->where_in('lang_key', array_keys(self::MENUS))->update('sidebar_menus', array('sidebar_display' => 0));
+        $db->where('school_id', $sid)->where_in('url', array_keys(self::SUBMENUS))->update('sidebar_sub_menus', array('is_active' => 0));
         $db->where('school_id', $sid)->where_in('url', self::K12_SUBMENUS)->update('sidebar_sub_menus', array('is_active' => 1));
         $db->where('school_id', $sid)->where_in('lang_key', self::K12_MENUS)->update('sidebar_menus', array('sidebar_display' => 1));
         return true;
@@ -423,7 +467,9 @@ class Institution
             }
         }
         // this institution's own menus have language lines too (the quick menu and Sidebar Menu read them)
-        $lang->language[self::GROUP] = 'Faculties & Courses';
+        foreach (self::MENUS as $lang_key => $m) {
+            $lang->language[$lang_key] = $m[0];
+        }
         foreach (self::SUBMENUS as $url => $s) {
             $lang->language['tx_' . str_replace('tertiary/', '', $url)] = $url === 'tertiary/structure' ? self::structure_label() : $s[0];
         }
@@ -431,7 +477,12 @@ class Institution
 
     /** Sidebar names for a higher institution: [menus by lang_key, entries by address]. */
     const NAV = array(
-        'menu' => array('academics' => 'Timetables', 'student_information' => 'Students', 'tertiary_academics' => 'Faculties & Courses'),
+        'menu' => array(
+            'student_information' => 'Students',
+            'tertiary_academics' => 'Faculties & Courses',
+            'tertiary_timetables' => 'Timetables & Lectures',
+            'tertiary_results' => 'Results & Graduation',
+        ),
         'entry' => array('admin/stdtransfer' => 'Move Students to the Next Level', 'admin/timetable/classreport' => 'Lecture Timetable',
             'tertiary/structure' => null, 'tertiary/programmes' => null, 'tertiary/levels' => null, 'tertiary/semesters' => null,
             'tertiary/courses' => null, 'tertiary/curriculum' => null, 'tertiary/students' => null, 'tertiary/feerules' => null,
