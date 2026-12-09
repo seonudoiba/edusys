@@ -44,6 +44,8 @@ if (!function_exists('nav_menu_label')) {
             'reports' => 'Reports',
             'system_setting' => 'Settings',
             'help_support' => 'Help & Support',
+            'academic_calendar' => 'Academic Calendar',
+            'community'         => 'Community',
         );
         if (class_exists('Institution', false) && ($tx = Institution::nav_label('menu', $lang_key)) !== null) {
             return $tx;
@@ -295,6 +297,21 @@ if (!function_exists('nav_entry_label')) {
             'admin/updater' => 'System Update',
             // Help & Support
             'admin/support' => 'Support Requests',
+            // Phase 1 self-service modules
+'admin/calendar'          => 'Academic Calendar',
+'tertiary/thesis'         => 'Thesis',
+'tertiary/course_change'  => 'Course Change Requests',
+'tertiary/omr'            => 'OMR Exams',
+'admin/asset_requests'    => 'Asset Requests',
+'admin/dms'               => 'Document Management',
+'admin/digital_library'   => 'Digital Library',
+'admin/orders'            => 'Your Orders',
+'admin/alumni_jobs'       => 'Alumni Jobs',
+'user/addresses'          => 'Addresses',
+'admin/discuss'           => 'Discuss',
+'admin/newsletters'       => 'Subscribed Newsletters',
+'admin/student_leave'     => 'Student Time Off',
+'admin/grievances'        => 'Grievances',
         );
         $url = trim((string) $url, '/');
         // a higher institution's own names (libraries/Institution.php)

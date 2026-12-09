@@ -64,4 +64,6 @@ $config['permission_guards'] = array(
     'admin/audit/delete' => array('audit_trail_report', 'can_delete'),
     'admin/userlog/delete' => array('user_log', 'can_delete'),
     'admin/chat/delete_message' => array('chat', 'can_view'),
+    // academic calendar
+    'admin/calendar/delete' => array('academic_calendar', 'can_delete'),
 );

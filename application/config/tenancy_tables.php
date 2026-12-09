@@ -28,6 +28,7 @@ $config['tenancy_tenant_tables'] = array(
     'behaviour_settings',
     'book_issues',
     'books',
+    'calendar_events',
     'captcha',
     'categories',
     'cbse_comment_bank',
