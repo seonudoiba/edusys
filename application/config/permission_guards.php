@@ -66,4 +66,7 @@ $config['permission_guards'] = array(
     'admin/chat/delete_message' => array('chat', 'can_view'),
     // academic calendar
     'admin/calendar/delete' => array('academic_calendar', 'can_delete'),
+    // addresses
+    'admin/staff/delete_address' => array('addresses', 'can_delete'),
+    'admin/staff/set_default_address' => array('addresses', 'can_edit'),
 );

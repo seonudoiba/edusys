@@ -307,6 +307,7 @@ $config['tenancy_tenant_tables'] = array(
     'tx_unit_tasks',
     'tx_venues',
     'upload_contents',
+    'user_addresses',
     'user_google_authenticate_codes',
     'userlog',
     'users',

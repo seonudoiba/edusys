@@ -341,6 +341,10 @@ $role = $this->customlib->getUserRole();
                                 href="<?php echo base_url(); ?>user/user/profile"><i class="fa fa-user-plus ftlayer"></i>
                                 <span><?php echo $this->lang->line('my_profile'); ?></span></a></li>
 
+                        <li class="<?php echo set_Topmenu('addresses'); ?>"><a
+                                href="<?php echo base_url(); ?>user/user/addresses"><i class="fa fa-map-marker ftlayer"></i>
+                                <span><?php echo $this->lang->line('addresses') ?: 'Addresses'; ?></span></a></li>
+
 
                         <?php if ($this->module_lib->hasActive('fees_collection') && $this->studentmodule_lib->hasActive('fees')) { ?>
                             <li class="<?php echo set_Topmenu('fees'); ?>"><a

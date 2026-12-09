@@ -17,7 +17,7 @@ class User extends Student_Controller
         $this->load->library('media_storage');
         $this->payment_method     = $this->paymentsetting_model->getActiveMethod();
         $this->sch_setting_detail = $this->setting_model->getSetting();
-        $this->load->model(array("student_edit_field_model", 'marksdivision_model', 'offlinePayment_model','module_model'));
+        $this->load->model(array("student_edit_field_model", 'marksdivision_model', 'offlinePayment_model','module_model','user_address_model'));
         $this->config->load('mailsms');
         $this->load->helper('custom_helper');
         $this->result = $this->customlib->getLoggedInUserData();
@@ -1496,6 +1496,111 @@ class User extends Student_Controller
             $endmonth = $startmonth - 1;
         }
         return array($startmonth, $endmonth);
+    }
+
+    private function address_owner()
+    {
+        $role = $this->customlib->getUserRole();
+        if ($role === 'guest') {
+            redirect('user/studentcourse/profile');
+        }
+        if ($role === 'parent') {
+            return array('parent', (int) $this->customlib->getUsersID());
+        }
+        return array('student', (int) $this->customlib->getStudentSessionUserID());
+    }
+
+    public function addresses($edit_id = null)
+    {
+        // Student/parent self-service action: no admin RBAC check; ownership enforced via address_owner().
+        $this->session->set_userdata('top_menu', 'addresses');
+        list($user_type, $user_id) = $this->address_owner();
+
+        $edit_address = null;
+        if ($edit_id !== null) {
+            $edit_address = $this->user_address_model->get_owned((int) $edit_id, $user_type, $user_id);
+            if (empty($edit_address)) {
+                show_404();
+            }
+        }
+
+        $data = array(
+            'title'        => $this->lang->line('addresses') ?: 'Addresses',
+            'addresses'    => $this->user_address_model->get_for($user_type, $user_id),
+            'edit_address' => $edit_address,
+            'action_base'  => 'user/user/addresses',
+            'edit_base'    => 'user/user/addresses',
+            'save_url'     => 'user/user/save_address',
+            'delete_base'  => 'user/user/delete_address',
+            'default_base' => 'user/user/set_default_address',
+            'can_add'      => true,
+            'can_edit'     => true,
+            'can_delete'   => true,
+        );
+
+        $this->load->view('layout/student/header', $data);
+        $this->load->view('user/addresses', $data);
+        $this->load->view('layout/student/footer', $data);
+    }
+
+    public function save_address()
+    {
+        if ($this->input->server('REQUEST_METHOD') !== 'POST') {
+            redirect('user/user/addresses');
+        }
+        list($user_type, $user_id) = $this->address_owner();
+        $address_id = (int) $this->input->post('id');
+        if ($address_id > 0 && empty($this->user_address_model->get_owned($address_id, $user_type, $user_id))) {
+            show_404();
+        }
+
+        $payload = $this->user_address_model->validate_and_build($this, $user_type, $user_id);
+        if ($payload === false) {
+            $this->session->set_userdata('top_menu', 'addresses');
+            $data = array(
+                'title'        => $this->lang->line('addresses') ?: 'Addresses',
+                'addresses'    => $this->user_address_model->get_for($user_type, $user_id),
+                'edit_address' => $address_id > 0 ? $this->user_address_model->get_owned($address_id, $user_type, $user_id) : null,
+                'action_base'  => 'user/user/addresses',
+                'save_url'     => 'user/user/save_address',
+                'delete_base'  => 'user/user/delete_address',
+                'default_base' => 'user/user/set_default_address',
+                'can_add'      => true,
+                'can_edit'     => true,
+                'can_delete'   => true,
+            );
+            $this->load->view('layout/student/header', $data);
+            $this->load->view('user/addresses', $data);
+            $this->load->view('layout/student/footer', $data);
+            return;
+        }
+
+        if (!$this->user_address_model->add($payload)) {
+            $this->session->set_flashdata('msg', '<div class="alert alert-danger text-left">Could not save address (check for duplicate label).</div>');
+        } else {
+            $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">' . ($this->lang->line('success_message') ?: 'Record Saved Successfully') . '</div>');
+        }
+        redirect('user/user/addresses');
+    }
+
+    public function delete_address($id = null)
+    {
+        list($user_type, $user_id) = $this->address_owner();
+        if (!$this->user_address_model->remove((int) $id, $user_type, $user_id)) {
+            show_404();
+        }
+        $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">' . ($this->lang->line('delete_message') ?: 'Record Deleted Successfully') . '</div>');
+        redirect('user/user/addresses');
+    }
+
+    public function set_default_address($id = null)
+    {
+        list($user_type, $user_id) = $this->address_owner();
+        if (!$this->user_address_model->set_default((int) $id, $user_type, $user_id)) {
+            show_404();
+        }
+        $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">' . ($this->lang->line('update_message') ?: 'Record Updated Successfully') . '</div>');
+        redirect('user/user/addresses');
     }
 
 }
