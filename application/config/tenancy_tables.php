@@ -162,6 +162,8 @@ $config['tenancy_tenant_tables'] = array(
     'mark_divisions',
     'messages',
     'multi_branch',
+    'newsletter_subscriptions',
+    'newsletters',
     'notification_roles',
     'notification_setting',
     'offline_fees_payments',

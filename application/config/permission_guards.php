@@ -69,4 +69,6 @@ $config['permission_guards'] = array(
     // addresses
     'admin/staff/delete_address' => array('addresses', 'can_delete'),
     'admin/staff/set_default_address' => array('addresses', 'can_edit'),
+        // newsletters
+    'admin/newsletters/delete' => array('newsletters', 'can_delete'),
 );
