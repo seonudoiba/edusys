@@ -49,7 +49,7 @@ $pill = array('pending' => '', 'submitted' => 'warn', 'returned' => 'off', 'clea
             <button class="btn btn-default"><i class="fa fa-filter"></i> Show</button>
         </form>
 
-        <?php if ($can_add) { ?>
+        <!-- <?php if ($can_add) { ?>
             <div class="tx-card" style="margin-bottom:14px">
                 <?php echo form_open('tertiary/onboarding/add_student', array('class' => 'tx-card-body', 'style' => 'display:flex;flex-wrap:wrap;gap:8px;align-items:center')); ?>
                     <input type="hidden" name="session" value="<?php echo (int) $f['session']; ?>">
@@ -58,7 +58,86 @@ $pill = array('pending' => '', 'submitted' => 'warn', 'returned' => 'off', 'clea
                     <button class="btn btn-default btn-sm"><i class="fa fa-plus"></i> Open registration</button>
                 <?php echo form_close(); ?>
             </div>
-        <?php } ?>
+        <?php } ?> -->
+
+        <?php if ($can_add) { ?>
+    <div class="tx-card" style="margin-bottom:14px">
+        <div class="tx-card-body">
+            <?php echo form_open('tertiary/onboarding/add_student', array('style' => 'display:flex;flex-wrap:wrap;gap:8px;align-items:center')); ?>
+                <input type="hidden" name="session" value="<?php echo (int) $f['session']; ?>">
+
+                <label class="tx-muted" for="ob_scope" style="margin:0">Open onboarding for:</label>
+                <select id="ob_scope" name="scope" class="form-control input-sm" style="max-width:220px" onchange="ob_scope_changed(this.value)" required>
+                    <option value="individual">One student (<?php echo $e($matricLabel); ?>)</option>
+                    <option value="programme">All in a programme</option>
+                    <option value="level">All at a level</option>
+                    <option value="department">All in a department</option>
+                    <option value="faculty">All in a faculty</option>
+                    <option value="school">All new students in the school</option>
+                </select>
+
+                <input id="ob_value_individual" name="value" class="form-control input-sm" style="max-width:240px"
+                       placeholder="<?php echo $e($matricLabel); ?>" aria-label="Matric">
+
+                <select id="ob_value_programme" name="value_programme" class="form-control input-sm" style="display:none;max-width:280px" aria-label="Programme">
+                    <option value="">Choose programme…</option>
+                    <?php foreach ($programmes as $p) { ?>
+                        <option value="<?php echo (int) $p['id']; ?>"><?php echo $e($p['name']); ?></option>
+                    <?php } ?>
+                </select>
+
+                <select id="ob_value_level" name="value_level" class="form-control input-sm" style="display:none;max-width:200px" aria-label="Level">
+                    <option value="">Choose level…</option>
+                    <?php foreach ($this->db->select('id,name')->order_by('rank')->get('tx_levels')->result_array() as $lv) { ?>
+                        <option value="<?php echo (int) $lv['id']; ?>"><?php echo $e($lv['name']); ?></option>
+                    <?php } ?>
+                </select>
+
+                <select id="ob_value_department" name="value_department" class="form-control input-sm" style="display:none;max-width:280px" aria-label="Department">
+                    <option value="">Choose department…</option>
+                    <?php foreach ($this->db->select('d.id, d.name, f.name AS faculty')->from('tx_departments d')
+                                     ->join('tx_faculties f', 'f.id = d.faculty_id', 'left')->order_by('f.name, d.name')
+                                     ->get()->result_array() as $dp) { ?>
+                        <option value="<?php echo (int) $dp['id']; ?>"><?php echo $e(($dp['faculty'] ? $dp['faculty'] . ' · ' : '') . $dp['name']); ?></option>
+                    <?php } ?>
+                </select>
+
+                <select id="ob_value_faculty" name="value_faculty" class="form-control input-sm" style="display:none;max-width:240px" aria-label="Faculty">
+                    <option value="">Choose faculty…</option>
+                    <?php foreach ($this->db->select('id,name')->order_by('name')->get('tx_faculties')->result_array() as $fa) { ?>
+                        <option value="<?php echo (int) $fa['id']; ?>"><?php echo $e($fa['name']); ?></option>
+                    <?php } ?>
+                </select>
+
+                <button class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Open registration</button>
+            <?php echo form_close(); ?>
+        </div>
+    </div>
+    <script>
+    function ob_scope_changed(v) {
+        ['individual','programme','level','department','faculty'].forEach(function (k) {
+            var el = document.getElementById('ob_value_' + k);
+            if (el) { el.style.display = (k === v) ? '' : 'none'; }
+        });
+    }
+    // Only one "value" is submitted: rename the visible one to "value", hide others.
+    (function () {
+        var form = document.querySelector('#ob_scope').closest('form');
+        form.addEventListener('submit', function () {
+            var scope = form.querySelector('#ob_scope').value;
+            ['individual','programme','level','department','faculty'].forEach(function (k) {
+                var el = form.querySelector('#ob_value_' + k);
+                if (!el) return;
+                if (k === scope) {
+                    el.setAttribute('name', 'value');
+                } else {
+                    el.removeAttribute('name');
+                }
+            });
+        });
+    })();
+    </script>
+<?php } ?>
 
         <?php if (!$units) { ?>
             <div class="tx-empty">

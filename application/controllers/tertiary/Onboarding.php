@@ -123,34 +123,145 @@ class Onboarding extends Tx_Controller
     }
 
     /** Adds an active student by matric number into the current session's onboarding list. */
-    public function add_student()
-    {
-        $this->need('tx_onboarding', 'can_add');
-        if ($this->input->method() !== 'post') {
-            show_404();
+    // public function add_student()
+    // {
+    //     $this->need('tx_onboarding', 'can_add');
+    //     if ($this->input->method() !== 'post') {
+    //         show_404();
+    //     }
+    //     $session = $this->session_id();
+    //     $matric = trim((string) $this->input->post('admission_no'));
+    //     $student = $matric !== '' ? $this->db->select('id')->where('admission_no', $matric)->get('students')->row_array() : null;
+    //     if (!$student) {
+    //         $this->done('tertiary/onboarding?session=' . $session, 'No student found with that ' . strtolower(Institution::term('matric_no')) . '.', 'danger');
+    //     }
+    //     $sid = (int) $student['id'];
+    //     $units = $this->tx_onboarding->units(true);
+    //     if ($units && !$this->db->where('student_id', $sid)->count_all_results('tx_onboarding_records')) {
+    //         $now = date('Y-m-d H:i:s');
+    //         $this->db->insert('tx_onboarding_records', array(
+    //             'student_id' => $sid,
+    //             'session_id' => $session,
+    //             'unit_id' => (int) $units[0]['id'],
+    //             'status' => 'pending',
+    //             'form_data' => '{}',
+    //             'created_at' => $now,
+    //             'updated_at' => $now,
+    //         ));
+    //     }
+    //     $this->done('tertiary/onboarding/view/' . $sid, 'Student opened for freshers registration.');
+    // }
+
+
+    /** Opens onboarding for a single student, or in bulk for a whole faculty, department,
+ *  programme, level, or the whole school's new intakes. */
+public function add_student()
+{
+    $this->need('tx_onboarding', 'can_add');
+    if ($this->input->method() !== 'post') {
+        show_404();
+    }
+
+    $session = $this->session_id();
+    $scope   = (string) $this->input->post('scope'); // school | faculty | department | programme | level | individual
+    $value   = trim((string) $this->input->post('value'));
+    $back    = 'tertiary/onboarding?session=' . $session;
+
+    // Resolve the scope to a set of student ids
+    $student_ids = $this->resolve_scope_students($session, $scope, $value);
+    if ($student_ids === null) {
+        $this->done($back, 'Unknown scope.', 'danger');
+    }
+    if (!$student_ids) {
+        $this->done($back, 'No students matched that scope for this session.', 'warning');
+    }
+
+    // Open onboarding for each (idempotent: skip if they already have any record)
+    $opened  = 0;
+    $already = 0;
+    $units   = $this->tx_onboarding->units(true);
+    if (!$units) {
+        $this->done($back, 'Configure at least one active registration unit first.', 'warning');
+    }
+    $first_unit_id = (int) $units[0]['id'];
+    $now = date('Y-m-d H:i:s');
+
+    foreach ($student_ids as $sid) {
+        $has_any = $this->db->where(array('student_id' => (int) $sid, 'session_id' => $session))
+                            ->count_all_results('tx_onboarding_records');
+        if ($has_any) {
+            $already++;
+            continue;
         }
-        $session = $this->session_id();
-        $matric = trim((string) $this->input->post('admission_no'));
-        $student = $matric !== '' ? $this->db->select('id')->where('admission_no', $matric)->get('students')->row_array() : null;
-        if (!$student) {
-            $this->done('tertiary/onboarding?session=' . $session, 'No student found with that ' . strtolower(Institution::term('matric_no')) . '.', 'danger');
-        }
-        $sid = (int) $student['id'];
-        $units = $this->tx_onboarding->units(true);
-        if ($units && !$this->db->where('student_id', $sid)->count_all_results('tx_onboarding_records')) {
-            $now = date('Y-m-d H:i:s');
+        // Create a pending record for every active unit, so the review UI has one row per unit.
+        foreach ($units as $u) {
             $this->db->insert('tx_onboarding_records', array(
-                'student_id' => $sid,
+                'student_id' => (int) $sid,
                 'session_id' => $session,
-                'unit_id' => (int) $units[0]['id'],
-                'status' => 'pending',
-                'form_data' => '{}',
+                'unit_id'    => (int) $u['id'],
+                'status'     => 'pending',
+                'form_data'  => '{}',
                 'created_at' => $now,
                 'updated_at' => $now,
             ));
         }
-        $this->done('tertiary/onboarding/view/' . $sid, 'Student opened for freshers registration.');
+        $opened++;
     }
+
+    $msg = $opened . ' student' . ($opened === 1 ? '' : 's') . ' opened for onboarding';
+    if ($already) {
+        $msg .= ', ' . $already . ' already open';
+    }
+    $this->done($back, $msg . '.');
+}
+
+/**
+ * Resolve the scope to a list of student ids.
+ * Returns null on unknown scope, [] on no matches.
+ * @return int[]|null
+ */
+private function resolve_scope_students($session, $scope, $value)
+{
+    // Only current/first-year students are "new" for onboarding. Adjust the WHERE if the school
+    // wants to include more (e.g. all active students this session).
+    $this->db->select('sp.student_id')
+        ->from('tx_student_programmes sp')
+        ->join('tx_programmes p', 'p.id = sp.programme_id', 'left')
+        ->join('tx_departments d', 'd.id = p.department_id', 'left')
+        ->join('tx_faculties f', 'f.id = d.faculty_id', 'left')
+        ->where('sp.entry_session_id', (int) $session)
+        ->where('sp.status', 'active');
+
+    switch ($scope) {
+        case 'individual':
+            if ($value === '') { return array(); }
+            $row = $this->db->select('id')->where('admission_no', $value)->get('students')->row_array();
+            return $row ? array((int) $row['id']) : array();
+        case 'faculty':
+            if ((int) $value <= 0) { return array(); }
+            $this->db->where('f.id', (int) $value);
+            break;
+        case 'department':
+            if ((int) $value <= 0) { return array(); }
+            $this->db->where('d.id', (int) $value);
+            break;
+        case 'programme':
+            if ((int) $value <= 0) { return array(); }
+            $this->db->where('p.id', (int) $value);
+            break;
+        case 'level':
+            if ((int) $value <= 0) { return array(); }
+            $this->db->where('sp.current_level_id', (int) $value);
+            break;
+        case 'school':
+            // all active students in the session
+            break;
+        default:
+            return null;
+    }
+
+    return array_map('intval', array_column($this->db->get()->result_array(), 'student_id'));
+}
 
     public function download($record_id = 0)
     {
