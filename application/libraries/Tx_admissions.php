@@ -310,6 +310,10 @@ class Tx_admissions
         $sid = (int) $res['student_id'];
         $db->where('student_id', $sid)->where('status', 'active')->update('tx_student_programmes', array('entry_mode' => $app['entry_mode']));
         $db->where('id', (int) $app['id'])->update('tx_applications', array('status' => 'enrolled', 'student_id' => $sid, 'enrolled_at' => date('Y-m-d H:i:s'), 'updated_at' => date('Y-m-d H:i:s')));
+        if ($db->table_exists('tx_onboarding_units')) {
+            $this->CI->load->library('Tx_onboarding');
+            $this->CI->tx_onboarding->ensure_defaults((int) $app['school_id']);
+        }
         return array($sid, null);
     }
 }

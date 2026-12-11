@@ -20,6 +20,7 @@ class Staff extends Admin_Controller
         $this->load->model("staff_model");
         $this->load->library('encoding_lib');
         $this->load->model("leaverequest_model");
+        $this->load->model("user_address_model");
         $this->contract_type      = $this->config->item('contracttype');
         $this->marital_status     = $this->config->item('marital_status');
         $this->staff_attendance   = $this->config->item('staffattendance');
@@ -1631,6 +1632,120 @@ class Staff extends Admin_Controller
     {
         $this->staff_model->rating_remove($id);
         redirect('admin/staff/rating');
+    }
+
+    public function addresses($edit_id = null)
+    {
+        if (!$this->rbac->hasPrivilege('addresses', 'can_view')) {
+            access_denied();
+        }
+        $this->session->set_userdata('top_menu', 'System Settings');
+        $this->session->set_userdata('sub_menu', 'user/addresses');
+
+        $staff_id     = (int) $this->customlib->getStaffID();
+        $edit_address = null;
+        if ($edit_id !== null) {
+            if (!$this->rbac->hasPrivilege('addresses', 'can_edit')) {
+                access_denied();
+            }
+            $edit_address = $this->user_address_model->get_owned((int) $edit_id, 'staff', $staff_id);
+            if (empty($edit_address)) {
+                show_404();
+            }
+        }
+
+        $data = array(
+            'title'        => $this->lang->line('addresses') ?: 'Addresses',
+            'addresses'    => $this->user_address_model->get_for('staff', $staff_id),
+            'edit_address' => $edit_address,
+            'action_base'  => 'user/addresses',
+            'edit_base'    => 'user/addresses/edit',
+            'save_url'     => 'user/addresses/save',
+            'delete_base'  => 'user/addresses/delete',
+            'default_base' => 'user/addresses/default',
+            'can_add'      => $this->rbac->hasPrivilege('addresses', 'can_add'),
+            'can_edit'     => $this->rbac->hasPrivilege('addresses', 'can_edit'),
+            'can_delete'   => $this->rbac->hasPrivilege('addresses', 'can_delete'),
+        );
+
+        $this->load->view('layout/header', $data);
+        $this->load->view('admin/staff/addresses', $data);
+        $this->load->view('layout/footer', $data);
+    }
+
+    public function save_address()
+    {
+        if ($this->input->server('REQUEST_METHOD') !== 'POST') {
+            redirect('user/addresses');
+        }
+        $staff_id   = (int) $this->customlib->getStaffID();
+        $address_id = (int) $this->input->post('id');
+        if ($address_id > 0) {
+            if (!$this->rbac->hasPrivilege('addresses', 'can_edit')) {
+                access_denied();
+            }
+            if (empty($this->user_address_model->get_owned($address_id, 'staff', $staff_id))) {
+                show_404();
+            }
+        } elseif (!$this->rbac->hasPrivilege('addresses', 'can_add')) {
+            access_denied();
+        }
+
+        $payload = $this->user_address_model->validate_and_build($this, 'staff', $staff_id);
+        if ($payload === false) {
+            $this->session->set_userdata('top_menu', 'System Settings');
+            $this->session->set_userdata('sub_menu', 'user/addresses');
+            $data = array(
+                'title'        => $this->lang->line('addresses') ?: 'Addresses',
+                'addresses'    => $this->user_address_model->get_for('staff', $staff_id),
+                'edit_address' => $address_id > 0 ? $this->user_address_model->get_owned($address_id, 'staff', $staff_id) : null,
+                'action_base'  => 'user/addresses',
+            'edit_base'    => 'user/addresses/edit',
+            'save_url'     => 'user/addresses/save',
+            'delete_base'  => 'user/addresses/delete',
+            'default_base' => 'user/addresses/default',
+                'can_add'      => $this->rbac->hasPrivilege('addresses', 'can_add'),
+                'can_edit'     => $this->rbac->hasPrivilege('addresses', 'can_edit'),
+                'can_delete'   => $this->rbac->hasPrivilege('addresses', 'can_delete'),
+            );
+            $this->load->view('layout/header', $data);
+            $this->load->view('admin/staff/addresses', $data);
+            $this->load->view('layout/footer', $data);
+            return;
+        }
+
+        if (!$this->user_address_model->add($payload)) {
+            $this->session->set_flashdata('msg', '<div class="alert alert-danger text-left">Could not save address (check for duplicate label).</div>');
+        } else {
+            $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">' . ($this->lang->line('success_message') ?: 'Record Saved Successfully') . '</div>');
+        }
+        redirect('user/addresses');
+    }
+
+    public function delete_address($id = null)
+    {
+        if (!$this->rbac->hasPrivilege('addresses', 'can_delete')) {
+            access_denied();
+        }
+        $staff_id = (int) $this->customlib->getStaffID();
+        if (!$this->user_address_model->remove((int) $id, 'staff', $staff_id)) {
+            show_404();
+        }
+        $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">' . ($this->lang->line('delete_message') ?: 'Record Deleted Successfully') . '</div>');
+        redirect('user/addresses');
+    }
+
+    public function set_default_address($id = null)
+    {
+        if (!$this->rbac->hasPrivilege('addresses', 'can_edit')) {
+            access_denied();
+        }
+        $staff_id = (int) $this->customlib->getStaffID();
+        if (!$this->user_address_model->set_default((int) $id, 'staff', $staff_id)) {
+            show_404();
+        }
+        $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">' . ($this->lang->line('update_message') ?: 'Record Updated Successfully') . '</div>');
+        redirect('user/addresses');
     }
 
 }

@@ -90,6 +90,7 @@ class Institution
     const SUBMENUS = array(
         // Students (placed inside the shared Students menu)
         'tertiary/admissions' => array('Admissions (Screening)', "('tx_admissions', 'can_view')", 'admissions', 'index,view,matriculation', null, 'student_information'),
+        'tertiary/onboarding' => array('Freshers Registration', "('tx_onboarding', 'can_view')", 'onboarding', 'index,view,units', null, 'student_information'),
         'tertiary/students' => array('Students in Programmes', "('tx_students', 'can_view')", 'students', 'index', null, 'student_information'),
         'tertiary/predegree' => array('Pre-degree & Direct Entry', "('tx_predegree', 'can_view')", 'predegree', 'index,candidate', array('pre_degree', 'university', 'polytechnic'), 'student_information'),
         // Fees (placed inside the shared Fees menu)
@@ -136,6 +137,7 @@ class Institution
         'tx_grading' => array('Grading scales and classes of degree', 1, 1, 1, 1),
         'tx_transcripts' => array('Statements of result and transcripts', 1, 1, 0, 1),
         'tx_admissions' => array('Admissions: screening, offers, acceptance, clearance, enrolment', 1, 1, 1, 1),
+        'tx_onboarding' => array('Freshers registrations & clearance (medicals, library, faculty, department…)', 1, 1, 1, 1),
         'tx_timetable' => array('Lecture timetable and venues', 1, 1, 1, 1),
         'tx_exams' => array('Exam timetable, seating, attendance sheets; edit = allow a student below the attendance minimum', 1, 1, 1, 1),
         'tx_attendance' => array('Lecture attendance: own courses (add = take attendance); edit = any course', 1, 1, 1, 0),
@@ -164,15 +166,15 @@ class Institution
         'tx-hod' => array('HOD', array('tx_my_courses' => array(1, 0, 0, 0), 'tx_registration' => array(1, 0, 1, 0), 'tx_results' => array(1, 0, 0, 0),
             'tx_structure' => array(1, 0, 0, 0), 'tx_courses' => array(1, 1, 1, 0), 'tx_students' => array(1, 0, 0, 0), 'tx_allocation' => array(1, 1, 1, 1),
             'tx_timetable' => array(1, 1, 1, 0), 'tx_exams' => array(1, 0, 0, 0), 'tx_attendance' => array(1, 1, 0, 0), 'tx_placements' => array(1, 1, 1, 0),
-            'tx_projects' => array(1, 1, 1, 0), 'tx_evaluation' => array(1, 0, 0, 0), 'tx_complaints' => array(1, 0, 0, 0))),
+            'tx_projects' => array(1, 1, 1, 0), 'tx_evaluation' => array(1, 0, 0, 0), 'tx_complaints' => array(1, 0, 0, 0), 'tx_onboarding' => array(1, 0, 1, 0))),
         'tx-dean' => array('Dean', array('tx_structure' => array(1, 0, 0, 0), 'tx_courses' => array(1, 0, 0, 0), 'tx_students' => array(1, 0, 0, 0),
             'tx_registration' => array(1, 0, 0, 0), 'tx_results' => array(1, 0, 0, 0), 'tx_allocation' => array(1, 0, 0, 0), 'tx_timetable' => array(1, 0, 0, 0),
-            'tx_exams' => array(1, 0, 0, 0), 'tx_evaluation' => array(1, 0, 0, 0), 'tx_complaints' => array(1, 0, 0, 0), 'tx_returns' => array(1, 0, 0, 0))),
+            'tx_exams' => array(1, 0, 0, 0), 'tx_evaluation' => array(1, 0, 0, 0), 'tx_complaints' => array(1, 0, 0, 0), 'tx_returns' => array(1, 0, 0, 0), 'tx_onboarding' => array(1, 0, 1, 0))),
         'tx-exams-officer' => array('Exams Officer', array('tx_results' => array(1, 0, 1, 0), 'tx_results_approve' => array(1, 0, 1, 0), 'tx_grading' => array(1, 0, 0, 0),
             'tx_exams' => array(1, 1, 1, 1), 'tx_timetable' => array(1, 1, 1, 1), 'tx_attendance' => array(1, 1, 1, 0), 'tx_transcripts' => array(1, 1, 0, 1),
             'tx_complaints' => array(1, 0, 1, 0), 'tx_evaluation' => array(1, 0, 1, 0), 'tx_registration' => array(1, 0, 0, 0), 'tx_students' => array(1, 0, 0, 0))),
         'tx-registrar' => array('Registrar', array('tx_structure' => array(1, 1, 1, 1), 'tx_semesters' => array(1, 0, 1, 0), 'tx_courses' => array(1, 1, 1, 1),
-            'tx_students' => array(1, 0, 1, 0), 'tx_registration' => array(1, 0, 1, 0), 'tx_admissions' => array(1, 1, 1, 1), 'tx_graduation' => array(1, 1, 1, 0),
+            'tx_students' => array(1, 0, 1, 0), 'tx_registration' => array(1, 0, 1, 0), 'tx_admissions' => array(1, 1, 1, 1), 'tx_onboarding' => array(1, 1, 1, 1), 'tx_graduation' => array(1, 1, 1, 0),
             'tx_transcripts' => array(1, 1, 0, 1), 'tx_returns' => array(1, 0, 0, 0), 'tx_predegree' => array(1, 1, 1, 0), 'tx_cohorts' => array(1, 1, 1, 0),
             'tx_complaints' => array(1, 0, 1, 0), 'tx_results' => array(1, 0, 0, 0), 'student' => array(1, 1, 1, 0), 'import_student' => array(1, 0, 0, 0),
             'disable_student' => array(1, 0, 0, 0), 'student_timeline' => array(1, 1, 0, 0))),
@@ -181,7 +183,7 @@ class Institution
             'fees_group_assign' => array(1, 1, 1, 1), 'fees_discount' => array(1, 1, 1, 1), 'fees_discount_assign' => array(1, 1, 1, 1),
             'offline_bank_payments' => array(1, 0, 1, 0), 'fees_reminder' => array(1, 0, 1, 0), 'income' => array(1, 1, 1, 1), 'search_income' => array(1, 0, 0, 0),
             'income_head' => array(1, 1, 1, 1), 'expense' => array(1, 1, 1, 1), 'search_expense' => array(1, 0, 0, 0), 'expense_head' => array(1, 1, 1, 1),
-            'tx_admissions' => array(1, 0, 1, 0), 'tx_transcripts' => array(1, 0, 0, 0), 'tx_complaints' => array(1, 0, 1, 0))),
+            'tx_admissions' => array(1, 0, 1, 0), 'tx_onboarding' => array(1, 0, 1, 0), 'tx_transcripts' => array(1, 0, 0, 0), 'tx_complaints' => array(1, 0, 1, 0))),
     );
 
     /** Ready-made evaluation questions (ratings 1–5). */
@@ -412,6 +414,11 @@ class Institution
             $this->CI->load->library('Tx_grading');
             $this->CI->tx_grading->ensure_defaults($sid, $type);
         }
+        // default freshers onboarding units (medicals, registry, bursary, faculty, department, library...)
+        if ($db->table_exists('tx_onboarding_units')) {
+            $this->CI->load->library('Tx_onboarding');
+            $this->CI->tx_onboarding->ensure_defaults($sid);
+        }
         // ready-made levels and this session's semesters
         if (!$db->where('school_id', $sid)->count_all_results('tx_levels')) {
             foreach (self::LEVELS[$type] as $i => $name) {
@@ -487,7 +494,7 @@ class Institution
             'tertiary/structure' => null, 'tertiary/programmes' => null, 'tertiary/levels' => null, 'tertiary/semesters' => null,
             'tertiary/courses' => null, 'tertiary/curriculum' => null, 'tertiary/students' => null, 'tertiary/feerules' => null,
             'tertiary/registrations' => null, 'tertiary/allocation' => null, 'tertiary/mycourses' => null,
-            'tertiary/results' => null, 'tertiary/grading' => null, 'tertiary/transcripts' => null, 'tertiary/admissions' => null,
+            'tertiary/results' => null, 'tertiary/grading' => null, 'tertiary/transcripts' => null, 'tertiary/admissions' => null, 'tertiary/onboarding' => null,
             'tertiary/venues' => null, 'tertiary/timetable' => null, 'tertiary/exams' => null, 'tertiary/lectures' => null,
             'tertiary/placements' => null, 'tertiary/projects' => null, 'tertiary/graduation' => null, 'tertiary/returns' => null, 'tertiary/cohorts' => null, 'tertiary/predegree' => null, 'tertiary/evaluation' => null, 'tertiary/complaints' => null,
             'admin/teacher/subject_teachers' => 'Assign Course Lecturers', 'admin/timetable/mytimetable' => 'Lecturer Timetables'),

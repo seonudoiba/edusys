@@ -9,7 +9,292 @@ class Calendar extends Admin_Controller
         $this->load->helper('file');
         $this->load->library('customlib');
         $this->load->model("calendar_model");
+        $this->load->model("calendar_event_model");
         $this->load->library('pagination');
+    }
+
+    public function index()
+    {
+        if (!$this->rbac->hasPrivilege('academic_calendar', 'can_view')) {
+            access_denied();
+        }
+        $this->session->set_userdata('top_menu', 'Academic Calendar');
+        $this->session->set_userdata('sub_menu', 'admin/calendar');
+
+        $filters = $this->read_calendar_filters();
+        $data    = array(
+            'title'       => $this->lang->line('academic_calendar') ?: 'Academic Calendar',
+            'events'      => $this->calendar_event_model->get(null, $filters),
+            'filters'     => $filters,
+            'types'       => $this->event_types(),
+            'audiences'   => $this->event_audiences(),
+            'type_colors' => $this->type_colors(),
+        );
+
+        $this->load->view('layout/header', $data);
+        $this->load->view('admin/calendar/index', $data);
+        $this->load->view('layout/footer', $data);
+    }
+
+    public function add()
+    {
+        if (!$this->rbac->hasPrivilege('academic_calendar', 'can_add')) {
+            access_denied();
+        }
+        $this->session->set_userdata('top_menu', 'Academic Calendar');
+        $this->session->set_userdata('sub_menu', 'admin/calendar');
+
+        $data = array(
+            'title'     => $this->lang->line('add_event') ?: 'Add Event',
+            'types'     => $this->event_types(),
+            'audiences' => $this->event_audiences(),
+            'event'     => null,
+        );
+
+        if ($this->input->server('REQUEST_METHOD') === 'POST') {
+            $payload = $this->validate_calendar_post();
+            if ($payload !== false) {
+                $staff_id              = (int) $this->customlib->getStaffID();
+                $payload['created_by'] = $staff_id > 0 ? $staff_id : null;
+                $payload['created_at'] = date('Y-m-d H:i:s');
+                $this->calendar_event_model->add($payload);
+                $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">' . ($this->lang->line('success_message') ?: 'Record Saved Successfully') . '</div>');
+                redirect('admin/calendar');
+            }
+        }
+
+        $this->load->view('layout/header', $data);
+        $this->load->view('admin/calendar/create', $data);
+        $this->load->view('layout/footer', $data);
+    }
+
+    public function edit($id = null)
+    {
+        if (!$this->rbac->hasPrivilege('academic_calendar', 'can_edit')) {
+            access_denied();
+        }
+        $this->session->set_userdata('top_menu', 'Academic Calendar');
+        $this->session->set_userdata('sub_menu', 'admin/calendar');
+
+        $event = $this->calendar_event_model->get((int) $id);
+        if (empty($event)) {
+            show_404();
+        }
+
+        $data = array(
+            'title'     => $this->lang->line('edit_event') ?: 'Edit Event',
+            'types'     => $this->event_types(),
+            'audiences' => $this->event_audiences(),
+            'event'     => $event,
+        );
+
+        if ($this->input->server('REQUEST_METHOD') === 'POST') {
+            $payload = $this->validate_calendar_post();
+            if ($payload !== false) {
+                $payload['id'] = (int) $id;
+                $this->calendar_event_model->add($payload);
+                $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">' . ($this->lang->line('update_message') ?: 'Record Updated Successfully') . '</div>');
+                redirect('admin/calendar');
+            }
+        }
+
+        $this->load->view('layout/header', $data);
+        $this->load->view('admin/calendar/edit', $data);
+        $this->load->view('layout/footer', $data);
+    }
+
+    public function delete($id = null)
+    {
+        if (!$this->rbac->hasPrivilege('academic_calendar', 'can_delete')) {
+            access_denied();
+        }
+        $event = $this->calendar_event_model->get((int) $id);
+        if (empty($event)) {
+            show_404();
+        }
+
+        $this->calendar_event_model->remove((int) $id);
+        $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">' . ($this->lang->line('delete_message') ?: 'Record Deleted Successfully') . '</div>');
+        redirect('admin/calendar');
+    }
+
+    public function events_json()
+    {
+        if (!$this->rbac->hasPrivilege('academic_calendar', 'can_view')) {
+            access_denied();
+        }
+
+        $start   = $this->parse_date($this->input->get('start'));
+        $end     = $this->parse_date($this->input->get('end'));
+        $filters = $this->read_calendar_filters();
+        $rows    = $this->calendar_event_model->get_by_range($start, $end, $filters);
+
+        $colors   = $this->type_colors();
+        $can_edit = $this->rbac->hasPrivilege('academic_calendar', 'can_edit');
+        $out      = array();
+        foreach ($rows as $row) {
+            $color = isset($colors[$row['type']]) ? $colors[$row['type']] : '#3c8dbc';
+            $item  = array(
+                'id'              => (int) $row['id'],
+                'title'           => $row['title'],
+                'start'           => $row['start_date'],
+                'end'             => date('Y-m-d', strtotime($row['end_date'] . ' +1 day')),
+                'description'     => (string) $row['description'],
+                'type'            => $row['type'],
+                'audience'        => $row['audience'],
+                'allDay'          => true,
+                'backgroundColor' => $color,
+                'borderColor'     => $color,
+            );
+            if ($can_edit) {
+                $item['url'] = site_url('admin/calendar/edit/' . (int) $row['id']);
+            }
+            $out[] = $item;
+        }
+
+        $this->output
+            ->set_content_type('application/json')
+            ->set_output(json_encode($out));
+    }
+
+    private function event_types()
+    {
+        return array(
+            'event'   => $this->lang->line('event') ?: 'Event',
+            'holiday' => $this->lang->line('holiday') ?: 'Holiday',
+            'exam'    => $this->lang->line('exam') ?: 'Exam',
+            'meeting' => $this->lang->line('meeting') ?: 'Meeting',
+            'other'   => $this->lang->line('other') ?: 'Other',
+        );
+    }
+
+    private function event_audiences()
+    {
+        return array(
+            'all'      => $this->lang->line('all') ?: 'All',
+            'students' => $this->lang->line('students') ?: 'Students',
+            'staff'    => $this->lang->line('staff') ?: 'Staff',
+            'parents'  => $this->lang->line('parents') ?: 'Parents',
+        );
+    }
+
+    private function type_colors()
+    {
+        return array(
+            'event'   => '#3c8dbc',
+            'holiday' => '#00a65a',
+            'exam'    => '#dd4b39',
+            'meeting' => '#f39c12',
+            'other'   => '#605ca8',
+        );
+    }
+
+    private function read_calendar_filters()
+    {
+        $types     = $this->event_types();
+        $audiences = $this->event_audiences();
+        $type      = trim((string) $this->input->get('type'));
+        $audience  = trim((string) $this->input->get('audience'));
+        $from_raw  = trim((string) $this->input->get('from_date'));
+        $to_raw    = trim((string) $this->input->get('to_date'));
+
+        return array(
+            'type'          => isset($types[$type]) ? $type : '',
+            'audience'      => isset($audiences[$audience]) ? $audience : '',
+            'from_date'     => $this->parse_date($from_raw),
+            'to_date'       => $this->parse_date($to_raw),
+            'from_date_raw' => $from_raw,
+            'to_date_raw'   => $to_raw,
+        );
+    }
+
+    private function validate_calendar_post()
+    {
+        $type_keys     = implode(',', array_keys($this->event_types()));
+        $audience_keys = implode(',', array_keys($this->event_audiences()));
+
+        $this->form_validation->set_rules('title', $this->lang->line('title') ?: 'Title', 'trim|required|max_length[200]|xss_clean');
+        $this->form_validation->set_rules('description', $this->lang->line('description') ?: 'Description', 'trim|xss_clean');
+        $this->form_validation->set_rules('start_date', $this->lang->line('start_date') ?: 'Start Date', 'trim|required|xss_clean|callback__valid_calendar_date');
+        $this->form_validation->set_rules('end_date', $this->lang->line('end_date') ?: 'End Date', 'trim|xss_clean|callback__valid_calendar_date_range');
+        $this->form_validation->set_rules('type', $this->lang->line('type') ?: 'Type', 'trim|required|in_list[' . $type_keys . ']');
+        $this->form_validation->set_rules('audience', $this->lang->line('audience') ?: 'Audience', 'trim|required|in_list[' . $audience_keys . ']');
+
+        if ($this->form_validation->run() === false) {
+            return false;
+        }
+
+        $start = $this->parse_date($this->input->post('start_date'));
+        $end   = $this->parse_date($this->input->post('end_date'));
+        if ($end === null) {
+            $end = $start;
+        }
+
+        return array(
+            'title'       => $this->input->post('title'),
+            'description' => $this->input->post('description'),
+            'start_date'  => $start,
+            'end_date'    => $end,
+            'type'        => $this->input->post('type'),
+            'audience'    => $this->input->post('audience'),
+        );
+    }
+
+    public function _valid_calendar_date($val)
+    {
+        if (trim((string) $val) === '') {
+            return true;
+        }
+        if ($this->parse_date($val) === null) {
+            $this->form_validation->set_message('_valid_calendar_date', 'Please enter a valid date.');
+            return false;
+        }
+        return true;
+    }
+
+    public function _valid_calendar_date_range($val)
+    {
+        $raw = trim((string) $val);
+        if ($raw === '') {
+            return true;
+        }
+        $end = $this->parse_date($raw);
+        if ($end === null) {
+            $this->form_validation->set_message('_valid_calendar_date_range', 'Please enter a valid end date.');
+            return false;
+        }
+        $start = $this->parse_date($this->input->post('start_date'));
+        if ($start !== null && $end < $start) {
+            $this->form_validation->set_message('_valid_calendar_date_range', 'End date must be on or after the start date.');
+            return false;
+        }
+        return true;
+    }
+
+    private function parse_date($raw)
+    {
+        $raw = trim((string) $raw);
+        if ($raw === '') {
+            return null;
+        }
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $raw)) {
+            $parts = explode('-', $raw);
+            return checkdate((int) $parts[1], (int) $parts[2], (int) $parts[0]) ? $raw : null;
+        }
+        if (preg_match('/^(\d{4}-\d{2}-\d{2})T/', $raw, $m)) {
+            $parts = explode('-', $m[1]);
+            return checkdate((int) $parts[1], (int) $parts[2], (int) $parts[0]) ? $m[1] : null;
+        }
+        $format = $this->customlib->getSchoolDateFormat();
+        $sep    = strpos($format, '/') !== false ? '/' : (strpos($format, '.') !== false ? '.' : '-');
+        if (substr_count($raw, $sep) === 2) {
+            $ts = $this->customlib->datetostrtotime($raw);
+            if ($ts) {
+                return date('Y-m-d', $ts);
+            }
+        }
+        $ts = strtotime($raw);
+        return $ts ? date('Y-m-d', $ts) : null;
     }
 
     public function events()

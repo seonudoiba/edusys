@@ -64,6 +64,20 @@ if (!function_exists('sidebar_submenu_icon')) {
             'tx_placements' => 'fa-briefcase', 'tx_projects' => 'fa-folder-open-o', 'tx_results' => 'fa-trophy',
             'tx_grading' => 'fa-star-half-o', 'tx_complaints' => 'fa-commenting-o', 'tx_evaluation' => 'fa-star-o',
             'tx_transcripts' => 'fa-file-text-o', 'tx_graduation' => 'fa-graduation-cap', 'tx_returns' => 'fa-bar-chart',
+            'academic_calendar' => 'fa-calendar',
+'tx_thesis'         => 'fa-book',
+'tx_course_change'  => 'fa-exchange',
+'omr_exam'          => 'fa-pencil-square-o',
+'asset_requests'    => 'fa-cubes',
+'dms'               => 'fa-folder-open',
+'digital_library'   => 'fa-tablet',
+'your_orders'       => 'fa-shopping-cart',
+'alumni_jobs'       => 'fa-briefcase',
+'addresses'         => 'fa-map-marker',
+'discuss'           => 'fa-comments-o',
+'newsletters'       => 'fa-envelope-o',
+'student_timeoff'   => 'fa-plane',
+'student_grievance' => 'fa-exclamation-circle',
         );
         static $by_word = array('report' => 'fa-bar-chart', 'setting' => 'fa-cog', 'attend' => 'fa-check-square-o', 'fee' => 'fa-money', 'exam' => 'fa-file-text-o',
             'student' => 'fa-user', 'staff' => 'fa-id-badge', 'mail' => 'fa-envelope-o', 'sms' => 'fa-mobile', 'book' => 'fa-book', 'search' => 'fa-search',
@@ -114,6 +128,38 @@ if (!function_exists('sidebar_submenu_icon')) {
             <!-- //==================sidebar dynamic======================= -->
             <?php
             $side_list = side_menu_list(1);
+
+            if ($this->input->get('debug_sidebar')) {
+    $dbg_admin = $this->session->userdata('admin');
+    $dbg_roles = (is_array($dbg_admin) && isset($dbg_admin['roles'])) ? $dbg_admin['roles'] : null;
+    echo "\n<!-- ===== DEBUG SIDEBAR ===== -->\n";
+    echo '<!-- admin session roles: ' . htmlspecialchars(json_encode($dbg_roles)) . " -->\n";
+    try {
+        echo '<!-- hasPrivilege(newsletters,can_view): ' . var_export($this->rbac->hasPrivilege('newsletters','can_view'), true) . " -->\n";
+        echo '<!-- hasPrivilege(email,can_view): ' . var_export($this->rbac->hasPrivilege('email','can_view'), true) . " -->\n";
+        echo '<!-- hasPrivilege(notice_board,can_view): ' . var_export($this->rbac->hasPrivilege('notice_board','can_view'), true) . " -->\n";
+    } catch (Throwable $e) {
+        echo '<!-- hasPrivilege threw: ' . htmlspecialchars($e->getMessage()) . " -->\n";
+    }
+    try {
+        echo '<!-- hasModule(communicate): ' . var_export($this->module_lib->hasModule('communicate'), true) . " -->\n";
+        echo '<!-- hasActive(communicate): ' . var_export($this->module_lib->hasActive('communicate'), true) . " -->\n";
+    } catch (Throwable $e) {
+        echo '<!-- module_lib threw: ' . htmlspecialchars($e->getMessage()) . " -->\n";
+    }
+    foreach ((array) $side_list as $dbg_m) {
+        if ($dbg_m->lang_key !== 'communicate') { continue; }
+        echo '<!-- MENU communicate: sidebar_display=' . (int) $dbg_m->sidebar_display
+           . ' short_code=' . htmlspecialchars((string) $dbg_m->short_code) . " -->\n";
+        foreach ((array) $dbg_m->submenus as $dbg_s) {
+            echo '<!--  SUB ' . htmlspecialchars((string) $dbg_s->url)
+               . ': is_active=' . (int) $dbg_s->is_active
+               . ' pg_id=' . var_export($dbg_s->permission_group_id, true)
+               . ' short_code=' . var_export($dbg_s->short_code, true) . " -->\n";
+        }
+    }
+    echo "<!-- ===== /DEBUG SIDEBAR ===== -->\n\n";
+}
 
             // The current page's entry: the one whose controller and methods list this page; otherwise the
             // one whose address is the longest start of this page's address (admin/fees/charge/... is under
@@ -208,11 +254,11 @@ if (!function_exists('sidebar_submenu_icon')) {
                                             }
 
                                             if ($sidebar_access) {
-                                                if (!empty($submenu_value->permission_group_id)) {
-                                                    if (!$this->module_lib->hasActive($submenu_value->short_code)) {
-                                                        continue;
-                                                    }
-                                                }
+                                                // if (!empty($submenu_value->permission_group_id)) {
+                                                //     if (!$this->module_lib->hasActive($submenu_value->short_code)) {
+                                                //         continue;
+                                                //     }
+                                                // }
 
                                                 ?>
 

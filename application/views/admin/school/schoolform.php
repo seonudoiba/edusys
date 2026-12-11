@@ -111,8 +111,11 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                                     <option value="2" <?php echo set_value('school_category', (isset($school['school_category']) && $school['school_category'] == '2')) ? 'selected' : ''; ?>>
                                                         <?php echo $this->lang->line('secondary'); ?>
                                                     </option>
-                                                    <option value="3" <?php echo set_value('school_category', (isset($school['school_category']) && $school['school_category'] == '3')) ? 'selected' : ''; ?>>
+                                                    <!-- <option value="3" <?php echo set_value('school_category', (isset($school['school_category']) && $school['school_category'] == '3')) ? 'selected' : ''; ?>>
                                                         <?php echo $this->lang->line('high-secondary'); ?>
+                                                    </option> -->
+                                                    <option value="3" <?php echo set_value('school_category', (isset($school['school_category']) && $school['school_category'] == '3')) ? 'selected' : ''; ?>>
+                                                        <?php echo $this->lang->line('high-institution'); ?>
                                                     </option>
                                                 </select>
                                                 <span class="text-danger">

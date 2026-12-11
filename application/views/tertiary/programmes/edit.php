@@ -28,7 +28,23 @@ $entry = array_filter(array_map('intval', explode(',', (string) $p['entry_level_
                         <select id="pAward" name="award" class="form-control"><option value="">—</option>
                             <?php foreach ($awards as $a) { ?><option<?php echo $p['award'] === $a ? ' selected' : ''; ?>><?php echo $e($a); ?></option><?php } ?></select></div>
                     <div class="col-md-6 form-group"><label for="pTitle">Full title of the award</label>
-                        <input id="pTitle" name="award_title" class="form-control" maxlength="200" value="<?php echo $e($p['award_title']); ?>" placeholder="Bachelor of Science (Computer Science)">
+                        <?php if (!empty($award_titles_enabled)) { ?>
+                            <div class="input-group">
+                                <select id="pTitle" name="award_title_id" class="form-control">
+                                    <option value="">—</option>
+                                    <?php foreach ($award_titles as $at) { ?>
+                                        <option value="<?php echo (int) $at['id']; ?>"<?php echo (int) ($p['award_title_id'] ?? 0) === (int) $at['id'] ? ' selected' : ''; ?>><?php echo $e($at['title']); ?></option>
+                                    <?php } ?>
+                                </select>
+                                <?php if (!empty($can_add_award_title)) { ?>
+                                    <span class="input-group-btn">
+                                        <button type="button" class="btn btn-default" data-toggle="modal" data-target="#txAwardTitleModal" title="Create a new full title of the award"><i class="fa fa-plus"></i> New</button>
+                                    </span>
+                                <?php } ?>
+                            </div>
+                        <?php } else { ?>
+                            <input id="pTitle" name="award_title" class="form-control" maxlength="200" value="<?php echo $e($p['award_title']); ?>" placeholder="Bachelor of Science (Computer Science)">
+                        <?php } ?>
                         <span class="help-block">As printed on results, the notification of result and the transcript.</span></div>
                 </div>
                 <div class="row">
@@ -66,3 +82,108 @@ $entry = array_filter(array_map('intval', explode(',', (string) $p['entry_level_
         </div>
     </section>
 </div>
+<?php if (!empty($award_titles_enabled) && !empty($can_add_award_title)) { ?>
+<div class="modal fade" id="txAwardTitleModal" tabindex="-1" role="dialog" aria-labelledby="txAwardTitleModalLabel">
+    <div class="modal-dialog" role="document"><div class="modal-content">
+        <form id="txAwardTitleForm">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
+                <h4 class="modal-title" id="txAwardTitleModalLabel">New full title of the award</h4>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger" id="txAwardTitleErr" style="display:none"></div>
+                <div class="form-group" style="margin-bottom:0">
+                    <label for="txNewAwardTitle">Full title of the award</label>
+                    <input id="txNewAwardTitle" name="title" class="form-control" required maxlength="200" placeholder="Bachelor of Science (Computer Science)">
+                    <span class="help-block" style="margin-bottom:0">Saved to the school's list and selected for this programme.</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="txAwardTitleSaveBtn"><i class="fa fa-check"></i> Save &amp; select</button>
+            </div>
+        </form>
+    </div></div>
+</div>
+<script>
+$(function () {
+    var saveUrl = <?php echo json_encode(site_url('tertiary/programmes/save_award_title')); ?>;
+    var csrfName = <?php echo json_encode($this->security->get_csrf_token_name()); ?>;
+    var csrfHash = <?php echo json_encode($this->security->get_csrf_hash()); ?>;
+    var $modal = $('#txAwardTitleModal'), $form = $('#txAwardTitleForm'), $input = $('#txNewAwardTitle'),
+        $err = $('#txAwardTitleErr'), $btn = $('#txAwardTitleSaveBtn'), $select = $('#pTitle');
+
+    function syncCsrf(res) {
+        if (res && res.csrf_name && res.csrf_hash) {
+            csrfName = res.csrf_name;
+            csrfHash = res.csrf_hash;
+            $('input[name="' + csrfName + '"]').val(csrfHash);
+        }
+    }
+
+    function insertAndSelect(id, title) {
+        var val = String(id), $existing = $select.find('option').filter(function () { return this.value === val; });
+        if (!$existing.length) {
+            $select.append($('<option></option>').val(val).text(title));
+            var $first = $select.find('option[value=""]').detach();
+            var $opts = $select.find('option').sort(function (a, b) {
+                return a.text.localeCompare(b.text, undefined, { sensitivity: 'base' });
+            });
+            $select.empty().append($first).append($opts);
+        } else {
+            $existing.text(title);
+        }
+        $select.val(val).trigger('change');
+    }
+
+    $modal.on('shown.bs.modal', function () {
+        $err.hide().empty();
+        $form[0].reset();
+        $input.trigger('focus');
+    });
+
+    $form.on('submit', function (ev) {
+        ev.preventDefault();
+        var title = $.trim($input.val());
+        if (!title) {
+            $err.text('Enter the full title of the award.').show();
+            $input.trigger('focus');
+            return;
+        }
+        $err.hide().empty();
+        $btn.prop('disabled', true);
+        var data = { title: title };
+        if (csrfName) { data[csrfName] = csrfHash; }
+        $.ajax({
+            url: saveUrl,
+            type: 'POST',
+            dataType: 'json',
+            data: data
+        }).done(function (res) {
+            syncCsrf(res);
+            if (res && res.ok) {
+                insertAndSelect(res.id, res.title);
+                $modal.modal('hide');
+            } else {
+                $err.text((res && res.error) || 'Could not save award title.').show();
+            }
+        }).fail(function (xhr) {
+            var res = xhr.responseJSON;
+            syncCsrf(res);
+            if (res && res.existing && res.existing.id) {
+                var $use = $('<button type="button" class="btn btn-link btn-xs" style="padding:0 0 0 6px;font-weight:700">Select it</button>');
+                $use.on('click', function () {
+                    insertAndSelect(res.existing.id, res.existing.title);
+                    $modal.modal('hide');
+                });
+                $err.text(res.error + ' ').append($use).show();
+            } else {
+                $err.text((res && res.error) || 'Could not save award title.').show();
+            }
+        }).always(function () {
+            $btn.prop('disabled', false);
+        });
+    });
+});
+</script>
+<?php } ?>

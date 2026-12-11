@@ -40,22 +40,57 @@ class Feesessiongroup_model extends MY_Model
         }
     }
 
+    // public function getFeesByGroupByStudent($student_session_id)
+    // {
+    //     $this->db->select('fee_session_groups.*,fee_groups.name as `group_name`,IFNULL(student_fees_master.id,0) as `student_fees_master_id`');
+    //     $this->db->from('fee_session_groups');
+    //     $this->db->join('fee_groups', 'fee_groups.id = fee_session_groups.fee_groups_id');
+    //     $this->db->join('student_fees_master', 'student_fees_master.student_session_id=' . $student_session_id . ' and student_fees_master.fee_session_group_id=fee_session_groups.id', 'LEFT');
+    //     $this->db->where('fee_session_groups.session_id', $this->current_session);
+    //     $this->db->where('fee_groups.is_system', 0);
+    //     $this->db->order_by('student_fees_master_id', 'desc');
+    //     $query  = $this->db->get();
+    //     $result = $query->result();
+    //     foreach ($result as $key => $value) {
+    //         $value->feetypes = $this->getfeeTypeByGroup($value->id, $value->fee_groups_id);
+    //     }
+    //     return $result;
+    // }
+
+
     public function getFeesByGroupByStudent($student_session_id)
-    {
-        $this->db->select('fee_session_groups.*,fee_groups.name as `group_name`,IFNULL(student_fees_master.id,0) as `student_fees_master_id`');
-        $this->db->from('fee_session_groups');
-        $this->db->join('fee_groups', 'fee_groups.id = fee_session_groups.fee_groups_id');
-        $this->db->join('student_fees_master', 'student_fees_master.student_session_id=' . $student_session_id . ' and student_fees_master.fee_session_group_id=fee_session_groups.id', 'LEFT');
-        $this->db->where('fee_session_groups.session_id', $this->current_session);
-        $this->db->where('fee_groups.is_system', 0);
-        $this->db->order_by('student_fees_master_id', 'desc');
-        $query  = $this->db->get();
-        $result = $query->result();
-        foreach ($result as $key => $value) {
-            $value->feetypes = $this->getfeeTypeByGroup($value->id, $value->fee_groups_id);
-        }
-        return $result;
+{
+    // ---- GUARD: never let an empty id build broken SQL ----
+    if (empty($student_session_id) || !ctype_digit((string) $student_session_id)) {
+        log_message('error', 'getFeesByGroupByStudent() received empty/invalid student_session_id. '
+            . 'Backtrace: ' . json_encode(array_map(
+                fn($f) => ($f['file'] ?? '?') . ':' . ($f['line'] ?? '?')
+                          . ' ' . ($f['class'] ?? '') . '::' . ($f['function'] ?? ''),
+                debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS)
+            )));
+        return [];
     }
+    $student_session_id = (int) $student_session_id;
+
+    $this->db->select('fee_session_groups.*,fee_groups.name as `group_name`,IFNULL(student_fees_master.id,0) as `student_fees_master_id`');
+    $this->db->from('fee_session_groups');
+    $this->db->join('fee_groups', 'fee_groups.id = fee_session_groups.fee_groups_id');
+    $this->db->join(
+        'student_fees_master',
+        'student_fees_master.student_session_id=' . $student_session_id
+        . ' and student_fees_master.fee_session_group_id=fee_session_groups.id',
+        'LEFT'
+    );
+    $this->db->where('fee_session_groups.session_id', $this->current_session);
+    $this->db->where('fee_groups.is_system', 0);
+    $this->db->order_by('student_fees_master_id', 'desc');
+    $query  = $this->db->get();
+    $result = $query->result();
+    foreach ($result as $key => $value) {
+        $value->feetypes = $this->getfeeTypeByGroup($value->id, $value->fee_groups_id);
+    }
+    return $result;
+}
 
     public function getFeesByGroup($id = null,$display_system=NULL)
     {

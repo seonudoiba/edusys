@@ -341,6 +341,10 @@ $role = $this->customlib->getUserRole();
                                 href="<?php echo base_url(); ?>user/user/profile"><i class="fa fa-user-plus ftlayer"></i>
                                 <span><?php echo $this->lang->line('my_profile'); ?></span></a></li>
 
+                        <li class="<?php echo set_Topmenu('addresses'); ?>"><a
+                                href="<?php echo base_url(); ?>user/user/addresses"><i class="fa fa-map-marker ftlayer"></i>
+                                <span><?php echo $this->lang->line('addresses') ?: 'Addresses'; ?></span></a></li>
+
 
                         <?php if ($this->module_lib->hasActive('fees_collection') && $this->studentmodule_lib->hasActive('fees')) { ?>
                             <li class="<?php echo set_Topmenu('fees'); ?>"><a
@@ -355,8 +359,14 @@ $role = $this->customlib->getUserRole();
                                     <span><?php echo $this->lang->line('online_course'); ?></span></a></li>
                         <?php } ?>
 
-                        <?php // a higher institution: Course Registration (user/Courseregistration) ?>
-                        <?php if (class_exists('Institution', false) && Institution::is_tertiary()) { ?>
+                        <?php // a higher institution: Freshers Registration (user/Onboarding) & Course Registration (user/Courseregistration) ?>
+                        <?php if (class_exists('Institution', false) && Institution::is_tertiary()) {
+                            $ob_ci = get_instance();
+                            $ob_ci->load->library('Tx_onboarding');
+                            if ($ob_ci->tx_onboarding->is_fresher_eligible($ob_ci->customlib->getStudentSessionUserID())) { ?>
+                        <li class="<?php echo set_topmenu('user/onboarding'); ?>"><a href="<?php echo site_url('user/onboarding'); ?>"><i class="fa fa-clipboard ftlayer"></i>
+                                <span>Freshers Registration</span></a></li>
+                            <?php } ?>
                         <li class="<?php echo set_topmenu('user/courseregistration'); ?>"><a href="<?php echo site_url('user/courseregistration'); ?>"><i class="fa fa-list-ol ftlayer"></i>
                                 <span>Course Registration</span></a></li>
                         <?php } ?>

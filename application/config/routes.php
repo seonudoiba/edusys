@@ -50,6 +50,12 @@ $route['examresult'] = 'welcome/examresult';
 $route['frontend'] = 'welcome';
 $route['cbseexam'] = 'welcome/cbseexam';
 $route['online_course'] = 'course';
+$route['newsletters/unsubscribe/(:any)'] = 'newsletters_public/unsubscribe/$1';
+$route['user/addresses'] = 'admin/staff/addresses';
+$route['user/addresses/edit/(:num)'] = 'admin/staff/addresses/$1';
+$route['user/addresses/save'] = 'admin/staff/save_address';
+$route['user/addresses/delete/(:num)'] = 'admin/staff/delete_address/$1';
+$route['user/addresses/default/(:num)'] = 'admin/staff/set_default_address/$1';
 
  
  
