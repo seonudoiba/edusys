@@ -3222,6 +3222,8 @@ $currency_symbol = $admin_session['currency_symbol'];
                 }
                 alert('Username: ' + response.username + '\nNew password: ' + response.password + '\n\nThis password is only shown now. It has also been sent by email or SMS if those details are on file. It must be changed at the next sign-in.');
             }
+
+            
         });
     }
 

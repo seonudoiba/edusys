@@ -90,6 +90,8 @@ $config['tenancy_tenant_tables'] = array(
     'daily_assignment',
     'department',
     'disable_reason',
+    'discuss_posts',
+    'discuss_topics',
     'dispatch_receive',
     'email_attachments',
     'email_config',
